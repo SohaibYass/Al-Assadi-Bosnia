@@ -104,6 +104,7 @@ body.explore[data-state='ready']:has(#section-entry-picture) > :where(:not(#scen
 .pin-plot.tagsm { padding: 0 4px; min-width: 20px; min-height: 18px; font-size: 0.625rem; }
 @media (max-width: 759px) { .pin-plot.tagsm { min-width: 17px; min-height: 15px; font-size: 0.5625rem; padding: 0 3px; } }
 .pin-plot.on { background: var(--oak); color: #fff; }
+body[data-place='3'] .pin-plot:not(.dot):is(.hover, :hover, .on) { background: #ffe4a0; color: #382a12; }
 .pin-plot.dim { opacity: 0.35; }
 .pin[hidden] { display: none; }
 

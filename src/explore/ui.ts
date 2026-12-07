@@ -101,11 +101,23 @@ export function createUI() {
     const shape = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
     const g = new THREE.ShapeGeometry(shape); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g;
   }
+  const goldEdge = new THREE.MeshBasicMaterial({ color: '#ffda82', toneMapped: false, depthWrite: false });
+  let outlinedPlot: Plot | null = null;
+  function setHoveredPlot(p: Plot | null) {
+    if (!current) setSelection(mode === 'overview' && secNow === 3 && p?.section === 3 ? p : null);
+  }
   function setSelection(p: Plot | null) {
+    if (p === outlinedPlot) return;
+    outlinedPlot = p;
     if (selMesh) { hlGroup.remove(selMesh); selMesh.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); selMesh = null; }
     if (p && app) {
       const y = app.estate.lawnY + 0.12; const g = new THREE.Group();
-      g.add(new THREE.Mesh(ribbon([p.outline], y + 0.01, 0.55), selMat), new THREE.Mesh(fillGeo(p.outline, y), selFill));
+      if (p.section === 3) {
+        g.name = `plot-outline-${p.id}`;
+        g.add(new THREE.Mesh(ribbon([p.outline], y + 0.01, 0.78), goldEdge));
+      } else {
+        g.add(new THREE.Mesh(ribbon([p.outline], y + 0.01, 0.55), selMat), new THREE.Mesh(fillGeo(p.outline, y), selFill));
+      }
       g.children.forEach((c) => { c.renderOrder = 3; }); selMesh = g; hlGroup.add(g);
     }
     app?.world.requestRender();
@@ -143,8 +155,8 @@ export function createUI() {
       el.textContent = p.kind === 'shared' ? (p.use ?? '').split(' and ')[0] : p.plot;
       // row 63 (phone): a tap on a dot puts it in focus; a second tap (or a tap on its tag) opens the card
       el.addEventListener('click', () => { if (phoneTags() && focusId !== p.id && card.hidden) setFocus(p, 'dot'); else openPlot(p, { fly: true }); });
-      el.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') { app?.hover.plot(p); el.classList.add('hover'); } });
-      el.addEventListener('pointerleave', () => { app?.hover.plot(null); el.classList.remove('hover'); });
+      el.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') { setHoveredPlot(p); app?.hover.plot(p); el.classList.add('hover'); } });
+      el.addEventListener('pointerleave', () => { setHoveredPlot(null); app?.hover.plot(null); el.classList.remove('hover'); });
       pinsEl.appendChild(el);
       const at = p.house ? [p.house.pos[0], e.lawnY + 7.6, p.house.pos[2]] : [p.center[0], e.lawnY + 2, p.center[2]];
       plotPins.push({ el, p, pos: new THREE.Vector3(at[0], at[1], at[2]) });
@@ -432,7 +444,7 @@ export function createUI() {
     return new THREE.Box3(new THREE.Vector3(Math.min(b[0], b[2]) - m, -1e3, Math.min(b[1], b[3]) - m), new THREE.Vector3(Math.max(b[0], b[2]) + m, 1e3, Math.max(b[1], b[3]) + m));
   }
   let secNow = 0;   // the section the camera was last flown to (its plot numbers show at section distance)
-  function setSeg(s: number) { secNow = s; if (app) { app.ov.area = areaOf(s); app.ov.place = s; } document.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.s! === s))); }
+  function setSeg(s: number) { if (s !== secNow) setHoveredPlot(null); secNow = s; if (app) { app.ov.area = areaOf(s); app.ov.place = s; } document.querySelectorAll<HTMLButtonElement>('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.s! === s))); }
   let holdOnce = false;   // row 26: arrived from the section's still, at its camera: name the section, don't fly
   function goSection(s: number, push = true) {
     if (!app) return;
@@ -871,7 +883,7 @@ export function createUI() {
 
   // ---------- modes, history, hint ----------
   function setMode(m: Mode) {
-    mode = m; body.dataset.mode = m;
+    mode = m; body.dataset.mode = m; setHoveredPlot(null);
     modeFns.forEach((f) => f(m === 'walk' ? 'walk' : 'overview'));
     if (app) app.ov.controls.enabled = m === 'overview' && !app.ov.locked;
     placePins(true);
@@ -993,6 +1005,7 @@ export function createUI() {
     openPlot, closePlot, goSection, settleSection, houseSpot,
     /** canvas hover (main.ts): the plot under the mouse and its section; pins and labels follow */
     hoverAt(p: Plot | null, sec: number) {
+      setHoveredPlot(p);
       for (const pp of plotPins) pp.el.classList.toggle('hover', !!p && pp.p.id === p.id);
       for (const sp of secPins) sp.el.classList.toggle('hover', sp.s === sec);
     },

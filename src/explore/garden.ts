@@ -17,13 +17,44 @@ export const LAWN_K = 1.0;   // 1.53 (= 1.04 / 0.68) only got a third of the way
 export const LAWN_TINT = new THREE.Vector3(1.0, 0.96, 0.66);
 export const gardenU = { uGarden: { value: null as THREE.Texture | null }, uGardenOn: { value: 0 }, uGBox: { value: new THREE.Vector4() }, uLawnK: { value: LAWN_K },
   uLawnTint: { value: LAWN_TINT.clone() },
-  uGN: { value: 2048 },
+  uGN: { value: 2048 }, uGoldFocus: { value: 0 },
   // hover craft (hover.ts): section masks (R, G, B = sections 1-3, blurred by their mips for the raised edge), the
   // hovered section's strength per section, the hovered plot's code and strength, and its box (stray edge texels stay out)
   uSec: { value: null as THREE.Texture | null }, uContextDim: { value: new THREE.Vector3() }, uSecHover: { value: new THREE.Vector3() },
   uPlotHover: { value: new THREE.Vector2() }, uPlotBox: { value: new THREE.Vector4() } };
 /** plot id -> its code in the plot map's R channel (house plots: 90 + index, unique) */
 export const plotCode = new Map<string, number>();
+
+// Section 3 visual perimeter, in estate X/Z metres. Exterior of its plot union,
+// closing the internal road gaps at 4 m. Used only for the aerial highlight.
+const section3Perimeter = [
+  [-227.0, -3.5], [-203.1, 9.7], [-173.0, 21.6], [-171.2, 23.0], [-170.6, 26.4],
+  [-175.5, 36.1], [-175.9, 39.0], [-177.1, 40.7], [-183.5, 59.7], [-166.8, 65.9],
+  [-151.9, 67.0], [-146.2, 68.8], [-130.2, 76.2], [-125.9, 77.2], [-104.6, 76.9],
+  [-88.6, 75.2], [-79.0, 75.1], [-72.5, 75.9], [-45.2, 82.3], [-32.8, 89.6],
+  [-27.1, 91.5], [-20.2, 91.9], [-18.5, 90.1], [-17.3, 86.9], [-16.5, 83.9],
+  [-16.6, 80.5], [-16.9, 77.7], [-19.4, 72.7], [-20.7, 71.5], [-27.3, 70.1],
+  [-29.3, 68.3], [-29.8, 66.1], [-28.5, 63.0], [-29.0, 58.9], [-28.3, 56.6],
+  [-25.4, 54.9], [-23.9, 51.6], [-18.5, 45.7], [-14.1, 38.2], [-8.5, 31.9],
+  [-3.8, 28.9], [4.5, 25.7], [9.8, 21.4], [15.5, 18.1], [26.1, 13.9],
+  [28.0, 12.0], [32.2, 11.1], [42.6, 10.6], [48.8, 9.4], [61.2, 8.4],
+  [65.7, 9.6], [73.3, 9.3], [87.4, 10.9], [105.0, 14.3], [132.4, 27.2],
+  [137.1, 28.1], [138.4, 29.7], [138.8, 31.8], [147.2, 39.1], [154.7, 47.5],
+  [162.5, 53.1], [166.8, 54.8], [184.8, 60.4], [191.5, 61.4], [212.0, 57.9],
+  [226.7, 57.9], [225.6, 44.5], [226.2, 40.1], [222.8, 39.1], [221.4, 36.4],
+  [221.7, 34.5], [223.5, 31.0], [224.3, 21.7], [223.7, 19.6], [221.8, 17.7],
+  [177.1, 9.7], [153.2, 4.1], [137.7, -0.5], [118.1, -8.1], [116.7, -9.9],
+  [115.5, -15.2], [112.7, -16.8], [98.4, -20.0], [72.8, -21.3], [63.8, -21.2],
+  [59.4, -18.4], [57.5, -18.0], [55.6, -18.6], [52.2, -21.2], [44.7, -21.5],
+  [-8.1, -18.0], [-10.7, -17.3], [-14.3, -14.6], [-17.7, -15.1], [-19.9, -17.6],
+  [-20.4, -19.4], [-20.0, -21.3], [-17.8, -23.8], [-17.2, -25.7], [-21.1, -48.0],
+  [-21.0, -50.0], [-19.9, -51.7], [-18.2, -52.6], [-15.5, -52.4], [5.9, -56.6],
+  [10.2, -89.1], [9.3, -95.2], [-12.7, -77.6], [-19.3, -73.0], [-19.9, -70.9],
+  [-21.3, -69.5], [-23.2, -69.0], [-24.9, -69.3], [-33.5, -64.1], [-93.7, -36.7],
+  [-94.7, -34.9], [-96.2, -33.8], [-100.2, -33.8], [-152.1, -10.9], [-166.5, -6.2],
+  [-167.2, -2.9], [-171.5, -0.2], [-174.9, -0.4], [-177.6, -3.1], [-190.1, 0.3],
+  [-195.6, 3.1], [-198.0, 3.4], [-224.2, -8.7],
+];
 
 export function buildGarden(estate: Estate, box: [number, number, number, number], phone: boolean): THREE.Texture {
   const [x0, z0, x1, z1] = box; const N = phone ? 1536 : 2048;
@@ -80,7 +111,14 @@ export function buildGarden(estate: Estate, box: [number, number, number, number
   }
   const out = R.g.getImageData(0, 0, N, N); const o = out.data;
   const gd = G.g.getImageData(0, 0, N, N).data, bd = B.g.getImageData(0, 0, N, N).data;
-  for (let i = 0; i < o.length; i += 4) { o[i + 1] = gd[i]; o[i + 2] = bd[i]; o[i + 3] = 255; }
+  // Reuse the red-channel canvas after reading it. Store the feathered perimeter in the spare alpha channel.
+  R.g.fillStyle = '#000'; R.g.fillRect(0, 0, N, N);
+  P(R.g, section3Perimeter); R.g.closePath(); R.g.lineJoin = 'round';
+  for (const [width, grey] of [[6, 20], [4, 56], [2.4, 120], [1.2, 220]]) {
+    R.g.lineWidth = width * sx; R.g.strokeStyle = `rgb(${grey},${grey},${grey})`; R.g.stroke();
+  }
+  const perimeter = R.g.getImageData(0, 0, N, N).data;
+  for (let i = 0; i < o.length; i += 4) { o[i + 1] = gd[i]; o[i + 2] = bd[i]; o[i + 3] = perimeter[i]; }
   const t = new THREE.DataTexture(o, N, N, THREE.RGBAFormat);
   t.flipY = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true;
@@ -92,7 +130,8 @@ export function buildGarden(estate: Estate, box: [number, number, number, number
 export const GARDEN_GLSL = `
   if (uGardenOn > 0.5) {
     vec2 gu = (vWp.xz - uGBox.xy) / (uGBox.zw - uGBox.xy);
-    vec3 gm = texture2D(uGarden, gu).rgb;
+    vec4 gardenMask = texture2D(uGarden, gu);
+    vec3 gm = gardenMask.rgb;
     vec3 c = diffuseColor.rgb;
     float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
     // lawn: clearly green and not deep shade or forest-dark (the graded lawn is ~0.09 in luminance)
@@ -167,6 +206,7 @@ export const GARDEN_GLSL = `
         col *= mix(vec3(1.0), vec3(1.13, 1.08, 0.94), ph * uPlotHover.y);
       }
     }
+    col += vec3(0.72, 0.39, 0.075) * gardenMask.a * uGoldFocus;
     diffuseColor.rgb = col;
   }`;
 
