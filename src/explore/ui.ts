@@ -163,7 +163,7 @@ export function createUI() {
     const tg = app.ov.controls.target; const sb = secNow ? app.estate.sections[String(secNow)]?.bbox : null;
     // still looking at that section (not panned away from it): its numbers only, at any distance up to a section view
     const inSec = !!sb && dist < 900 && tg.x > sb[0] - 40 && tg.x < sb[2] + 40 && tg.z > sb[1] - 40 && tg.z < sb[3] + 40;
-    const showSec = dist > 420 && !inSec && mode !== 'tour';
+    const showSec = secNow !== 3 && dist > 420 && !inSec && mode !== 'tour';
     for (const sp of secPins) {
       v.copy(sp.pos).project(cam);
       const vis = showSec && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && ((1 - v.y) / 2) * H > headB + 40;
@@ -181,7 +181,7 @@ export function createUI() {
     const placed: { pp: (typeof plotPins)[number]; sx: number; sy: number; pr: number }[] = [];
     for (const pp of plotPins) {
       pp.el.classList.remove('dot', 'focus');
-      if (!showPlots || (inSec && pp.p.section !== secNow)) { pp.el.hidden = true; continue; }
+      if (!showPlots || ((inSec || secNow === 3) && pp.p.section !== secNow)) { pp.el.hidden = true; continue; }
       v.copy(pp.pos).project(cam);
       const d = cam.position.distanceTo(pp.pos);
       const sx = ((v.x + 1) / 2) * W, sy = ((1 - v.y) / 2) * H;
@@ -353,6 +353,10 @@ export function createUI() {
     const cam = app.world.camera; const W = innerWidth, H = innerHeight; const phone = W < 760;
     const top = ((document.querySelector('.xbar') as HTMLElement | null)?.getBoundingClientRect().bottom ?? 70) + TAG_H + 10;
     const L = phone ? 16 : 28, R = W - L, B = H - (phone ? 92 : 24);   // row 63: above the phone's plot strip
+    // On wide desktops the rightmost meadow extends beyond the sharp photos.
+    // Compose Section 3 farther right in the frame, leaving more forest on the left.
+    const inset = s === 3 && !phone ? Math.min(W * 0.21, Math.max(0, W - H * 1.55)) : 0;
+    const frameCenter = (L + R + inset) / 2;
     const pts: THREE.Vector3[] = [];
     for (const p of app.estate.plots) {
       if (p.section !== s) continue;
@@ -366,7 +370,8 @@ export function createUI() {
       return { x0, x1, y0, y1 }; };
     // fits, and fills at least 80 % of the free screen one way: the still's own framing stays
     let b = box(); const fill = Math.max((b.x1 - b.x0) / (R - L), (b.y1 - b.y0) / (B - top));
-    if (b.x0 >= L && b.x1 <= R && b.y0 >= top && b.y1 <= B && fill > 0.8) return null;
+    if (b.x0 >= L && b.x1 <= R && b.y0 >= top && b.y1 <= B && fill > 0.8 &&
+        (inset === 0 || Math.abs((b.x0 + b.x1) / 2 - frameCenter) < 2)) return null;
     // same direction and lens: for a distance d (along the view line through the target) centre the houses in the free
     // screen by sliding sideways / up (a few passes), then search the closest d at which they all fit
     const fwd = new THREE.Vector3(); cam.getWorldDirection(fwd);
@@ -378,7 +383,7 @@ export function createUI() {
       for (let k = 0; k < 6; k++) {
         c.position.copy(tt).addScaledVector(fwd, -d); c.lookAt(tt); c.updateMatrixWorld(); b = box();
         const pxW = (2 * d * tanH) / H;
-        tt.addScaledVector(right, ((b.x0 + b.x1) / 2 - (L + R) / 2) * pxW).addScaledVector(up, -((b.y0 + b.y1) / 2 - (top + B) / 2) * pxW);
+        tt.addScaledVector(right, ((b.x0 + b.x1) / 2 - frameCenter) * pxW).addScaledVector(up, -((b.y0 + b.y1) / 2 - (top + B) / 2) * pxW);
       }
       c.position.copy(tt).addScaledVector(fwd, -d); c.lookAt(tt); c.updateMatrixWorld(); b = box(); t.copy(tt);
       return b.x0 >= L && b.x1 <= R && b.y0 >= top && b.y1 <= B;
@@ -539,6 +544,7 @@ export function createUI() {
     if (!app) return [];
     const qf = parseQ(F.q);
     return app.estate.plots.filter((p) => {
+      if (secNow === 3 && p.section !== 3) return false;
       if (qf && !qf(p)) return false;
       if (skip !== 'type' && F.types.size && !(p.type && F.types.has(p.type))) return false;
       if (skip !== 'size' && F.size && !SIZES.find((s) => s[0] === F.size)![2](p.area)) return false;

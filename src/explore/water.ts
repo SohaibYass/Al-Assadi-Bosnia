@@ -26,8 +26,8 @@ export function addWater(mat: THREE.MeshBasicMaterial, edge?: [number, number, n
 ${FACILITY_GLSL}
 ${HIDDEN_ZONE_GLSL}
 ${BACKDROP_PARS}
-uniform sampler2D uVal; uniform float uValOn; uniform vec3 uValU, uValV; uniform sampler2D uGarden; uniform float uGardenOn; uniform vec4 uGBox; uniform float uGN; uniform float uLawnK; uniform vec3 uLawnTint;
-uniform sampler2D uSec; uniform vec3 uSecHover; uniform vec2 uPlotHover; uniform vec4 uPlotBox;
+uniform float uValOn; uniform vec3 uValU, uValV; uniform sampler2D uGarden; uniform float uGardenOn; uniform vec4 uGBox; uniform float uGN; uniform float uLawnK; uniform vec3 uLawnTint;
+uniform sampler2D uSec; uniform float uFocus3; uniform vec3 uSecHover; uniform vec2 uPlotHover; uniform vec4 uPlotBox;
 ${NOISE_GLSL}
 ${PBR_GLSL}
 ${SURF_DECL}

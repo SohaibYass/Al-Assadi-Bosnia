@@ -20,7 +20,7 @@ export const gardenU = { uGarden: { value: null as THREE.Texture | null }, uGard
   uGN: { value: 2048 },
   // hover craft (hover.ts): section masks (R, G, B = sections 1-3, blurred by their mips for the raised edge), the
   // hovered section's strength per section, the hovered plot's code and strength, and its box (stray edge texels stay out)
-  uSec: { value: null as THREE.Texture | null }, uSecHover: { value: new THREE.Vector3() },
+  uSec: { value: null as THREE.Texture | null }, uFocus3: { value: 0 }, uSecHover: { value: new THREE.Vector3() },
   uPlotHover: { value: new THREE.Vector2() }, uPlotBox: { value: new THREE.Vector4() } };
 /** plot id -> its code in the plot map's R channel (house plots: 90 + index, unique) */
 export const plotCode = new Map<string, number>();
@@ -144,6 +144,9 @@ export const GARDEN_GLSL = `
     // sections ease darker and greyer; the hovered plot warms
     {
       vec3 sm = texture2D(uSec, gu).rgb, smb = textureLod(uSec, gu, 3.5).rgb;
+      float context = clamp(sm.r + sm.g, 0.0, 1.0) * uFocus3;
+      vec3 muted = vec3(dot(col, vec3(0.2126, 0.7152, 0.0722)));
+      col = mix(col, mix(col, muted, 0.62) * 0.62, context);
       float hs = dot(sm, uSecHover), hb = dot(smb, uSecHover);
       float anyH = max(max(uSecHover.x, uSecHover.y), uSecHover.z);
       if (anyH > 0.001) {
@@ -177,10 +180,10 @@ export function addHoverDim(m: THREE.Material) {
   const prev = m.onBeforeCompile; const key = m.customProgramCacheKey?.bind(m);
   m.onBeforeCompile = (sh, rd) => {
     prev?.call(m, sh, rd);
-    Object.assign(sh.uniforms, { uSec: gardenU.uSec, uSecHover: gardenU.uSecHover, uGBox: gardenU.uGBox, uGardenOn: gardenU.uGardenOn, uGarden: gardenU.uGarden });
+    Object.assign(sh.uniforms, { uSec: gardenU.uSec, uFocus3: gardenU.uFocus3, uSecHover: gardenU.uSecHover, uGBox: gardenU.uGBox, uGardenOn: gardenU.uGardenOn, uGarden: gardenU.uGarden });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uSec, uGarden; uniform vec3 uSecHover; uniform vec4 uGBox; uniform float uGardenOn; varying float vHvO, vHvS;`)
+        uniform sampler2D uSec, uGarden; uniform float uFocus3; uniform vec3 uSecHover; uniform vec4 uGBox; uniform float uGardenOn; varying float vHvO, vHvS;`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         {
           vec4 hp = vec4(transformed, 1.0);
@@ -189,11 +192,13 @@ export function addHoverDim(m: THREE.Material) {
           #endif
           hp = modelMatrix * hp; vHvO = 0.0; vHvS = 0.0;
           float anyH = max(max(uSecHover.x, uSecHover.y), uSecHover.z);
-          if (uGardenOn > 0.5 && anyH > 0.001) {
+          if (uGardenOn > 0.5 && (anyH > 0.001 || uFocus3 > 0.001)) {
             vec2 gu = (hp.xz - uGBox.xy) / (uGBox.zw - uGBox.xy);
-            float hs = dot(textureLod(uSec, gu, 0.0).rgb, uSecHover);
+            vec3 sm = textureLod(uSec, gu, 0.0).rgb;
+            float hs = dot(sm, uSecHover);
             float est = smoothstep(0.05, 0.12, textureLod(uGarden, gu, 0.0).r);
             vHvO = anyH * (1.0 - clamp(hs / max(anyH, 1e-3), 0.0, 1.0)) * est; vHvS = hs;
+            vHvO = max(vHvO, clamp(sm.r + sm.g, 0.0, 1.0) * uFocus3);
           }
         }`);
     sh.fragmentShader = sh.fragmentShader

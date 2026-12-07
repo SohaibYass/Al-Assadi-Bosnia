@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { valleyU, VALLEY_GRADE_GLSL } from './groundfx';
 
 // The valley is never shown raw (Kaiser 20:45; the top session's plan 2026-12-06 ~22:10). Outside the sharp ground
 // render, the valley ring wears the photoreal section stills instead of its satellite drape: each still is projected
@@ -13,6 +14,7 @@ export const backdropU = {
   uBd0: { value: null as THREE.Texture | null }, uBd1: { value: null as THREE.Texture | null },
   uBd2: { value: null as THREE.Texture | null }, uBd3: { value: null as THREE.Texture | null },
   uBdVP: { value: [0, 1, 2, 3].map(() => new THREE.Matrix4()) },
+  uVal: valleyU.uVal, uBdTerrainReady: { value: 0 },
   uBdN: { value: 0 }, uBdOn: { value: 0 },
   uBdHaze: { value: new THREE.Color(0.58, 0.63, 0.66) },   // linear; the stills' far haze, sRGB ~200,208,212
   uBdBox: { value: new THREE.Vector4() },                   // the sharp render box x0, z0, x1, z1 (seam haze)
@@ -21,6 +23,7 @@ export const backdropU = {
 
 export const BACKDROP_PARS = `
 uniform sampler2D uBd0, uBd1, uBd2, uBd3; uniform mat4 uBdVP[4]; uniform int uBdN; uniform float uBdOn;
+uniform sampler2D uVal; uniform float uBdTerrainReady;
 uniform vec3 uBdHaze; uniform vec4 uBdBox; uniform vec4 uBdOrder;
 vec4 bdSample(int k, vec3 p) {
   vec4 q = uBdVP[k] * vec4(p, 1.0); if (q.w <= 0.0) return vec4(0.0);
@@ -29,10 +32,7 @@ vec4 bdSample(int k, vec3 p) {
   vec3 c = k == 0 ? texture(uBd0, uv).rgb : k == 1 ? texture(uBd1, uv).rgb : k == 2 ? texture(uBd2, uv).rgb : texture(uBd3, uv).rgb;
   return vec4(c, edge);
 }
-// the stills' colour at p: the first still that sees it (nearest section first, soft frame edges so two stills blend);
-// what is left goes to the first still whose frame holds p within a 4% margin (edge clamped: at a still's own camera the
-// window edge is the frame edge, round 3 had a haze band there), haze only where no still comes near
-// the stills that see p (nearest first, soft frame edges): rgb premultiplied by coverage a (no haze)
+// Composite only valid portions of each projected photo.
 vec4 bdCover(vec3 p) {
   vec3 acc = vec3(0.0); float cov = 0.0;
   for (int i = 0; i < 4; i++) {
@@ -42,25 +42,25 @@ vec4 bdCover(vec3 p) {
   return vec4(acc, cov);
 }
 vec3 bdAt(vec3 p) {
-  vec4 bc = bdCover(p); vec3 acc = bc.rgb; float cov = bc.a;
-  if (cov < 0.999) {
-    // row 64 (no 3D valley any more): ground no still frames (a steep phone look at a plot sees past the section still's
-    // bottom edge) takes the nearest still's edge, blurred (mip 5), and fades to haze only well outside every frame
-    vec3 rest = uBdHaze; float bestD = 1e9; vec3 edgeC = uBdHaze;
-    for (int i = 0; i < 4; i++) {
-      if (i >= uBdN) break;
-      int k = int(uBdOrder[i]); vec4 q = uBdVP[k] * vec4(p, 1.0); if (q.w <= 0.0) continue;
-      vec2 uv = q.xy / q.w * 0.5 + 0.5;
-      if (all(greaterThan(uv, vec2(-0.04))) && all(lessThan(uv, vec2(1.04)))) { uv = clamp(uv, vec2(0.001), vec2(0.999));
-        rest = k == 0 ? texture(uBd0, uv).rgb : k == 1 ? texture(uBd1, uv).rgb : k == 2 ? texture(uBd2, uv).rgb : texture(uBd3, uv).rgb; bestD = -1.0; break; }
-      vec2 o = max(max(-uv, uv - 1.0), vec2(0.0)); float d = max(o.x, o.y);
-      if (d < bestD) { bestD = d; vec2 cu = clamp(uv, vec2(0.01), vec2(0.99));
-        edgeC = k == 0 ? textureLod(uBd0, cu, 5.0).rgb : k == 1 ? textureLod(uBd1, cu, 5.0).rgb : k == 2 ? textureLod(uBd2, cu, 5.0).rgb : textureLod(uBd3, cu, 5.0).rgb; }
+  vec4 cover = bdCover(p);
+  if (cover.a >= 0.999) return cover.rgb;
+  vec3 terrain = uBdHaze;
+  if (uBdTerrainReady > 0.5) {
+    // UV transform fitted to GEO_NEAR in the estate Blender model (Three.js world X/Z).
+    vec3 worldXZ = vec3(p.xz, 1.0);
+    vec2 uv = vec2(dot(worldXZ, vec3(0.0003035750, -0.0000127236, 0.4760181)),
+                   dot(worldXZ, vec3(-0.0000119284, -0.0002846016, 0.5493626)));
+    uv = (uv - 0.125) / 0.75; // the web texture crops 1/8 from every side of the source
+    vec2 edge = min(uv, 1.0 - uv);
+    float margin = min(edge.x, edge.y);
+    if (margin > 0.0) {
+      vec3 c = texture(uVal, uv).rgb;
+      // Match the surrounding sunlit meadow in the stills; retain the orthophoto's local contrast.
+      vec3 meadow = ${VALLEY_GRADE_GLSL} * vec3(2.30, 1.85, 0.76);
+      terrain = mix(uBdHaze, meadow, smoothstep(0.0, 0.025, margin));
     }
-    if (bestD > 0.0 && bestD < 1e8) rest = mix(edgeC, uBdHaze, smoothstep(0.6, 2.0, bestD));
-    acc += rest * (1.0 - cov);
   }
-  return acc;
+  return cover.rgb + terrain * (1.0 - cover.a);
 }`;
 
 /** fragment snippet for the valley ring: needs vWp and diffuseColor */

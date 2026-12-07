@@ -50,6 +50,7 @@ export class Overview {
   // the current place's own still covers, so what the visitor sees there is that still, seen from close to its camera
   // (tall things painted in a still lean only a few px). place: 0 = the estate overview (the hero still), 1-3 = a section
   fence: { box: [number, number, number, number]; y: number; allow: number; allowAt?: (x: number, z: number) => number;
+    rightEdgePenalty?: (eye: THREE.Vector3, ray: THREE.Vector3, distance: number) => number;
     cover?: (x: number, y: number, z: number) => boolean } | null = null;
   place = 0;
   /** the estate overview is a fixed still (stillnav.ts, Kaiser 2026-12-07): no drag, zoom or turn while this is on */
@@ -88,6 +89,9 @@ export class Overview {
         worst = 1e4; break;
       }
       const t = (f.y - cam.position.y) / p.y; const hx = cam.position.x + p.x * t, hz = cam.position.z + p.z * t;
+      if (x === 1 && this.place === 3 && cam.aspect > 1.55 && this.dom.clientWidth >= 760 && f.rightEdgePenalty) {
+        worst = Math.max(worst, f.rightEdgePenalty(cam.position, p, t));
+      }
       const out = Math.max(f.box[0] - hx, hx - f.box[2], f.box[1] - hz, hz - f.box[3]);
       if (out <= 0 || (f.cover && f.cover(hx, f.y, hz))) continue;
       worst = Math.max(worst, f.cover ? out + 1 : out);
@@ -104,7 +108,9 @@ export class Overview {
     const allow = this.fence.allowAt ? this.fence.allowAt(t.x, t.z) : this.fence.allow;
     const limit = Math.max(allow, this.good.score) + 0.5;
     const s = this.fenceScore();
-    if (s <= limit) { this.good.pos.copy(cam.position); this.good.target.copy(t); this.good.score = s; return; }
+    if (s <= limit) { this.good.pos.copy(cam.position); this.good.target.copy(t);
+      this.good.score = this.place === 3 && this.fence.rightEdgePenalty ? Math.min(this.good.score, s) : s;
+      return; }
     // cut the move back: the furthest fraction of it that still fits
     const p1 = cam.position.clone(), t1 = t.clone(); let lo = 0, hi = 1;
     const P = new THREE.Vector3(), T = new THREE.Vector3();

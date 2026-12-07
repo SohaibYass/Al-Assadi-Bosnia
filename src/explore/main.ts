@@ -121,7 +121,14 @@ async function main() {
     backdropImages.set(s, pending);
     return pending;
   }
-  const firstBackdrop = prepareBackdrop(preferredBackdrop, entryPicture ?? undefined);
+  const terrainCoverage = qs.has('nobackdrop') ? Promise.resolve() :
+    loadStillTexture(`${ASSETS}ground/valley_coverage.webp`, world.renderer).then(texture => {
+      if (!texture) return;
+      backdropU.uVal.value = texture;
+      backdropU.uBdTerrainReady.value = 1;
+      world.requestRender();
+    });
+  const firstBackdrop = Promise.all([prepareBackdrop(preferredBackdrop, entryPicture ?? undefined), terrainCoverage]);
   let ground: Awaited<ReturnType<typeof createGround>>, houses: Awaited<ReturnType<typeof createHouses>>;
   let bridge: THREE.Object3D | null = null;
   try {
@@ -244,7 +251,7 @@ async function main() {
   const shadowAt = new THREE.Vector3(Infinity, 0, 0);
   let plants: Plants | null = null;
   world.onFrame.add((dt, now) => {
-    if (hover.update(dt)) world.requestRender();
+    if (hover.update(dt, mode === 'overview' && ov.place === 3)) world.requestRender();
     plants?.update(world.camera.position, now);
     if (ground.setFlightDetail(mode === 'overview' && ov.flying && world.camera.position.y > estate.lawnY + 35)) world.requestRender();
     if (mode === 'walk') {
@@ -313,6 +320,7 @@ async function main() {
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); const held = performance.now() - down.t; down = null;
     if (moved > 6 || held > 600) return;
     const p = pick(e.clientX, e.clientY);
+    if (ov.place === 3 && p && p.section !== 3) return;
     if (p) ui.openPlot(p, { fly: true }); else ui.closePlot();
   });
   // mouse hover: far out (the estate view) the section under the cursor lights up and lifts; closer, the plot does
@@ -324,7 +332,8 @@ async function main() {
     if (hoverRaf) return;
     hoverRaf = requestAnimationFrame(() => {
       hoverRaf = 0; if (!hoverXY || mode !== 'overview' || ov.flying) { clearHover(); return; }
-      const p = pick(hoverXY.x, hoverXY.y, true);
+      const hit = pick(hoverXY.x, hoverXY.y, true);
+      const p = ov.place === 3 && hit?.section !== 3 ? undefined : hit;
       const far = world.camera.position.distanceTo(ov.controls.target) > 420;
       const sec = p && far ? p.section : 0;
       hover.section(sec); hover.plot(p && !far && p.kind === 'house' ? p : null); ui.hoverAt(p && !far ? p : null, sec);
@@ -460,6 +469,28 @@ async function main() {
         v4.set(x, y, z, 1).applyMatrix4(m); if (v4.w <= 0) return false;
         return Math.abs(v4.x / v4.w) <= 1.01 && Math.abs(v4.y / v4.w) <= 1.01;
       };
+      if (hillAt) {
+        // The visible hillside can be well above the lawn plane. Check the right edge
+        // against the same photo margins used by the terrain shader before accepting a pan.
+        ov.fence.rightEdgePenalty = (eye, ray, distance) => {
+          for (let i = 0; i < 5; i++) {
+            const h = hillAt(eye.x + distance * ray.x, eye.z + distance * ray.z);
+            if (h === null) break;
+            const next = (h - eye.y) / ray.y;
+            if (next <= 0) break;
+            if (Math.abs(next - distance) < 0.25) { distance = next; break; }
+            distance = next;
+          }
+          const x = eye.x + distance * ray.x, y = eye.y + distance * ray.y, z = eye.z + distance * ray.z;
+          let margin = -1;
+          for (const photo of backdrops) {
+            v4.set(x, y, z, 1).applyMatrix4(photo.vp);
+            if (v4.w > 0) margin = Math.max(margin, 1 - Math.max(Math.abs(v4.x), Math.abs(v4.y)) / v4.w);
+          }
+          // 3% of the photo width is the projection blend, or 0.06 in clip coordinates.
+          return Math.max(0, 0.065 - margin) * distance;
+        };
+      }
       ov.fence.allow = 0.5; ov.fence.allowAt = undefined;
     }
     ov.fenceReset();
