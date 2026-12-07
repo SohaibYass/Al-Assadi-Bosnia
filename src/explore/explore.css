@@ -35,7 +35,12 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   position: relative; gap: 14px; padding: 18px 24px; border-radius: 14px;
   color: #fff8eb; background: rgba(18, 35, 29, 0.78); text-shadow: 0 2px 4px #10231e;
 }
+.loader-mark .valley-mark { display: none; }
+#loader:has(#section-entry-picture) .loader-mark .valley-mark {
+  display: inline-block; width: 0.8em; height: auto; aspect-ratio: 31 / 24;
+}
 #loader:has(#section-entry-picture) .loader-mark {
+  display: inline-flex; align-items: center; gap: 0.16em;
   font: 700 clamp(46px, 5vw, 72px)/1.05 'Instrument Serif', Georgia, serif;
 }
 #loader:has(#section-entry-picture) .loader-text { font-size: clamp(16px, 1.4vw, 20px); font-weight: 650; color: #fff8eb; }
