@@ -58,17 +58,16 @@ export interface Houses {
   pickTargets: THREE.Object3D[];
   plotForInstance: (mesh: THREE.InstancedMesh, id: number) => Plot | undefined;
   footprint: (p: Plot) => [number, number][];
-  loadDetail: () => Promise<void>;
-  readonly detailReady: boolean;
+  loadDetail: (type: string) => Promise<void>;
 }
 
-export async function createHouses(estate: Estate, loader: GLTFLoader, base: string, onProgress?: (f: number) => void): Promise<Houses> {
+export async function createHouses(estate: Estate, loader: GLTFLoader, base: string, prepareDetail: (group: THREE.Group) => Promise<void>, onDetailReady: () => void, onProgress?: (f: number) => void): Promise<Houses> {
   const group = new THREE.Group(); group.name = 'houses';
   const byType = new Map<string, TypeMeshes>();
   const ghostMat = new THREE.MeshStandardMaterial({ color: '#efe9dc', roughness: 0.9, transparent: true, opacity: 0.38, depthWrite: false, name: 'ghost' });
   const types = ['v003', 'v001', 'plan336'];
   let done = 0;
-  // first view: the light LOD1 houses only; full detail streams in afterwards (loadDetail)
+  // first view: the light LOD1 houses only; full detail streams in only near the camera or when entering a house plot
   await Promise.all(types.map(async (t) => {
     const plots = estate.plots.filter((p) => p.kind === 'house' && p.type === t);
     const m1 = await loadType(loader, `${base}house_${t}_lod1.glb`);
@@ -85,24 +84,45 @@ export async function createHouses(estate: Estate, loader: GLTFLoader, base: str
     });
     byType.set(t, { lod0: [], lod1: mk(t, plots.length, m1, 1), ghost, plots, mats });
   }));
-  function mk(t: string, n: number, src: THREE.Mesh[], lod: number) {
+  function mk(t: string, n: number, src: THREE.Mesh[], lod: number, parent = group) {
     return src.map((s) => {
       const im = new THREE.InstancedMesh(s.geometry, s.material, n);
       im.castShadow = true; im.receiveShadow = true; im.count = 0; im.name = `house_${t}_lod${lod}`;
       im.frustumCulled = false; im.userData = { type: t, lod };
-      group.add(im); return im;
+      parent.add(im); return im;
     });
   }
 
   const nearSet = new Map<string, boolean>(); // plot id -> currently lod0
   const lastCam = new THREE.Vector3(Infinity, 0, 0);
-  let detail: Promise<void> | null = null; let detailDone = false;
+  const loading = new Map<string, Promise<void>>();
+  const retryAfter = new Map<string, number>();
+  function loadDetail(type: string): Promise<void> {
+    const tm = byType.get(type);
+    if (!tm || tm.lod0.length) return Promise.resolve();
+    const pending = loading.get(type);
+    if (pending) return pending;
+    const job = loadType(loader, `${base}house_${type}.glb`).then(async meshes => {
+      const prepared = new THREE.Group();
+      const batch = mk(type, tm.plots.length, meshes, 0, prepared);
+      await prepareDetail(prepared);
+      group.add(...batch);
+      tm.lod0 = batch;
+      lastCam.set(Infinity, 0, 0);
+      onDetailReady();
+    }).catch(error => {
+      retryAfter.set(type, performance.now() + 30000);
+      throw error;
+    }).finally(() => loading.delete(type));
+    loading.set(type, job);
+    return job;
+  }
   const tmp = new THREE.Vector3();
   let highlight: Set<string> | null = null;
   const order = new Map<THREE.InstancedMesh, Plot[]>();
 
   function rebuild(cam: THREE.Vector3) {
-    for (const [, tm] of byType) {
+    for (const [type, tm] of byType) {
       const near: number[] = [], far: number[] = [], ghosts: number[] = [];
       tm.plots.forEach((p, i) => {
         tmp.set(p.house!.pos[0], p.house!.pos[1], p.house!.pos[2]);
@@ -114,14 +134,24 @@ export async function createHouses(estate: Estate, loader: GLTFLoader, base: str
         (isNear ? near : far).push(i);
       });
       const fill = (list: THREE.InstancedMesh[], idx: number[]) => {
+        if (!list.length) return;
+        const previous = order.get(list[0]);
+        if (previous?.length === idx.length && idx.every((i, k) => tm.plots[i] === previous[k])) return;
+        const plots = idx.map(i => tm.plots[i]);
         for (const im of list) {
+          im.visible = idx.length > 0;
           idx.forEach((i, k) => im.setMatrixAt(k, tm.mats[i]));
           im.count = idx.length; im.instanceMatrix.needsUpdate = true;
           im.computeBoundingSphere();
-          order.set(im, idx.map((i) => tm.plots[i]));
+          order.set(im, plots);
         }
       };
-      if (!tm.lod0.length) { far.push(...near); near.length = 0; }
+      if (!tm.lod0.length && near.length) {
+        if (!loading.has(type) && performance.now() >= (retryAfter.get(type) ?? 0)) {
+          void loadDetail(type).catch(error => console.warn('House detail', type, error));
+        }
+        far.push(...near); near.length = 0;
+      }
       fill(tm.lod0, near); fill(tm.lod1, far); fill(tm.ghost, ghosts);
     }
   }
@@ -139,14 +169,7 @@ export async function createHouses(estate: Estate, loader: GLTFLoader, base: str
       lastCam.copy(cam); rebuild(cam); return true;
     },
     setHighlight(ids) { highlight = ids; lastCam.set(Infinity, 0, 0); },
-    loadDetail() {   // once only: every caller shares the same load
-      detail ??= Promise.all(types.map(async (t) => {
-        const tm = byType.get(t)!; const m0 = await loadType(loader, `${base}house_${t}.glb`);
-        tm.lod0 = mk(t, tm.plots.length, m0, 0);
-      })).then(() => { detailDone = true; lastCam.set(Infinity, 0, 0); });
-      return detail;
-    },
-    get detailReady() { return detailDone; },
+    loadDetail,
     plotForInstance(mesh, id) { return order.get(mesh)?.[id]; },
   };
 }

@@ -414,7 +414,7 @@ export function createUI() {
     }
     return v;
   }
-  function sharpFor(x0: number, z0: number, x1: number, z1: number) { app?.ground.loadSharp(app.ground.tilesForBox(x0, z0, x1, z1)).then(() => app?.world.requestRender()); }
+  function sharpFor(x0: number, z0: number, x1: number, z1: number, overview = false) { app?.ground.loadSharp(app.ground.tilesForBox(x0, z0, x1, z1), overview).then(() => app?.world.requestRender()); }
   // the target area for a section (0: the whole estate), camera.ts Overview.area
   function areaOf(s: number): THREE.Box3 | null {
     if (!app) return null; const b = s ? app.estate.sections[String(s)]?.bbox : app.est; if (!b) return null; const m = 25;
@@ -435,7 +435,7 @@ export function createUI() {
     const nav = app.nav;
     if (s === 0) { if (nav) void nav.toHome(); else app.ov.flyTo(app.home, 1.5, [1.2, 1.8]); }
     else {
-      const b = app.estate.sections[String(s)].bbox; sharpFor(b[0], b[1], b[2], b[3]);
+      const b = app.estate.sections[String(s)].bbox; sharpFor(b[0], b[1], b[2], b[3], true);
       // with the still overview a section opens still -> 3D at that still's camera, never a free flight over the valley
       if (nav) { if (hold) nav.arrived(s); else void nav.toSection(s); }
       else if (!hold) { app.hover.flash(s, 2300); app.ov.flyTo(sectionView(s), 1.5, [1.2, 1.8]); }
@@ -658,10 +658,6 @@ export function createUI() {
     clearTimeout(hintT); hintT = window.setTimeout(() => wh.classList.add('off'), 6500);
     if (hash) setHash(hash);
     drawMiniBase();
-    if (!app.houses.detailReady) {   // a direct link can arrive before the full-detail houses: say so, then swap in
-      toast('Bringing the houses into full detail');
-      app.houses.loadDetail().then(() => app?.world.requestRender(), () => toast('The detailed houses did not load. The simple ones stay.'));
-    }
     await app.walk.enter(new THREE.Vector3(x, 0, z), yaw, pitch, true);
     await Promise.race([app.panoReady?.() ?? null, new Promise((r) => setTimeout(r, 3000))]);   // the panorama behind the edge
     app.world.requestRender(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -776,8 +772,10 @@ export function createUI() {
     return null;
   }
   async function walkPlot(p: Plot) {
-    if (app) await Promise.race([app.walk.trunksReady, new Promise((r) => setTimeout(r, 1500))]);   // never stand inside a tree
+    if (!app) return;
+    await Promise.race([app.walk.trunksReady, new Promise((r) => setTimeout(r, 1500))]);   // never stand inside a tree
     const s = streetSpot(p) ?? houseSpot(p); if (!s) return;
+    if (p.type) void app.houses.loadDetail(p.type).catch(() => toast('The detailed house could not load. The simple model stays visible.'));
     startWalk(s.x, s.z, s.yaw, s.pitch, `walk=${p.id}`);
   }
   // the picked terrace views (tools/terrace_views.py, checked by tools/terrace_check.py: open view, inside the plot,
@@ -786,6 +784,7 @@ export function createUI() {
     fetch(new URL('data/terrace_views.json', document.baseURI).href).then((r) => (r.ok ? r.json() : { views: {} })).then((d) => d.views ?? {}).catch(() => ({}));
   async function terrace(p: Plot) {
     if (!app || !p.house) return;
+    if (p.type) void app.houses.loadDetail(p.type).catch(() => toast('The detailed house could not load. The simple model stays visible.'));
     const t = (await terraceViews)[p.id] ?? terraceView(p, app.houses.footprint(p)); if (!t) return;
     startWalk(t.x, t.z, t.yaw, -0.02, `view=${p.id}`);
   }

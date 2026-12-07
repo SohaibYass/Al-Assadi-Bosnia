@@ -113,7 +113,10 @@ async function main() {
   [ground, houses, bridge] = await Promise.all([
     createGround(loader, { base: ASSETS, box: meta.box, renderer: world.renderer, tileMax: world.isPhone ? 1024 : undefined, only: shell?.tiles,
       flat: { polys: estate.plots.filter((p) => p.kind !== 'house').map((p) => p.outline as [number, number][]), y: estate.lawnY } }, (f) => { pGround = f; report(); }).then(warm),
-    createHouses(estate, loader, `${ASSETS}houses/`, (f) => { pHouses = f; report(); }).then(warm),
+    createHouses(estate, loader, `${ASSETS}houses/`, async detail => {
+      await uploadIdle(world.renderer, detail);
+      await world.renderer.compileAsync(detail, world.camera, world.scene);
+    }, world.refreshShadows, (f) => { pHouses = f; report(); }).then(warm),
     // the bridge too (0.4 MB): the ground render is black under it (16 % of its box) and it used to come last, after the
     // plants and the house detail, so the crossing showed a black wedge for the first seconds (preview self-check 12-07)
     loadExtraGroup(loader, ASSETS, 'bridge').catch(() => null).then(warm),
@@ -215,11 +218,11 @@ async function main() {
 
   let mode: 'overview' | 'walk' = 'overview';
   const shadowAt = new THREE.Vector3(Infinity, 0, 0);
-  let shadowT = -1;
   let plants: Plants | null = null;
   world.onFrame.add((dt, now) => {
     if (hover.update(dt)) world.requestRender();
     plants?.update(world.camera.position, now);
+    if (ground.setFlightDetail(mode === 'overview' && ov.flying && world.camera.position.y > estate.lawnY + 35)) world.requestRender();
     if (mode === 'walk') {
       if (walk.update(dt)) world.requestRender();
       if (houses.update(world.camera.position)) world.requestRender();
@@ -235,11 +238,9 @@ async function main() {
     bdOrder();
     const t = ov.controls.target; const d = world.camera.position.distanceTo(t);
     const r = Math.min(380, Math.max(60, d * 0.9));
-    // row 62 (phones): during a flight (the section push-in) the shadow map was redrawn on most frames, ~70 ms each at
-    // phone speed (the whole estate twice a frame); now at most every 0.4 s while flying, and at once when it lands
-    if ((shadowAt.distanceTo(t) > r * 0.15 || Math.abs((world.sun.shadow.camera as THREE.OrthographicCamera).right - r) > r * 0.25)
-      && !(world.isPhone && ov.flying && now - shadowT < 0.4)) {
-      shadowAt.copy(t); world.setShadowFocus(t, r); shadowT = now;
+    // The ground has baked shadows. Reframe the live shadow map once the aerial flight lands.
+    if (!ov.flying && (shadowAt.distanceTo(t) > r * 0.15 || Math.abs((world.sun.shadow.camera as THREE.OrthographicCamera).right - r) > r * 0.25)) {
+      shadowAt.copy(t); world.setShadowFocus(t, r);
     }
     ui.frame();
   });
@@ -356,9 +357,6 @@ async function main() {
       if (new URLSearchParams(location.search).has('debug')) (window as any).__plants = pl;
     } catch (e) { console.error('plants', e); }
     await idle();
-    await houses.loadDetail();
-    await uploadIdle(world.renderer, houses.group);
-    await world.renderer.compileAsync(world.scene, world.camera); world.refreshShadows(); world.requestRender();
     const extras = await createExtras(loader, ASSETS, world, sharpBox, bridge ? ['bridge'] : []).catch(() => null);
     if (new URLSearchParams(location.search).has('debug')) (window as any).__extras = extras;
     if (extras) {

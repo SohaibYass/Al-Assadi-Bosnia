@@ -19,8 +19,9 @@ export interface GroundOpts {
 export interface Ground {
   group: THREE.Group;
   meshes: THREE.Mesh[];
-  loadSharp: (keys: string[]) => Promise<void>;
+  loadSharp: (keys: string[], overview?: boolean) => Promise<void>;
   upgrade: () => Promise<void>;
+  setFlightDetail: (moving: boolean) => boolean;
   tilesForBox: (x0: number, z0: number, x1: number, z1: number) => string[];
   heightAt: (x: number, z: number) => number | null;
 }
@@ -36,6 +37,8 @@ export async function createGround(loader: GLTFLoader, o: GroundOpts, onProgress
   };
   const meshes: THREE.Mesh[] = [];
   const byKey = new Map<string, THREE.Mesh>();
+  const flightTiles: { full: THREE.Mesh; light: THREE.Mesh }[] = [];
+  let inFlight = false;
   let n = 0;
   const keys: [number, number][] = [];
   for (let r = 0; r < NY; r++) for (let c = 0; c < NX; c++) if (!o.only || o.only.has(`r${r}_c${c}`)) keys.push([r, c]);
@@ -52,15 +55,53 @@ export async function createGround(loader: GLTFLoader, o: GroundOpts, onProgress
     addWalkCut(mat);   // row 64: on foot the ground ends at the estate edge (walkcut.ts)
     const m = new THREE.Mesh(geo, mat); m.name = `ground_r${r}_c${c}`;
     m.receiveShadow = false; m.castShadow = false; m.matrixAutoUpdate = false;
-    group.add(m); meshes.push(m); byKey.set(`r${r}_c${c}`, m);
+    group.add(m); meshes.push(m);
+    const lightGeometry = flightGrid(geo);
+    if (lightGeometry) {
+      const light = new THREE.Mesh(lightGeometry, mat);
+      light.visible = false; light.matrixAutoUpdate = false; light.raycast = () => {};
+      group.add(light); flightTiles.push({ full: m, light });
+    }
+    byKey.set(`r${r}_c${c}`, m);
     const sk = skirt(geo, [X0, -(Y0 + T * NY), X0 + T * NX, -Y0]);
     if (sk) { const s = new THREE.Mesh(sk, mat); s.name = `ground_skirt_r${r}_c${c}`; s.matrixAutoUpdate = false; s.raycast = () => {}; group.add(s); }
     n++; onProgress?.(n / keys.length);
   }));
-  const loaded = new Set<string>(); let upgraded = false;
+  const tileWidths = new Map<string, number>();
+  const pending = new Map<string, Promise<void>>();
+  let uploadQueue = Promise.resolve();
+  let upgraded = false;
+  function loadTile(key: string, width: number): Promise<void> {
+    const mesh = byKey.get(key);
+    if (!mesh || (tileWidths.get(key) ?? 0) >= width) return Promise.resolve();
+    const id = key + ':' + width;
+    const existing = pending.get(key + ':2048') ?? pending.get(id);
+    if (existing) return existing;
+    const job = loadPhoto(`${o.base}ground/tile_${key}.webp`, maxAniso, clamp, width).then(async texture => {
+      const upload = uploadQueue.then(async () => {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        await idle();
+        if ((tileWidths.get(key) ?? 0) >= width) { texture.dispose(); return; }
+        o.renderer.initTexture(texture);
+        const material = mesh.material as THREE.MeshBasicMaterial;
+        const old = material.map; material.map = texture; old?.dispose();
+        tileWidths.set(key, width);
+      });
+      uploadQueue = upload.catch(() => {});
+      await upload;
+    }).catch(error => console.warn('Ground tile', key, error)).finally(() => pending.delete(id));
+    pending.set(id, job);
+    return job;
+  }
   const ray = new THREE.Raycaster(); const down = new THREE.Vector3(0, -1, 0); const from = new THREE.Vector3();
   return {
     group, meshes,
+    setFlightDetail(moving) {
+      if (inFlight === moving) return false;
+      inFlight = moving;
+      for (const { full, light } of flightTiles) { full.visible = !moving; light.visible = moving; }
+      return true;
+    },
     tilesForBox(x0, z0, x1, z1) {
       // three (x, z) -> blender (x, -z)
       const out: string[] = [];
@@ -72,23 +113,17 @@ export async function createGround(loader: GLTFLoader, o: GroundOpts, onProgress
       }
       return out;
     },
-    async loadSharp(list) {
-      await Promise.all(list.filter((k) => !loaded.has(k) && byKey.has(k)).map(async (k) => {
-        loaded.add(k);
-        try {
-          const tex = await loadPhoto(`${o.base}ground/tile_${k}.webp`, maxAniso, clamp, o.tileMax);
-          await idle(); o.renderer.initTexture(tex);   // upload now, in an idle moment of its own (row 62: several tiles uploaded in one frame held the section hand-off 0.2 s)
-          const mat = byKey.get(k)!.material as THREE.MeshBasicMaterial;
-          const old = mat.map; mat.map = tex; mat.needsUpdate = true; old?.dispose();
-        } catch { loaded.delete(k); }
-      }));
+    async loadSharp(list, overview = false) {
+      // Ten texels per metre in section views; inspected plots and walks use the full tile.
+      const width = Math.min(o.tileMax ?? 2048, overview ? 1024 : 2048);
+      await Promise.all(list.map(key => loadTile(key, width)));
     },
     async upgrade() {   // the 4096 whole-estate image, uploaded once, then swapped into every tile not yet sharp
       if (upgraded) return; upgraded = true;
       const big = await loadPhoto(`${o.base}ground/overview.webp`, maxAniso, clamp);
       // the crops share one image: the first upload sends it to the GPU, the rest reuse it (same sampler settings)
       for (let r = 0; r < NY; r++) for (let c = 0; c < NX; c++) {
-        const k = `r${r}_c${c}`; const m = byKey.get(k); if (!m || loaded.has(k)) continue;
+        const k = `r${r}_c${c}`; const m = byKey.get(k); if (!m || tileWidths.has(k)) continue;
         const mat = m.material as THREE.MeshBasicMaterial; const old = mat.map;
         const t = crop(big, r, c); o.renderer.initTexture(t); mat.map = t; old?.dispose();
       }
@@ -100,6 +135,36 @@ export async function createGround(loader: GLTFLoader, o: GroundOpts, onProgress
       return hit ? hit.point.y : null;
     },
   };
+}
+
+/** Reuse the tile's original positions and UVs at three-cell intervals for aerial flights.
+ * The detailed meshes remain the source for picking, ground height and stationary views. */
+function flightGrid(geometry: THREE.BufferGeometry): THREE.BufferGeometry | null {
+  const pos = geometry.getAttribute('position');
+  const side = Math.sqrt(pos.count);
+  if (!Number.isInteger(side) || side < 4) return null;
+  geometry.computeBoundingBox();
+  const bounds = geometry.boundingBox!;
+  const dx = (bounds.max.x - bounds.min.x) / (side - 1);
+  const dz = (bounds.max.z - bounds.min.z) / (side - 1);
+  if (!dx || !dz) return null;
+  const grid = new Int32Array(pos.count).fill(-1);
+  for (let i = 0; i < pos.count; i++) {
+    const x = (pos.getX(i) - bounds.min.x) / dx, z = (pos.getZ(i) - bounds.min.z) / dz;
+    const c = Math.round(x), r = Math.round(z), k = r * side + c;
+    if (Math.abs(x - c) > 0.1 || Math.abs(z - r) > 0.1 || grid[k] !== -1) return null;
+    grid[k] = i;
+  }
+  const indices: number[] = [];
+  for (let z = 0; z < side - 1; z += 3) for (let x = 0; x < side - 1; x += 3) {
+    const ex = Math.min(x + 3, side - 1), ez = Math.min(z + 3, side - 1);
+    const a = grid[z * side + x], b = grid[z * side + ex], c = grid[ez * side + x], d = grid[ez * side + ex];
+    indices.push(a, c, b, b, c, d);
+  }
+  const light = new THREE.BufferGeometry();
+  light.setAttribute('position', pos); light.setAttribute('uv', geometry.getAttribute('uv')); light.setIndex(indices);
+  light.boundingSphere = geometry.boundingSphere;
+  return light;
 }
 
 /** The ground mesh is a height field cast down onto the final model's surfaces, and a few of the shared places' own

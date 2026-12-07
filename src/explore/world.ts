@@ -58,7 +58,8 @@ export function createWorld(canvas: HTMLCanvasElement, sunDirBlender: [number, n
   // Phones (row 62, Kaiser's S23 Ultra, DPR 3.5, "still a bit too much"): 1.5 too, now with antialiasing (it was off at
   // DPR >= 2.5 and drew 2x: 1.51 M pixels a frame at 412 px, now 0.85 M); if moving frames still run over 20 ms the
   // resolution steps down to 1.25, then 1.0, and back up once frames are quick again (PR_STEPS, adapt() below)
-  const PR_STEPS = isPhone ? [1.5, 1.25, 1.0] : [1.5];
+  const desktopRatio = Math.min(devicePixelRatio, 1.5);
+  const PR_STEPS = isPhone ? [1.5, 1.25, 1.0] : [desktopRatio, desktopRatio * 0.65];
   let prStep = 0;
   const setPr = (k: number) => { prStep = k; renderer.setPixelRatio(Math.min(devicePixelRatio, PR_STEPS[k])); };
   setPr(0);
@@ -131,7 +132,7 @@ export function createWorld(canvas: HTMLCanvasElement, sunDirBlender: [number, n
 
   const sun = new THREE.DirectionalLight(new THREE.Color('#fff6ea'), 3.1);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(isPhone ? 2048 : 4096, isPhone ? 2048 : 4096);
+  sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.00025;
   sun.shadow.normalBias = 0.035;
   sun.shadow.radius = 2.5;
@@ -195,6 +196,11 @@ export function createWorld(canvas: HTMLCanvasElement, sunDirBlender: [number, n
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: 'uniform sampler2D uT; uniform float uA; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(uT, vUv).rgb, uA); }' }));
   heldQuad.frustumCulled = false; heldScene.add(heldQuad);
+  const previousPosition = new THREE.Vector3();
+  const previousRotation = new THREE.Quaternion();
+  let previousFov = camera.fov;
+  let lastCameraMove = 0;
+  let slowFrames = 0;
   let lastCpu = 0;
   function loop(now: number) {
     if (!alive) return;
@@ -205,8 +211,23 @@ export function createWorld(canvas: HTMLCanvasElement, sunDirBlender: [number, n
     // will affect performance". The water, the clouds and the plants stand still, so nothing moves on its own: the scene
     // is drawn only when something changes (a move, a load, a fade), never on an ambient clock. The clouds keep the one
     // shape they have at t = 0 (they drifted ~2 m/s at 1.4 km, too slow to see; only the redraws cost)
+    if (covered && !held) return;
+    if (!isPhone && !held) {
+      const moved = !camera.position.equals(previousPosition) || !camera.quaternion.equals(previousRotation) || camera.fov !== previousFov;
+      if (moved) {
+        const elapsed = now - lastCameraMove;
+        slowFrames = elapsed > 33 && elapsed < 250 ? slowFrames + 1 : 0;
+        if (slowFrames >= 2 && prStep < PR_STEPS.length - 1) {
+          setPr(prStep + 1); slowFrames = 0; dirty = true;
+        }
+        lastCameraMove = now;
+        previousPosition.copy(camera.position); previousRotation.copy(camera.quaternion); previousFov = camera.fov;
+      } else if (prStep > 0 && now - lastCameraMove > 220) {
+        setPr(0); slowFrames = 0; dirty = true;
+      }
+    }
     if (dirty) {
-      if (motion && prevMotion) adapt(now - lastDraw, now, lastCpu);
+      if (isPhone && motion && prevMotion) adapt(now - lastDraw, now, lastCpu);
       prevMotion = motion; motion = false;
       dirty = false; lastDraw = now;
       sky.position.copy(camera.position);
