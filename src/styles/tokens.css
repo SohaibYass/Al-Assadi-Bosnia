@@ -1,0 +1,99 @@
+/* Valora design tokens (W03). One source for every page and the explorer UI. */
+@import '@fontsource/newsreader/300.css';
+@import '@fontsource/newsreader/400.css';
+@import '@fontsource/newsreader/300-italic.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+
+:root {
+  /* colour: valley materials, not a template palette */
+  --pine: #22403a;        /* deep valley green: primary surfaces, primary buttons */
+  --pine-deep: #172d28;   /* text on light, deepest shade */
+  --river: #6d8a84;       /* water, secondary text on pine, quiet lines */
+  --limestone: #e3ded2;   /* page ground: the houses' stone */
+  --plaster: #f1ede4;     /* cards and panels: lime plaster */
+  --oak: #916a42;         /* timber: selection, focus, the one warm accent */
+  --oak-soft: #c9a57c;
+  --ink: #1f2925;         /* body text */
+  --ink-2: #4d5a55;       /* secondary text */
+  --line: rgba(31, 41, 37, 0.14);
+  --line-strong: rgba(31, 41, 37, 0.28);
+  --on-pine: #eef0e8;
+  --on-pine-2: rgba(238, 240, 232, 0.72);
+  --scrim: rgba(23, 45, 40, 0.42);
+  --shadow-float: 0 18px 48px -18px rgba(23, 45, 40, 0.38), 0 2px 6px rgba(23, 45, 40, 0.10);
+
+  /* type */
+  --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  /* modular scale 1.25 on 17 px body (Elements of Typographic Style ratios) */
+  --t-xs: 0.8125rem;   /* 13 */
+  --t-sm: 0.9375rem;   /* 15 */
+  --t-md: 1.0625rem;   /* 17 body */
+  --t-lg: 1.3125rem;   /* 21 */
+  --t-xl: 1.75rem;     /* 28 */
+  --t-2xl: 2.3125rem;  /* 37 */
+  --t-3xl: clamp(2.3125rem, 1.4rem + 3.2vw, 3.125rem);   /* 37 -> 50 */
+  --t-4xl: clamp(2.75rem, 1.2rem + 5.4vw, 4.1875rem);    /* 44 -> 67 */
+  --t-5xl: clamp(3.25rem, 0.9rem + 8vw, 5.5625rem);      /* 52 -> 89 */
+  --lh-body: 1.6;
+  --lh-serif: 1.12;
+
+  /* 8 px spacing grid */
+  --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 32px; --s-6: 48px; --s-7: 64px; --s-8: 96px; --s-9: 128px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --measure: 34em;
+
+  /* radii by role, not one radius for everything */
+  --r-control: 999px;   /* map controls, chips: pebbles */
+  --r-card: 14px;
+  --r-panel: 22px;
+  --r-field: 10px;
+
+  /* motion: one curve, calm durations */
+  --ease: cubic-bezier(0.22, 0.7, 0.12, 1);
+  --d-fast: 180ms; --d-mid: 420ms; --d-slow: 760ms;
+  --tap: 48px;           /* minimum touch target */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-fast: 0ms; --d-mid: 0ms; --d-slow: 0ms; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--sans); font-size: var(--t-md); line-height: var(--lh-body);
+  color: var(--ink); background: var(--limestone); font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+h1, h2, h3, .serif { font-family: var(--serif); font-weight: 300; line-height: var(--lh-serif); letter-spacing: -0.012em; margin: 0; }
+p { margin: 0; max-width: var(--measure); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--oak); outline-offset: 3px; border-radius: 6px; }
+button { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: var(--tap); padding: 0 var(--s-4); border-radius: var(--r-control);
+  border: 1px solid transparent; cursor: pointer; font-size: var(--t-sm); font-weight: 560; letter-spacing: 0.005em;
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease), border-color var(--d-fast) var(--ease), scale var(--d-fast) var(--ease);
+  text-decoration: none; white-space: nowrap; user-select: none;
+}
+.btn-primary { background: var(--pine); color: var(--on-pine); }
+.btn-primary:hover { background: var(--pine-deep); }
+.btn-quiet { background: transparent; border-color: var(--line-strong); color: var(--ink); }
+.btn-quiet:hover { border-color: var(--ink); }
+.btn-on-pine { background: var(--plaster); color: var(--pine-deep); }
+.btn-icon { width: var(--tap); padding: 0; }
+.btn:active:not(:disabled) { scale: 0.975; transition-duration: 90ms; }   /* a soft press */
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* on the dark pine surfaces the oak ring is too faint (2.3:1): use the soft oak there (4.9:1). Rings sit outside the
+   control, so this only applies where the surface around the control is pine. */
+.band :focus-visible, .hero :focus-visible, dialog :focus-visible { outline-color: var(--oak-soft); }
+
+/* the hidden attribute always wins over component display rules (.btn is inline-flex) */
+[hidden] { display: none !important; }

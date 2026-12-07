@@ -1,0 +1,135 @@
+{
+ "note": "Pictures in the plot card (src/explore/gallery.ts). Keys: \"type:<house type>\" (one entry per TYPE, every plot of that type shows it) or a shared plot id. kind: design | render | photo (shown in that order). source/crop: the original under valora-film/ and its crop box; tools/gallery_sketches.py makes src (viewer), panel (card) and sheet (uncropped). Swap a picture = change source (+crop) here, run the script. \"interim\" marks a stand-in.",
+ "items": {
+  "type:v003": [
+   {
+    "src": "sketches/house65_v003.webp",
+    "panel": "sketches/house65_v003_900.webp",
+    "caption": "Design sketch, 65 m² single storey",
+    "kind": "design",
+    "source": "drive_pack_2026-12-07_sohaib_65m2_sketches/02_Valora_003_Country_Single_Level_65m2_Sketch.png",
+    "crop": [
+     170,
+     200,
+     1040,
+     618
+    ],
+    "crop_note": "perspective drawing only (Sohaib 65 m² one-storey sheet, 2026-12-07)"
+   },
+   {
+    "src": "sketches/house65_v003_sheet.webp",
+    "panel": "sketches/house65_v003_sheet_900.webp",
+    "caption": "Design sketch, 65 m² single storey",
+    "kind": "design",
+    "source": "drive_pack_2026-12-07_sohaib_65m2_sketches/02_Valora_003_Country_Single_Level_65m2_Sketch.png",
+    "crop_note": "the full sheet as drawn"
+   }
+  ],
+  "type:v001": [
+   {
+    "src": "sketches/house65_v001.webp",
+    "panel": "sketches/house65_v001_900.webp",
+    "caption": "Design sketch, 65 m² single storey",
+    "kind": "design",
+    "source": "drive_pack_2026-12-07_sohaib_65m2_sketches/01_Valora_001_Timber_Stone_Single_Level_65m2_Sketch.png",
+    "crop": [
+     200,
+     160,
+     1090,
+     612
+    ],
+    "crop_note": "perspective drawing only (Sohaib 65 m² one-storey sheet, 2026-12-07)"
+   },
+   {
+    "src": "sketches/house65_v001_sheet.webp",
+    "panel": "sketches/house65_v001_sheet_900.webp",
+    "caption": "Design sketch, 65 m² single storey",
+    "kind": "design",
+    "source": "drive_pack_2026-12-07_sohaib_65m2_sketches/01_Valora_001_Timber_Stone_Single_Level_65m2_Sketch.png",
+    "crop_note": "the full sheet as drawn"
+   }
+  ],
+  "type:plan336": [
+   {
+    "src": "sketches/house65_plan336.webp",
+    "panel": "sketches/house65_plan336_900.webp",
+    "caption": "Design sketch, 65 m² single storey",
+    "kind": "design",
+    "source": "drive_pack_2026-12-07_sohaib_65m2_sketches/04_Plan3_336_Single_Level_65m2_Sketch.png",
+    "crop": [
+     90,
+     230,
+     1075,
+     625
+    ],
+    "crop_note": "perspective drawing only (Sohaib 65 m² one-storey sheet, 2026-12-07)"
+   },
+   {
+    "src": "sketches/house65_plan336_sheet.webp",
+    "panel": "sketches/house65_plan336_sheet_900.webp",
+    "caption": "Design sketch, 65 m² single storey",
+    "kind": "design",
+    "source": "drive_pack_2026-12-07_sohaib_65m2_sketches/04_Plan3_336_Single_Level_65m2_Sketch.png",
+    "crop_note": "the full sheet as drawn"
+   }
+  ],
+  "s2-08": [
+   {
+    "src": "sketches/restaurant.webp",
+    "panel": "sketches/restaurant_900.webp",
+    "caption": "Design sketch of the restaurant",
+    "kind": "design",
+    "source": "drive_pack_2026-11-13_house_sketches/zip2/01_Restaurant_S02_LAND08_Sketch.png"
+   },
+   {
+    "src": "sketches/playground.webp",
+    "panel": "sketches/playground_900.webp",
+    "caption": "Design sketch of the children's playground",
+    "kind": "design",
+    "source": "drive_pack_2026-11-13_house_sketches/zip2/04_Playground_S02_LAND08_Sketch.png",
+    "crop": [
+     852,
+     120,
+     1512,
+     536
+    ],
+    "sheet": "sketches/playground_sheet.webp",
+    "crop_note": "painted view only: the plan says proposed/reservation and \"replaces the animal courtyard\" (peer + Kaiser rule 2026-12-07)"
+   }
+  ],
+  "s2-01": [
+   {
+    "src": "sketches/pool.webp",
+    "panel": "sketches/pool_900.webp",
+    "caption": "Design sketch of the summer and winter pool",
+    "kind": "design",
+    "source": "drive_pack_2026-11-13_house_sketches/zip2/02_Pool_Summer_Winter_S02_LAND01_Sketch.png",
+    "crop": [
+     773,
+     122,
+     1521,
+     616
+    ],
+    "sheet": "sketches/pool_sheet.webp",
+    "crop_note": "SUMMER | OPEN panel only: bright day, no winter"
+   }
+  ],
+  "s1-12_13": [
+   {
+    "src": "sketches/courtyard.webp",
+    "panel": "sketches/courtyard_900.webp",
+    "caption": "Design sketch of the animal courtyard",
+    "kind": "design",
+    "source": "drive_pack_2026-11-13_house_sketches/zip2/03_Animal_Area_S01_LAND12_13_Sketch.png",
+    "crop": [
+     0,
+     0,
+     1800,
+     690
+    ],
+    "sheet": "sketches/courtyard_sheet.webp",
+    "crop_note": "right column off: zoning legend + \"additional grazing land outside this parcel\"; footer line off (it was cut mid-sentence)"
+   }
+  ]
+ }
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Valora design system (W03 reference)</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/site/design.ts"></script>
+  <style>
+    .ds { padding: 48px 0 96px; display: grid; gap: 72px; }
+    .ds h2 { font-size: var(--t-2xl); margin-bottom: 8px; }
+    .ds .why { color: var(--ink-2); margin-bottom: 24px; font-size: var(--t-sm); }
+    .sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+    .sw div { border-radius: 14px; overflow: hidden; background: var(--plaster); font-size: var(--t-xs); }
+    .sw i { display: block; height: 88px; }
+    .sw p { padding: 8px 12px; } .sw b { display: block; font-size: var(--t-sm); font-weight: 560; }
+    .scale > * { margin: 0 0 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .stage { position: relative; border-radius: 22px; overflow: hidden; background: #cfdbe3 url(media/ground/overview.webp) center/cover; min-height: 520px; padding: 16px; }
+    .stage .card, .stage #find { position: absolute; }
+    .stage .xbar { position: absolute; }
+    .stage .pin { position: absolute; }
+    .frames { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
+    .frames img { border-radius: 14px; border: 1px solid var(--line); background: var(--plaster); width: 100%; }
+    @media (max-width: 860px) { .frames { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="top on-light"><div class="wrap"><a class="brand" href="./">Valora</a><nav aria-label="Main"><a href="explore.html">Explore in 3D</a><a href="gallery.html">Gallery</a><a href="contact.html">Contact</a></nav></div></header>
+  <main class="wrap ds">
+    <section>
+      <h1 class="serif" style="font-size:var(--t-4xl)">Design system</h1>
+      <p class="why">One reference for every page and the 3D explorer. Internal page, not linked from the site.</p>
+    </section>
+
+    <section>
+      <h2 class="serif">Colour</h2>
+      <p class="why">Taken from the estate's own materials: valley pine, river, limestone, lime plaster, oak. Oak is the only warm accent and marks selection and focus.</p>
+      <div class="sw">
+        <div><i style="background:var(--pine)"></i><p><b>Pine</b>#22403a, primary</p></div>
+        <div><i style="background:var(--pine-deep)"></i><p><b>Pine deep</b>#172d28</p></div>
+        <div><i style="background:var(--river)"></i><p><b>River</b>#6d8a84</p></div>
+        <div><i style="background:var(--limestone)"></i><p><b>Limestone</b>#e3ded2, page</p></div>
+        <div><i style="background:var(--plaster)"></i><p><b>Plaster</b>#f1ede4, panels</p></div>
+        <div><i style="background:var(--oak)"></i><p><b>Oak</b>#916a42, selection</p></div>
+        <div><i style="background:var(--ink)"></i><p><b>Ink</b>#1f2925, text</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="serif">Type</h2>
+      <p class="why">Newsreader (light) for display, Hanken Grotesk for reading and controls. Scale 1.25 on a 17 px body. Sentence case everywhere, no all-caps labels.</p>
+      <div class="scale">
+        <p class="serif" style="font-size:var(--t-5xl);line-height:1">Valora</p>
+        <p class="serif" style="font-size:var(--t-3xl)">Three sections, one valley</p>
+        <p class="serif" style="font-size:var(--t-xl)">Plot 14A</p>
+        <p style="font-size:var(--t-md)">Every home stands on its own fenced plot, faces its street, and keeps everything on one floor.</p>
+        <p style="font-size:var(--t-sm);color:var(--ink-2)">Secondary text, 15 px. Facts, captions, hints.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="serif">Controls</h2>
+      <p class="why">Pebble shapes for map controls and chips (999 px), 14 px cards, 22 px panels, 10 px fields. Every target at least 48 px on touch.</p>
+      <div class="row">
+        <button class="btn btn-primary" type="button">Walk this plot</button>
+        <button class="btn btn-quiet" type="button">View from the terrace</button>
+        <button class="link" type="button">Copy link</button>
+        <span style="background:var(--pine);padding:12px;border-radius:999px"><button class="btn btn-on-pine" type="button">Explore the estate in 3D</button></span>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <nav class="seg" aria-label="Example"><button type="button" aria-pressed="true">Estate</button><button type="button" aria-pressed="false">Section 1</button><button type="button" aria-pressed="false">Section 2</button><button type="button" aria-pressed="false">Section 3</button></nav>
+        <button type="button" class="pill"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><span>Find a plot</span></button>
+        <button type="button" class="chip" aria-pressed="true">Stone and clay <small>61</small></button>
+        <button type="button" class="chip" aria-pressed="false">The river <small>22</small></button>
+        <button type="button" class="pin-plot" style="position:static;transform:none">14A</button>
+        <button type="button" class="pin-plot on" style="position:static;transform:none">15</button>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="serif">Motion</h2>
+      <p class="why">One curve, cubic-bezier(0.22, 0.7, 0.12, 1), for every fade, panel and camera flight. Soft fades only; nothing moves on its own except the guided tour, which the visitor starts. Reduced motion turns flights into cuts.</p>
+    </section>
+
+    <section>
+      <h2 class="serif">Explorer frames</h2>
+      <p class="why">Real frames from the browser model, desktop and phone, filled in after each build.</p>
+      <div class="frames" id="frames"></div>
+    </section>
+  </main>
+</body>
+</html>

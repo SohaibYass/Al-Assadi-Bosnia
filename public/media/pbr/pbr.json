@@ -1,0 +1,209 @@
+{
+ "clean_asphalt": {
+  "family": "road",
+  "size_m": 2.1,
+  "mean_srgb": [
+   69,
+   71,
+   71
+  ]
+ },
+ "granite_tile": {
+  "family": "kerb",
+  "size_m": 2.3,
+  "mean_srgb": [
+   78,
+   79,
+   79
+  ]
+ },
+ "pavement_02": {
+  "family": "path",
+  "size_m": 2.12,
+  "mean_srgb": [
+   154,
+   133,
+   111
+  ]
+ },
+ "large_floor_tiles_02": {
+  "family": "terrace",
+  "size_m": 3,
+  "mean_srgb": [
+   120,
+   120,
+   117
+  ]
+ },
+ "gravel_floor": {
+  "family": "gravel",
+  "size_m": 2.25,
+  "mean_srgb": [
+   167,
+   139,
+   109
+  ]
+ },
+ "leafy_grass": {
+  "family": "grass",
+  "size_m": 2,
+  "mean_srgb": [
+   154,
+   134,
+   93
+  ]
+ },
+ "dirt_floor": {
+  "family": "earth",
+  "size_m": 2.07,
+  "mean_srgb": [
+   183,
+   141,
+   101
+  ]
+ },
+ "wood_chips": {
+  "family": "chips",
+  "size_m": 2,
+  "mean_srgb": [
+   86,
+   61,
+   31
+  ]
+ },
+ "wood_floor_deck": {
+  "family": "deck",
+  "size_m": 1.8,
+  "mean_srgb": [
+   114,
+   55,
+   18
+  ]
+ },
+ "teak_veneer": {
+  "family": "teak",
+  "size_m": 1,
+  "mean_srgb": [
+   176,
+   130,
+   87
+  ]
+ },
+ "oak_wood_planks": {
+  "family": "oak",
+  "size_m": 1.2,
+  "mean_srgb": [
+   163,
+   118,
+   84
+  ]
+ },
+ "wood_planks": {
+  "family": "timber",
+  "size_m": 1.5,
+  "mean_srgb": [
+   121,
+   89,
+   58
+  ]
+ },
+ "weathered_plank_siding": {
+  "family": "siding",
+  "size_m": 1.57,
+  "mean_srgb": [
+   77,
+   62,
+   51
+  ]
+ },
+ "white_sandstone_bricks_03": {
+  "family": "ashlar",
+  "size_m": 2,
+  "mean_srgb": [
+   180,
+   163,
+   137
+  ]
+ },
+ "rustic_stone_wall_02": {
+  "family": "drystone",
+  "size_m": 1.5,
+  "mean_srgb": [
+   138,
+   118,
+   94
+  ]
+ },
+ "large_sandstone_blocks_01": {
+  "family": "plinth",
+  "size_m": 3,
+  "mean_srgb": [
+   149,
+   136,
+   108
+  ]
+ },
+ "white_plaster_02": {
+  "family": "plaster",
+  "size_m": 1,
+  "mean_srgb": [
+   143,
+   137,
+   124
+  ]
+ },
+ "brushed_concrete": {
+  "family": "concrete",
+  "size_m": 2.5,
+  "mean_srgb": [
+   108,
+   100,
+   89
+  ]
+ },
+ "clay_roof_tiles_02": {
+  "family": "clay",
+  "size_m": 2.5,
+  "mean_srgb": [
+   152,
+   83,
+   46
+  ]
+ },
+ "roof_slates_03": {
+  "family": "slate",
+  "size_m": 3,
+  "mean_srgb": [
+   115,
+   112,
+   106
+  ]
+ },
+ "grey_roof_01": {
+  "family": "shingle",
+  "size_m": 8,
+  "mean_srgb": [
+   93,
+   92,
+   88
+  ]
+ },
+ "corrugated_iron": {
+  "family": "seam",
+  "size_m": 1.12,
+  "mean_srgb": [
+   170,
+   179,
+   175
+  ]
+ },
+ "long_white_tiles": {
+  "family": "pooltile",
+  "size_m": 1.27,
+  "mean_srgb": [
+   207,
+   200,
+   186
+  ]
+ }
+}

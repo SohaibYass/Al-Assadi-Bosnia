@@ -1,0 +1,21 @@
+# Cloudflare static-asset headers (copied into dist by the build). Preview only: keep it out of search engines.
+/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/*.glb
+  Content-Type: model/gltf-binary
+/*.wasm
+  Content-Type: application/wasm
+
+# Vite output: every name carries a content hash, so a changed file is a new URL. Cache for a year.
+/build/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Pictures and models keep their names when they are replaced: cache an hour, then serve the copy while checking.
+/media/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# Plot data can change with a sale: five minutes, then serve the copy while checking.
+/data/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400

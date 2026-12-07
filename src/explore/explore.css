@@ -1,0 +1,419 @@
+/* Explorer chrome: plaster pebbles and panels floating over the valley. One curve, soft fades only. */
+html:has(body.explore), body.explore { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body.explore { background: #cfdbe3; touch-action: none; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; cursor: grab;
+  /* match to the photoreal section stills (photoreal_v13b, 2026-12-07 evening): they are warmer and brighter than the
+     3D (lawn mean R ~20/255 higher). One grade for every pixel the canvas draws (ground, plants and roads skip three's
+     tone mapping, so it cannot live there). Fitted on the ungraded still/3D pairs, desktop + phone, sec1-3 (Chrome's own
+     filter math, blurred 96 px, mean abs RGB): 17.7 ungraded / 18.4 old grade -> 16.5 of 255 (the rest is picture
+     content, not tone). tools/handoff_match_proof.py, NOGRADE=1 for the raw pairs. */
+  filter: sepia(0.15) saturate(1.25) brightness(1.06) contrast(0.92); }
+/* the whole-estate view (place 0): its 3D is mostly the baked ground photo, already close to the photoreal hero; a light
+   warm lift only (hero pairs d+p: 13.0 ungraded / 14.2 old grade -> 13.0, means within 4/255; the switch happens under a still) */
+body[data-place='0'] #scene { filter: sepia(0.06) saturate(1.1) brightness(1.04); }
+#scene:active { cursor: grabbing; }
+body[data-mode='walk'] #scene { cursor: crosshair; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+#btn-tour svg path { fill: currentColor; stroke: none; }
+
+/* loader */
+#loader {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-content: center; justify-items: center; gap: var(--s-3);
+  background: var(--pine); color: var(--on-pine); transition: opacity var(--d-slow) var(--ease), visibility 0s linear var(--d-slow);
+}
+.loader-mark { font-size: var(--t-3xl); font-weight: 300; letter-spacing: 0.01em; }
+.loader-bar { width: min(240px, 60vw); height: 2px; background: rgba(238, 240, 232, 0.18); border-radius: 2px; overflow: hidden; }
+.loader-bar span { display: block; height: 100%; width: 100%; background: var(--oak-soft); transform-origin: 0 50%; transform: scaleX(0); transition: transform var(--d-mid) var(--ease); }
+.loader-text { font-size: var(--t-sm); color: var(--on-pine-2); min-height: 1.6em; }
+body:not([data-state='loading']) #loader { opacity: 0; visibility: hidden; pointer-events: none; }
+body[data-state='error'] #loader { opacity: 1; visibility: visible; pointer-events: auto; }
+/* the controls, pins and labels stay out of sight until the loader has gone, then ease in after it (round 2: they
+   showed through the fading loader and the reveal looked half-done) */
+body.explore[data-state='loading'] > :where(:not(#scene, #loader, script)) { visibility: hidden; }
+body.explore[data-state='ready'] > :where(:not(#scene, #loader, script)) { animation: chrome-in var(--d-slow) var(--ease) var(--d-slow) backwards; }
+@keyframes chrome-in { from { opacity: 0; } }
+
+/* top bar */
+.xbar {
+  position: fixed; z-index: 10; top: max(var(--s-3), env(safe-area-inset-top)); left: max(var(--s-3), env(safe-area-inset-left));
+  right: max(var(--s-3), env(safe-area-inset-right)); display: flex; align-items: center; gap: var(--s-3); pointer-events: none;
+}
+.xbar > * { pointer-events: auto; }
+.brand {
+  font-size: 1.5rem; font-weight: 400; text-decoration: none; color: var(--pine-deep); line-height: 1;
+  /* the same cream pill as the other controls: the valley under it runs from pale field to dark forest */
+  padding: 9px var(--s-3) 11px; background: rgba(241, 237, 228, 0.9); border-radius: var(--r-control);
+  box-shadow: var(--shadow-float); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.seg {
+  display: flex; padding: 4px; gap: 2px; background: rgba(241, 237, 228, 0.9); border-radius: var(--r-control);
+  box-shadow: var(--shadow-float); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); margin-inline: auto;
+}
+.seg button {
+  min-height: 40px; padding: 0 var(--s-3); border: 0; background: transparent; border-radius: var(--r-control);
+  font-size: var(--t-sm); font-weight: 520; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed='true'] { background: var(--pine); color: var(--on-pine); }
+.seg button { transition: background var(--d-mid) var(--ease), color var(--d-fast) var(--ease), scale var(--d-fast) var(--ease); }
+.seg button:active { scale: 0.96; transition-duration: 90ms; }
+.xtools { display: flex; gap: var(--s-2); }
+.pill {
+  display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); padding: 0 var(--s-4) 0 var(--s-3);
+  border: 0; border-radius: var(--r-control); background: rgba(241, 237, 228, 0.94); color: var(--ink); cursor: pointer;
+  font-size: var(--t-sm); font-weight: 560; box-shadow: var(--shadow-float); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+}
+.pill:hover { background: var(--plaster); }
+.pill[aria-expanded='true'], .pill[aria-pressed='true'].pill-icon { background: var(--pine); color: var(--on-pine); }
+.pill-icon { width: var(--tap); padding: 0; justify-content: center; }
+.pill-strong { background: var(--pine); color: var(--on-pine); }
+.pill-strong:hover { background: var(--pine-deep); }
+
+/* labels over the 3D */
+#pins { position: fixed; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; contain: strict; }
+.pin {
+  position: absolute; left: 0; top: 0; will-change: transform; white-space: nowrap; transition: opacity var(--d-mid) var(--ease);
+}
+.pin-sec {
+  pointer-events: auto; cursor: pointer; display: grid; gap: 0; padding: var(--s-2) var(--s-4); border: 0; text-align: left;
+  border-radius: var(--r-card); background: rgba(241, 237, 228, 0.95); box-shadow: var(--shadow-float); color: var(--ink);
+  transform: translate(-50%, -100%);
+}
+.pin-sec b { font-family: var(--serif); font-weight: 400; font-size: var(--t-lg); line-height: 1.2; }
+.pin-sec span { font-size: var(--t-xs); color: var(--ink-2); }
+.pin-sec { translate: 0 0; transition: translate var(--d-mid) var(--ease), background var(--d-fast) var(--ease), box-shadow var(--d-mid) var(--ease), opacity var(--d-mid) var(--ease); }
+.pin-sec:hover, .pin-sec.hover { background: var(--plaster); translate: 0 -5px; box-shadow: 0 14px 30px rgba(23, 45, 40, 0.28); }
+.pin-plot { translate: 0 0; transition: translate var(--d-fast) var(--ease), background var(--d-fast) var(--ease), opacity var(--d-mid) var(--ease); }
+.pin-plot:hover, .pin-plot.hover { background: #fffdf7; translate: 0 -3px; box-shadow: 0 6px 14px rgba(23, 45, 40, 0.26); }
+.pin-plot.shared:hover, .pin-plot.shared.hover { background: var(--pine-deep); }
+.pin-sec:active, .pin-plot:active { translate: 0 0; transition-duration: 90ms; }
+.pin-plot {
+  pointer-events: auto; cursor: pointer; border: 0; padding: 2px 8px; min-width: 28px; min-height: 24px; border-radius: var(--r-control);
+  background: rgba(241, 237, 228, 0.9); color: var(--pine-deep); font-size: 0.75rem; font-weight: 640; letter-spacing: 0.01em;
+  box-shadow: 0 2px 8px rgba(23, 45, 40, 0.18);
+}
+@media (max-width: 759px) { .pin-plot { padding: 1px 6px; min-width: 24px; min-height: 20px; font-size: 0.6875rem; } }
+.pin-plot.shared { background: var(--pine); color: var(--on-pine); font-weight: 520; }
+/* a compact tag where houses bunch up in the distance (ui.ts placePins): every house keeps its number */
+.pin-plot.tagsm { padding: 0 4px; min-width: 20px; min-height: 18px; font-size: 0.625rem; }
+@media (max-width: 759px) { .pin-plot.tagsm { min-width: 17px; min-height: 15px; font-size: 0.5625rem; padding: 0 3px; } }
+.pin-plot.on { background: var(--oak); color: #fff; }
+.pin-plot.dim { opacity: 0.35; }
+.pin[hidden] { display: none; }
+
+/* panels */
+.panel {
+  /* 99 % plaster, not fully opaque: Chrome otherwise treats a scrolling opaque panel as covering more of the map than it
+     does and skips drawing the map above it (a pale block above Find a plot, seen on the real-GPU pass 2026-12-06) */
+  position: fixed; z-index: 12; background: color-mix(in srgb, var(--plaster) 99%, transparent); color: var(--ink); border-radius: var(--r-panel);
+  box-shadow: var(--shadow-float); padding: var(--s-4); overflow: auto; overscroll-behavior: contain;
+  transition: opacity var(--d-mid) var(--ease), transform var(--d-mid) var(--ease);
+}
+.panel[hidden] { display: block; opacity: 0; pointer-events: none; transform: translateY(8px); visibility: hidden; }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3); }
+.panel-head h2 { font-size: var(--t-xl); }
+.x {
+  width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--r-control);
+  background: rgba(31, 41, 37, 0.06); color: var(--ink); cursor: pointer; margin: -4px -4px 0 0;
+}
+.x:hover { background: rgba(31, 41, 37, 0.12); }
+.link {
+  border: 0; background: none; padding: var(--s-2) 0; cursor: pointer; color: var(--pine); font-weight: 560; font-size: var(--t-sm);
+  text-decoration: underline; text-decoration-color: rgba(34, 64, 58, 0.35); text-underline-offset: 4px; min-height: 40px;
+}
+.link:hover { text-decoration-color: currentColor; }
+
+/* plot card */
+.card { right: max(var(--s-3), env(safe-area-inset-right)); top: 84px; width: 380px; max-height: calc(100% - 84px - var(--s-3)); }
+.card-sec { font-size: var(--t-sm); color: var(--ink-2); margin-bottom: 2px; }
+.card-pic { margin: 0 0 var(--s-3); border-radius: var(--r-card); overflow: hidden; background: var(--limestone); aspect-ratio: 16 / 9; }
+.card-pic img { width: 100%; height: 100%; object-fit: cover; }
+.card-pic[hidden] { display: none; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--s-4); margin: 0 0 var(--s-3); font-size: var(--t-sm); }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; font-weight: 560; }
+.card-blurb { font-size: var(--t-sm); color: var(--ink-2); margin-bottom: var(--s-4); }
+.card-actions { display: grid; gap: var(--s-2); }
+.card-links { display: flex; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-2); }
+.card-step { display: flex; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-2); padding-top: var(--s-2); border-top: 1px solid var(--line); }
+/* plot card pictures (gallery.ts, data/gallery.json): under the Walk buttons on desktop; on phone one small thumbnail in
+   the card's header instead, so the sheet is no taller than before */
+.card .panel-head > div:first-child { flex: 1; min-width: 0; }
+.gal { margin-top: var(--s-3); }
+.gal[hidden], .gal-thumbs[hidden] { display: none; }
+.gal-main { display: block; width: 100%; padding: 0; border: 0; border-radius: var(--r-card); overflow: hidden; background: var(--limestone); cursor: zoom-in; }
+.gal-main img { display: block; width: 100%; height: auto; }
+.gal-main:focus-visible, .gal-thumb:focus-visible, .gal-head:focus-visible { outline: 2px solid var(--oak); outline-offset: 2px; }
+.gal-cap { font-size: var(--t-sm); color: var(--ink-2); margin: var(--s-2) 0 0; }
+.gal-thumbs { display: flex; gap: var(--s-2); margin-top: var(--s-2); }
+.gal-thumb { width: 72px; height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--limestone); cursor: pointer; opacity: 0.72; }
+.gal-thumb[aria-current='true'] { opacity: 1; border-color: var(--oak); }
+.gal-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gal-head { display: none; }
+/* the full-screen viewer, the same look as the site's gallery page */
+dialog.lightbox { padding: 0; border: 0; background: var(--pine-deep); max-width: 100vw; max-height: 100dvh; width: 100vw; height: 100dvh; color: var(--on-pine); }
+dialog.lightbox[open] { display: flex; flex-direction: column; }
+dialog.lightbox::backdrop { background: transparent; }
+dialog.lightbox img { flex: 1; min-height: 0; width: 100%; object-fit: contain; padding: var(--s-4) var(--gutter) 0; touch-action: pan-y; user-select: none; }
+.lb-bar { min-height: 72px; display: flex; align-items: center; justify-content: space-between; padding: var(--s-2) var(--gutter); gap: var(--s-3); flex-wrap: wrap; }
+.lb-text { margin: 0; font-size: var(--t-sm); }
+.lb-count { color: var(--on-pine-2); margin-left: var(--s-2); }
+.lb-btns { display: flex; gap: var(--s-2); }
+.lightbox .btn[hidden] { display: none; }
+.step { border: 0; background: none; cursor: pointer; min-height: 40px; padding: 0 var(--s-2); color: var(--ink-2); font-size: var(--t-sm); border-radius: var(--r-field); }
+.step:hover { color: var(--ink); background: rgba(31, 41, 37, 0.05); }
+.step:empty { visibility: hidden; }
+
+/* finder */
+#find { left: max(var(--s-3), env(safe-area-inset-left)); top: 84px; width: 360px; max-height: calc(100% - 84px - var(--s-3)); }
+.field { display: grid; gap: 6px; margin-bottom: var(--s-3); }
+.field-label, .chips legend { font-size: var(--t-sm); color: var(--ink-2); padding: 0; margin-bottom: 6px; }
+.field input {
+  min-height: var(--tap); border-radius: var(--r-field); border: 1px solid var(--line-strong); background: #fff; padding: 0 var(--s-3);
+  font: inherit; color: var(--ink);
+}
+.field input:focus { outline: 2px solid var(--oak); outline-offset: 1px; border-color: transparent; }
+.chips { border: 0; padding: 0; margin: 0 0 var(--s-3); display: flex; flex-wrap: wrap; gap: 6px; }
+.chips legend { width: 100%; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: var(--r-control);
+  border: 1px solid var(--line-strong); background: transparent; cursor: pointer; font-size: var(--t-sm); color: var(--ink);
+}
+.chip small { color: var(--ink-2); font-size: var(--t-xs); }
+.chip[aria-pressed='true'] { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
+.chip[aria-pressed='true'] small { color: var(--on-pine-2); }
+.chip:disabled { opacity: 0.4; cursor: default; }
+.find-foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: var(--s-2); }
+#find-count { font-weight: 560; font-size: var(--t-sm); }
+.plot-list { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; }
+.plot-list button {
+  width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s-3); text-align: left; border: 0; background: none;
+  padding: 10px var(--s-2); border-radius: var(--r-field); cursor: pointer; color: var(--ink); min-height: var(--tap);
+}
+.plot-list button:hover { background: rgba(31, 41, 37, 0.05); }
+.plot-list b { font-weight: 560; font-size: var(--t-sm); }
+.plot-list span { font-size: var(--t-xs); color: var(--ink-2); }
+.plot-list .a { grid-row: span 2; align-self: center; font-size: var(--t-sm); color: var(--ink-2); }
+
+/* hint, toast */
+.hint {
+  position: fixed; z-index: 8; left: 50%; bottom: max(var(--s-5), calc(env(safe-area-inset-bottom) + var(--s-3)));
+  transform: translateX(-50%); max-width: min(92vw, 520px); text-align: center; padding: 10px var(--s-4); border-radius: var(--r-control);
+  background: rgba(23, 45, 40, 0.82); color: var(--on-pine); font-size: var(--t-sm); pointer-events: none;
+  opacity: 0; transition: opacity var(--d-slow) var(--ease); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.hint.on { opacity: 1; }
+#toast {
+  position: fixed; z-index: 30; left: 50%; top: 84px; transform: translate(-50%, -6px); padding: 10px var(--s-4); border-radius: var(--r-control);
+  background: var(--pine-deep); color: var(--on-pine); font-size: var(--t-sm); opacity: 0; pointer-events: none;
+  transition: opacity var(--d-mid) var(--ease), transform var(--d-mid) var(--ease);
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* walk */
+#walkhud { position: fixed; inset: 0; z-index: 11; pointer-events: none; }
+#walkhud > * { pointer-events: auto; }
+#walkhud[hidden] { display: none; }
+#btn-back { position: absolute; top: max(var(--s-3), env(safe-area-inset-top)); left: max(var(--s-3), env(safe-area-inset-left)); }
+.where {
+  position: absolute; top: max(var(--s-3), env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  min-height: var(--tap); display: flex; align-items: center; padding: 0 var(--s-4); border-radius: var(--r-control);
+  background: rgba(241, 237, 228, 0.9); box-shadow: var(--shadow-float); font-size: var(--t-sm); font-weight: 560; pointer-events: none !important;
+}
+.where:empty { display: none; }
+.mini {
+  position: absolute; left: max(var(--s-3), env(safe-area-inset-left)); bottom: max(var(--s-3), env(safe-area-inset-bottom));
+  width: 200px; height: 200px; border-radius: var(--r-panel); overflow: hidden; background: rgba(241, 237, 228, 0.94); box-shadow: var(--shadow-float);
+}
+#minimap { width: 100%; height: 100%; display: block; cursor: pointer; }
+.walkhint {
+  position: absolute; right: max(var(--s-3), env(safe-area-inset-right)); bottom: max(var(--s-3), env(safe-area-inset-bottom));
+  max-width: 300px; padding: 10px var(--s-4); border-radius: var(--r-card); background: rgba(23, 45, 40, 0.8); color: var(--on-pine);
+  font-size: var(--t-sm); pointer-events: none !important; transition: opacity var(--d-slow) var(--ease);
+}
+.walkhint.off { opacity: 0; }
+#walk-stick {
+  position: fixed; z-index: 13; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; pointer-events: none;
+  border: 1.5px solid rgba(241, 237, 228, 0.8); background: rgba(23, 45, 40, 0.18); opacity: 0; visibility: hidden;
+  transition: opacity var(--d-fast) var(--ease), visibility 0s linear var(--d-fast);
+}
+#walk-stick[data-on='1'] { opacity: 1; visibility: visible; transition: opacity var(--d-fast) var(--ease); }
+#walk-stick span {
+  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgba(241, 237, 228, 0.92);
+  transform: translate(var(--kx, 0), var(--ky, 0));
+}
+body[data-mode='walk'] .xbar, body[data-mode='walk'] #card, body[data-mode='walk'] #find, body[data-mode='walk'] #pins,
+body[data-mode='walk'] .tagstrip, body[data-mode='walk'] .tag-hint { opacity: 0; visibility: hidden; pointer-events: none; }
+body[data-mode='tour'] #card, body[data-mode='tour'] #find { opacity: 0; visibility: hidden; }
+
+/* tour */
+#tourbar {
+  position: fixed; z-index: 14; left: 50%; bottom: max(var(--s-5), calc(env(safe-area-inset-bottom) + var(--s-3))); transform: translateX(-50%);
+  width: min(92vw, 640px); padding: var(--s-4) var(--s-5); border-radius: var(--r-panel); background: rgba(241, 237, 228, 0.96);
+  box-shadow: var(--shadow-float); display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-4); align-items: center;
+}
+#tourbar[hidden] { display: none; }
+#tour-text { font-size: var(--t-lg); line-height: 1.3; grid-column: 1 / -1; transition: opacity var(--d-mid) var(--ease); }
+.tour-dots { display: flex; gap: 6px; }
+.tour-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+.tour-dots i.on { background: var(--oak); }
+
+/* fallback without WebGL */
+#fallback { position: fixed; inset: 0; z-index: 60; overflow: auto; background: var(--limestone); }
+#fallback[hidden] { display: none; }
+.fb-inner { max-width: 880px; margin: 0 auto; padding: var(--s-6) var(--gutter); display: grid; gap: var(--s-4); }
+.fb-map { border-radius: var(--r-panel); }
+.fb-table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+.fb-table caption { text-align: left; font-family: var(--serif); font-size: var(--t-xl); padding-bottom: var(--s-2); }
+.fb-table th, .fb-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.noscript { position: fixed; inset: auto 0 0; padding: var(--s-4); background: var(--plaster); margin: 0; max-width: none; }
+
+/* tablet and phone */
+@media (max-width: 1080px) {
+  .xtools .pill span { display: none; }
+  .xtools .pill { width: var(--tap); padding: 0; justify-content: center; }
+}
+@media (max-width: 760px) {
+  .xbar { flex-wrap: wrap; gap: var(--s-2); }
+  .brand { order: 1; font-size: 1.375rem; }
+  .xtools { order: 2; margin-left: auto; }
+  .seg { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg button { flex: 1 0 auto; padding: 0 12px; }
+  .card, #find {
+    left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: min(72dvh, 620px); border-radius: var(--r-panel) var(--r-panel) 0 0;
+    padding-bottom: max(var(--s-4), env(safe-area-inset-bottom));
+  }
+  .panel[hidden] { transform: translateY(24px); }
+  .card-pic { aspect-ratio: 21 / 9; }
+  /* the plot itself must stay in view above the sheet: keep the phone card short */
+  .card { max-height: min(58dvh, 520px); }
+  .card .card-pic, .card .card-blurb, .card .gal { display: none; }
+  .gal-head:not([hidden]) { display: block; width: 60px; height: 40px; flex: none; padding: 0; margin: -4px 0 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--limestone); cursor: zoom-in; }
+  .gal-head img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lb-bar { padding-bottom: max(var(--s-3), env(safe-area-inset-bottom)); }
+  .lb-btns { width: 100%; }
+  .lb-btns .btn { flex: 1; padding: 0 var(--s-2); }
+  .card .facts { gap: 4px var(--s-3); margin-bottom: var(--s-3); }
+  .card-actions { grid-template-columns: 1fr 1fr; }
+  .card-actions .btn { padding-left: var(--s-2); padding-right: var(--s-2); }
+  .card-actions .btn[hidden] { display: none; }
+  .card-actions:has(.btn[hidden]) { grid-template-columns: 1fr; }
+  .mini { width: 132px; height: 132px; bottom: max(var(--s-3), env(safe-area-inset-bottom)); left: auto; right: max(var(--s-3), env(safe-area-inset-right)); }
+  .walkhint { left: 50%; right: auto; transform: translateX(-50%); bottom: auto; top: calc(max(var(--s-3), env(safe-area-inset-top)) + 60px); max-width: 86vw; text-align: center; }
+  /* the place name sits left of the minimap, never under it (2026-12-07 phone walk proof: 'Section 2, Restaurant and sha' ran
+     under the map); a long name wraps to a second line instead */
+  .where { top: auto; bottom: max(var(--s-3), env(safe-area-inset-bottom)); left: max(var(--s-3), env(safe-area-inset-left)); transform: none;
+    max-width: calc(100vw - max(var(--s-3), env(safe-area-inset-left)) - max(var(--s-3), env(safe-area-inset-right)) - 132px - var(--s-2));
+    padding: 8px var(--s-4); line-height: 1.3; border-radius: 18px; text-wrap: balance; }
+  #toast { top: auto; bottom: 120px; }
+  #tourbar { padding: var(--s-3) var(--s-4); }
+  #tour-text { font-size: var(--t-md); }
+}
+@media (max-width: 380px) {
+  .seg button { font-size: var(--t-xs); padding: 0 8px; }
+  .where { padding: 8px 12px; font-size: var(--t-xs); }   /* the longest place name stays on two lines at 360 px */
+}
+
+/* clean frames for site pictures (?clean=1): the model only */
+body.clean .xbar, body.clean #pins, body.clean #card, body.clean #find, body.clean #hint, body.clean #walkhud,
+body.clean #tourbar, body.clean #toast, body.clean #walk-stick { display: none !important; }
+#card-title:focus { outline: none; }   /* focused by script when the card opens; the card itself shows where you are */
+/* the first-visit hint never sits under or behind the tour caption, a walk, or an open panel */
+body[data-mode='tour'] #hint, body[data-mode='walk'] #hint,
+body:has(#find:not([hidden])) #hint, body:has(#card:not([hidden])) #hint { opacity: 0 !important; }
+
+/* KAISER RULE 2026-12-07 (stillnav.ts): the estate overview is the fixed hero still with the section hotspots, over the
+   3D (which stays drawn under it, so a section opens at once). Under the bar (10) and the panels; no touch reaches the
+   map through it. */
+.xhome {
+  position: fixed; inset: 0; z-index: 5; margin: 0; overflow: hidden; background: #1d2a24;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  opacity: 1; visibility: visible; transition: opacity 500ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0s;
+}
+.xhome picture, .xhome .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.xhome .hero-img { object-fit: cover; object-position: center; -webkit-user-drag: none; }
+.xhome.off { opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 500ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 500ms; }
+.xhome.instant, .xhome.instant.off { transition: none; }
+.hero-handoff.xstill { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .xhome, .xhome.off { transition: none; } }
+/* Drone view / Top view (stillnav.ts): the two locked overview stills; only at home, just under the bar on the right */
+.xview {
+  position: fixed; z-index: 7; right: max(var(--s-3), env(safe-area-inset-right)); display: flex; padding: 4px; gap: 2px;
+  background: rgba(241, 237, 228, 0.9); border-radius: var(--r-control); box-shadow: var(--shadow-float);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: opacity 360ms var(--ease), translate 360ms var(--ease);
+}
+.xview button {
+  min-height: 36px; padding: 0 var(--s-3); border: 0; background: transparent; border-radius: var(--r-control);
+  font-size: var(--t-sm); font-weight: 520; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  transition: background var(--d-mid) var(--ease), color var(--d-fast) var(--ease), scale var(--d-fast) var(--ease);
+}
+.xview button:hover { color: var(--ink); }
+.xview button[aria-pressed='true'] { background: var(--pine); color: var(--on-pine); }
+.xview button:active { scale: 0.96; transition-duration: 90ms; }
+.xview.off { opacity: 0; translate: 0 -6px; pointer-events: none; visibility: hidden; transition: opacity 240ms var(--ease), translate 240ms var(--ease), visibility 0s 240ms; }
+@media (max-width: 759px) { .xview button { min-height: 34px; padding: 0 10px; font-size: var(--t-xs); } }
+.xhome[data-view] { will-change: transform; }
+
+/* row 63 (Kaiser 2026-12-07, phones): one family of marks. Every house is the same plaster dot with a pine ring; the
+   house in focus is that dot 1.6x and filled, its serif tag rising from it on a hairline (ui.ts placeDots). The strip
+   along the bottom lists the section's plots and shared places, the focused chip lit in the same pine. */
+@media (max-width: 759px) {
+  .pin-plot.dot, .pin-plot.dot:hover, .pin-plot.dot.hover, .pin-plot.dot.on, .pin-plot.dot.shared {
+    display: grid; place-items: center; width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0;
+    background: none; box-shadow: none; color: transparent; font-size: 0; translate: 0 0;
+  }
+  .pin-plot.dot::before {
+    content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--plaster); border: 1.5px solid var(--pine);
+    box-shadow: 0 1px 3px rgba(10, 25, 20, 0.45); transition: transform 260ms var(--ease), background 260ms var(--ease), border-color 260ms var(--ease);
+  }
+  .pin-plot.dot.focus::before { transform: scale(1.6); background: var(--pine); border-color: var(--plaster); }
+  .pin-plot.dot.dim { opacity: 0.35; }
+}
+.tagfocus {
+  position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0;
+  background: none; pointer-events: auto; cursor: pointer; will-change: transform; color: inherit;
+  z-index: 2;   /* above the other dots (each dot is its own layer and comes later in #pins) */
+}
+.tagfocus[hidden] { display: none; }
+.tagfocus.moving { transition: transform 260ms var(--ease); }
+.tagfocus .tf-pill {
+  display: block; padding: 8px 15px 7px; border-radius: 14px; background: rgba(250, 247, 240, 0.97); text-align: center;
+  white-space: nowrap; box-shadow: 0 10px 26px rgba(10, 25, 20, 0.3); transition: translate 260ms var(--ease);
+}
+.tagfocus b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.1875rem; line-height: 1.15; color: var(--pine); }
+.tagfocus small { display: block; margin-top: 2px; font-size: 0.71875rem; color: var(--ink-2); }
+.tagfocus .tf-line { display: block; width: 1px; height: 30px; background: rgba(255, 253, 247, 0.95); box-shadow: 0 0 2px rgba(0, 0, 0, 0.35); }
+.tagfocus:focus-visible .tf-pill { outline: 2px solid var(--oak); outline-offset: 2px; }
+.tagstrip {
+  position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; padding: 10px 0 max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(250, 247, 240, 0.97) 70%, rgba(250, 247, 240, 0.86));
+  box-shadow: 0 -8px 24px rgba(10, 25, 20, 0.16);
+}
+.tagstrip[hidden] { display: none; }
+.tagstrip-row {
+  display: flex; gap: 8px; align-items: center; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 0 calc(50% - 23px); overscroll-behavior-x: contain;
+}
+.tagstrip-row::-webkit-scrollbar { display: none; }
+.tagstrip button {
+  flex: none; scroll-snap-align: center; min-width: 46px; height: 42px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgba(31, 59, 52, 0.22); background: transparent; color: var(--pine); font-family: var(--serif);
+  font-size: 1.0625rem; cursor: pointer; transition: background 260ms var(--ease), color 260ms var(--ease), border-color 260ms var(--ease);
+}
+.tagstrip button.shared { font-size: 1rem; }
+.tagstrip button[aria-pressed='true'] { background: var(--pine); border-color: var(--pine); color: var(--on-pine); }
+.tagstrip button:focus-visible { outline: 2px solid var(--oak); outline-offset: 2px; }
+.tag-hint {
+  position: fixed; z-index: 9; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px); translate: -50% 0;
+  margin: 0; padding: 8px 14px; border-radius: 999px; background: rgba(23, 45, 40, 0.86); color: var(--on-pine);
+  font-size: 0.8125rem; white-space: nowrap; pointer-events: none; transition: opacity 280ms var(--ease);
+}
+.tag-hint[hidden] { display: none; }
+.tag-hint.off { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .tagfocus.moving, .tagfocus .tf-pill, .pin-plot.dot::before, .tagstrip button { transition: none; } }
+body.held #pins, body.held .tagstrip { visibility: hidden; }   /* row 64: nothing of the map over a held frame (world.ts freeze) */

@@ -1,0 +1,605 @@
+{
+ "box": [
+  -265,
+  -125,
+  365,
+  505
+ ],
+ "px": {
+  "desktop": "surface_8192.png",
+  "phone": "surface_4096.png"
+ },
+ "ids": {
+  "3": {
+   "family": "grass",
+   "mode": "detail",
+   "lum": 0.1001,
+   "material": "WEB_GRASS",
+   "area_m2": 304563.4,
+   "node_srgb": [
+    154,
+    134,
+    93
+   ],
+   "viewport_srgb": [
+    231,
+    231,
+    231
+   ],
+   "to": [
+    80,
+    108,
+    64
+   ]
+  },
+  "4": {
+   "family": "road",
+   "mode": "tex",
+   "lum": 0.0496,
+   "material": "WEB_ASPHALT",
+   "area_m2": 15840.4,
+   "node_srgb": [
+    69,
+    71,
+    71
+   ],
+   "viewport_srgb": [
+    231,
+    231,
+    231
+   ]
+  },
+  "5": {
+   "family": "grass",
+   "mode": "detail",
+   "lum": 0.1155,
+   "material": "S03 Lux lawn soil",
+   "area_m2": 8700.5,
+   "node_srgb": [
+    66,
+    87,
+    47
+   ],
+   "viewport_srgb": [
+    231,
+    231,
+    231
+   ],
+   "to": [
+    80,
+    108,
+    64
+   ]
+  },
+  "7": {
+   "family": "grass",
+   "mode": "detail",
+   "to": [
+    82,
+    124,
+    50
+   ],
+   "lum": 0.3034,
+   "material": "Meadow grass",
+   "area_m2": 1797.7,
+   "node_srgb": null,
+   "viewport_srgb": [
+    101,
+    124,
+    66
+   ]
+  },
+  "8": {
+   "family": "path",
+   "mode": "tex",
+   "lum": 0.2234,
+   "material": "WEB_PAVERS",
+   "area_m2": 1036.6,
+   "node_srgb": [
+    129,
+    108,
+    88
+   ],
+   "viewport_srgb": [
+    231,
+    231,
+    231
+   ]
+  },
+  "9": {
+   "family": "earth",
+   "mode": "tex",
+   "lum": 0.4358,
+   "material": "Drained dry lot footing",
+   "area_m2": 921,
+   "node_srgb": null,
+   "viewport_srgb": [
+    168,
+    153,
+    126
+   ]
+  },
+  "10": {
+   "family": "gravel",
+   "mode": "tex",
+   "lum": 0.2864,
+   "material": "RIVER PATH fine gravel",
+   "area_m2": 908.4,
+   "node_srgb": [
+    167,
+    140,
+    110
+   ],
+   "viewport_srgb": [
+    231,
+    231,
+    231
+   ]
+  },
+  "11": {
+   "family": "drystone",
+   "mode": "tex",
+   "lum": 0.188,
+   "material": "RIVER PATH bank stones",
+   "area_m2": 415.1,
+   "node_srgb": [
+    123,
+    111,
+    94
+   ],
+   "viewport_srgb": [
+    231,
+    231,
+    231
+   ]
+  },
+  "15": {
+   "family": "terrace",
+   "mode": "tex",
+   "lum": 0.0,
+   "material": "Warm limestone copings.010",
+   "area_m2": 219.9,
+   "node_srgb": [
+    205,
+    200,
+    189
+   ],
+   "viewport_srgb": [
+    205,
+    200,
+    189
+   ]
+  },
+  "16": {
+   "family": "chips",
+   "mode": "detail",
+   "lum": 0.2781,
+   "material": "Playground | warm terracotta impact surface.001",
+   "area_m2": 192,
+   "node_srgb": null,
+   "viewport_srgb": [
+    184,
+    128,
+    91
+   ],
+   "to": [
+    184,
+    128,
+    91
+   ]
+  },
+  "17": {
+   "family": "gravel",
+   "mode": "tex",
+   "lum": 0.478,
+   "material": "Fine pale gravel",
+   "area_m2": 185.6,
+   "node_srgb": null,
+   "viewport_srgb": [
+    184,
+    181,
+    168
+   ]
+  },
+  "20": {
+   "family": "terrace",
+   "mode": "tex",
+   "lum": 0.0397,
+   "material": "Sandstone plinth",
+   "area_m2": 162,
+   "node_srgb": null,
+   "viewport_srgb": [
+    164,
+    158,
+    144
+   ]
+  },
+  "21": {
+   "family": "road",
+   "mode": "tex",
+   "lum": 0.0523,
+   "material": "S02 Road asphalt",
+   "area_m2": 149.7,
+   "node_srgb": [
+    141,
+    147,
+    147
+   ],
+   "viewport_srgb": [
+    141,
+    147,
+    147
+   ],
+   "note": "lum re-measured 2026-12-07 on the ground_park r2_c3 (apron rendered as WEB_ASPHALT; 70th pct 0.0523, road id 4 = 0.0492)"
+  },
+  "22": {
+   "family": "earth",
+   "mode": "tex",
+   "lum": 0.3572,
+   "material": "TRIAL subtle earth and stone bank",
+   "area_m2": 148.5,
+   "node_srgb": [
+    162,
+    158,
+    139
+   ],
+   "viewport_srgb": [
+    162,
+    158,
+    139
+   ]
+  },
+  "23": {
+   "family": "path",
+   "mode": "tex",
+   "lum": 0.478,
+   "material": "Limestone paver tone 03",
+   "area_m2": 82,
+   "node_srgb": [
+    206,
+    197,
+    182
+   ],
+   "viewport_srgb": [
+    206,
+    197,
+    182
+   ]
+  },
+  "24": {
+   "family": "path",
+   "mode": "tex",
+   "lum": 0.478,
+   "material": "Limestone paver tone 04",
+   "area_m2": 71.8,
+   "node_srgb": [
+    208,
+    200,
+    184
+   ],
+   "viewport_srgb": [
+    208,
+    200,
+    184
+   ]
+  },
+  "25": {
+   "family": "path",
+   "mode": "tex",
+   "lum": 0.4889,
+   "material": "Limestone paver tone 05",
+   "area_m2": 70.7,
+   "node_srgb": [
+    211,
+    203,
+    187
+   ],
+   "viewport_srgb": [
+    211,
+    203,
+    187
+   ]
+  },
+  "27": {
+   "family": "path",
+   "mode": "tex",
+   "lum": 0.4567,
+   "material": "Limestone paver tone 00",
+   "area_m2": 68.2,
+   "node_srgb": [
+    197,
+    189,
+    173
+   ],
+   "viewport_srgb": [
+    197,
+    189,
+    173
+   ]
+  },
+  "28": {
+   "family": "path",
+   "mode": "tex",
+   "lum": 0.4673,
+   "material": "Limestone paver tone 02",
+   "area_m2": 68.1,
+   "node_srgb": [
+    203,
+    195,
+    179
+   ],
+   "viewport_srgb": [
+    203,
+    195,
+    179
+   ]
+  },
+  "30": {
+   "family": "path",
+   "mode": "tex",
+   "lum": 0.4889,
+   "material": "Limestone paver tone 06",
+   "area_m2": 64.7,
+   "node_srgb": [
+    213,
+    205,
+    189
+   ],
+   "viewport_srgb": [
+    213,
+    205,
+    189
+   ]
+  },
+  "31": {
+   "family": "path",
+   "mode": "tex",
+   "lum": 0.4567,
+   "material": "Limestone paver tone 01",
+   "area_m2": 62.6,
+   "node_srgb": [
+    200,
+    192,
+    176
+   ],
+   "viewport_srgb": [
+    200,
+    192,
+    176
+   ]
+  },
+  "39": {
+   "family": "deck",
+   "mode": "tex",
+   "lum": 0.1102,
+   "material": "Playground | sunlit larch boards.001",
+   "area_m2": 26.2,
+   "node_srgb": null,
+   "viewport_srgb": [
+    177,
+    139,
+    91
+   ]
+  },
+  "44": {
+   "family": "path",
+   "mode": "tex",
+   "lum": 0.511,
+   "material": "T11 clean pale stone path",
+   "area_m2": 9.5,
+   "node_srgb": null,
+   "viewport_srgb": [
+    231,
+    231,
+    231
+   ]
+  },
+  "46": {
+   "family": "paint",
+   "mode": "mark",
+   "lum": 0.5802,
+   "material": "S02L08R bay line",
+   "area_m2": 4.7,
+   "node_srgb": [
+    246,
+    246,
+    243
+   ],
+   "viewport_srgb": [
+    246,
+    246,
+    243
+   ]
+  },
+  "48": {
+   "family": "terrace",
+   "mode": "tex",
+   "lum": 0.312,
+   "material": "Natural limestone 04.010",
+   "area_m2": 3.3,
+   "node_srgb": [
+    170,
+    158,
+    143
+   ],
+   "viewport_srgb": [
+    177,
+    173,
+    162
+   ]
+  },
+  "52": {
+   "family": "earth",
+   "mode": "tex",
+   "lum": 0.0111,
+   "material": "Pot soil.009",
+   "area_m2": 2.3,
+   "node_srgb": [
+    66,
+    56,
+    44
+   ],
+   "viewport_srgb": [
+    66,
+    56,
+    44
+   ]
+  },
+  "56": {
+   "family": "path",
+   "mode": "tex",
+   "lum": 0.4567,
+   "material": "S03 Trial stone path",
+   "area_m2": 1.5,
+   "node_srgb": null,
+   "viewport_srgb": [
+    231,
+    231,
+    231
+   ]
+  },
+  "57": {
+   "family": "paint",
+   "mode": "mark",
+   "lum": 0.5922,
+   "material": "TRIAL road paint.001",
+   "area_m2": 1.4,
+   "node_srgb": [
+    229,
+    230,
+    226
+   ],
+   "viewport_srgb": [
+    229,
+    230,
+    226
+   ]
+  },
+  "12": {
+   "family": "terrace",
+   "mode": "tex",
+   "lum": 0.0,
+   "material": "Interior warm oak floor.005",
+   "area_m2": 388.9,
+   "node_srgb": [
+    134,
+    101,
+    70
+   ],
+   "viewport_srgb": [
+    134,
+    101,
+    70
+   ],
+   "note": "restaurant terrace: baked furniture -> clean limestone (2026-12-07 rest3)"
+  },
+  "18": {
+   "family": "terrace",
+   "mode": "tex",
+   "lum": 0.0,
+   "material": "Interior warm off-white.010",
+   "area_m2": 182.8,
+   "node_srgb": [
+    221,
+    216,
+    205
+   ],
+   "viewport_srgb": [
+    221,
+    216,
+    205
+   ],
+   "note": "restaurant terrace: baked furniture -> clean limestone (2026-12-07 rest3)"
+  },
+  "32": {
+   "family": "terrace",
+   "mode": "tex",
+   "lum": 0.0,
+   "material": "Dark bronze restaurant frames.005",
+   "area_m2": 45.8,
+   "node_srgb": [
+    60,
+    55,
+    47
+   ],
+   "viewport_srgb": [
+    60,
+    55,
+    47
+   ],
+   "note": "restaurant terrace: baked furniture -> clean limestone (2026-12-07 rest3)"
+  },
+  "33": {
+   "family": "terrace",
+   "mode": "tex",
+   "lum": 0.0,
+   "material": "Blackened bronze metal.010",
+   "area_m2": 36.0,
+   "node_srgb": [
+    60,
+    62,
+    58
+   ],
+   "viewport_srgb": [
+    60,
+    62,
+    58
+   ],
+   "note": "restaurant terrace: baked furniture -> clean limestone (2026-12-07 rest3)"
+  },
+  "34": {
+   "family": "terrace",
+   "mode": "tex",
+   "lum": 0.0,
+   "material": "Honey oak framing.010",
+   "area_m2": 35.7,
+   "node_srgb": [
+    168,
+    124,
+    77
+   ],
+   "viewport_srgb": [
+    168,
+    124,
+    77
+   ],
+   "note": "restaurant terrace: baked furniture -> clean limestone (2026-12-07 rest3)"
+  },
+  "40": {
+   "family": "terrace",
+   "mode": "tex",
+   "lum": 0.0,
+   "material": "Natural linen chair cushions.005",
+   "area_m2": 21.1,
+   "node_srgb": [
+    221,
+    211,
+    191
+   ],
+   "viewport_srgb": [
+    221,
+    211,
+    191
+   ],
+   "note": "restaurant terrace: baked furniture -> clean limestone (2026-12-07 rest3)"
+  },
+  "45": {
+   "family": "terrace",
+   "mode": "tex",
+   "lum": 0.0,
+   "material": "Dark oak eaves.005",
+   "area_m2": 9.4,
+   "node_srgb": [
+    87,
+    64,
+    44
+   ],
+   "viewport_srgb": [
+    87,
+    64,
+    44
+   ],
+   "note": "restaurant terrace: baked furniture -> clean limestone (2026-12-07 rest3)"
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "placeholder": false,
+ "1": {
+  "src": "sec1.webp",
+  "src_phone": "sec1_phone.webp",
+  "yaw": 0,
+  "at": [
+   86.25,
+   117.73
+  ]
+ },
+ "2": {
+  "src": "sec2.webp",
+  "src_phone": "sec2_phone.webp",
+  "yaw": 0,
+  "at": [
+   110.78,
+   303.97
+  ]
+ },
+ "3": {
+  "src": "sec3.webp",
+  "src_phone": "sec3_phone.webp",
+  "yaw": 0,
+  "at": [
+   -22.76,
+   15.06
+  ]
+ }
+}

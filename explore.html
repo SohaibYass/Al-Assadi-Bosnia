@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Explore Valora in 3D</title>
+  <meta name="description" content="Fly over the Valora estate, open any plot and walk it at eye height.">
+  <meta name="theme-color" content="#22403a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Valora">
+  <meta property="og:title" content="Explore Valora in 3D">
+  <meta property="og:description" content="Fly over the Valora estate, open any plot and walk it at eye height.">
+  <!-- W21: make this an absolute URL once the new link is known -->
+  <meta property="og:image" content="media/site/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Valora estate from above">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="data/estate.json" as="fetch" crossorigin>
+  <link rel="preload" href="media/ground/overview_2k.webp" as="fetch" crossorigin>
+</head>
+<body class="explore" data-state="loading" data-mode="overview">
+  <canvas id="scene" aria-label="3D model of the Valora estate. Use the plot finder for a list of every plot." tabindex="0"></canvas>
+
+  <div id="loader" aria-live="polite">
+    <p class="loader-mark serif">Valora</p>
+    <div class="loader-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    <p class="loader-text">Preparing the valley</p>
+  </div>
+
+  <header class="xbar">
+    <a class="brand serif" href="./" aria-label="Valora home">Valora</a>
+    <nav class="seg" aria-label="Go to a section">
+      <button type="button" data-s="0" aria-pressed="true">Estate</button>
+      <button type="button" data-s="1" aria-pressed="false">Section 1</button>
+      <button type="button" data-s="2" aria-pressed="false">Section 2</button>
+      <button type="button" data-s="3" aria-pressed="false">Section 3</button>
+    </nav>
+    <div class="xtools">
+      <button type="button" class="pill" id="btn-find" aria-expanded="false" aria-controls="find">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><span>Find a plot</span>
+      </button>
+      <button type="button" class="pill" id="btn-tour"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4.5v11l9-5.5z"/></svg><span>Tour</span></button>
+      <button type="button" class="pill pill-icon" id="btn-labels" aria-pressed="true" aria-label="Plot numbers on the map">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M8 3.5L6.5 16.5M13.5 3.5L12 16.5M3.5 7.5h13M3 12.5h13"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="pins" aria-hidden="true"></div>
+
+  <aside id="find" class="panel" hidden aria-labelledby="find-title">
+    <div class="panel-head">
+      <h2 id="find-title" class="serif">Find a plot</h2>
+      <button type="button" class="x" data-close aria-label="Close the plot finder"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    </div>
+    <label class="field">
+      <span class="field-label">Plot number</span>
+      <input id="find-q" type="search" inputmode="text" autocomplete="off" placeholder="For example 2-14 or 14A">
+    </label>
+    <fieldset class="chips" id="f-type"><legend>House</legend></fieldset>
+    <fieldset class="chips" id="f-size"><legend>Land</legend></fieldset>
+    <fieldset class="chips" id="f-near"><legend>Close to</legend></fieldset>
+    <div class="find-foot">
+      <p id="find-count" aria-live="polite"></p>
+      <button type="button" class="link" id="find-clear">Clear</button>
+    </div>
+    <ol id="find-list" class="plot-list"></ol>
+  </aside>
+
+  <aside id="card" class="panel card" hidden aria-labelledby="card-title">
+    <div class="panel-head">
+      <div>
+        <p class="card-sec" id="card-sec"></p>
+        <h2 id="card-title" class="serif"></h2>
+      </div>
+      <button type="button" class="gal-head" id="gal-head" hidden><img id="gal-head-img" alt="" decoding="async"></button>
+      <button type="button" class="x" data-close aria-label="Close this plot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    </div>
+    <figure class="card-pic" id="card-pic"><img alt="" id="card-img" decoding="async"></figure>
+    <dl class="facts" id="card-facts"></dl>
+    <p class="card-blurb" id="card-blurb"></p>
+    <div class="card-actions">
+      <button type="button" class="btn btn-primary" id="card-walk">Walk this plot</button>
+      <button type="button" class="btn btn-quiet" id="card-view">View from the terrace</button>
+    </div>
+    <section class="gal" id="card-gal" hidden aria-label="Pictures">
+      <button type="button" class="gal-main" id="gal-main"><img id="gal-img" alt="" decoding="async"></button>
+      <p class="gal-cap" id="gal-cap"></p>
+      <div class="gal-thumbs" id="gal-thumbs"></div>
+    </section>
+    <div class="card-links">
+      <a class="link" id="card-ask" href="contact.html">Ask about this plot</a>
+      <button type="button" class="link" id="card-share">Copy link</button>
+    </div>
+    <div class="card-step">
+      <button type="button" class="step" id="card-prev"></button>
+      <button type="button" class="step" id="card-next"></button>
+    </div>
+  </aside>
+
+  <dialog class="lightbox" id="lb" aria-label="Picture">
+    <img id="lb-img" alt="">
+    <div class="lb-bar">
+      <p class="lb-text"><span id="lb-cap"></span> <span id="lb-count" class="lb-count"></span></p>
+      <span class="lb-btns"><button class="btn btn-on-pine" id="lb-prev" type="button">Previous</button> <button class="btn btn-on-pine" id="lb-next" type="button">Next</button> <button class="btn btn-on-pine" id="lb-close" type="button">Close</button></span>
+    </div>
+  </dialog>
+
+  <p id="hint" class="hint" role="status"></p>
+
+  <div id="walkhud" hidden>
+    <button type="button" class="pill pill-strong" id="btn-back">
+      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg><span>Back to the map</span>
+    </button>
+    <p id="where" class="where" aria-live="polite"></p>
+    <div class="mini"><canvas id="minimap" aria-label="Map of the estate. Tap to move there." role="img"></canvas></div>
+    <p class="walkhint" id="walkhint"></p>
+  </div>
+
+  <div id="tourbar" hidden>
+    <p id="tour-text" class="serif" aria-live="polite"></p>
+    <div class="tour-dots" id="tour-dots" aria-hidden="true"></div>
+    <button type="button" class="pill" id="tour-skip">End the tour</button>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <section id="fallback" hidden>
+    <div class="fb-inner">
+      <h1 class="serif">Valora</h1>
+      <p id="fb-why"></p>
+      <img src="media/site/map.webp" alt="Map of the estate from above: the river, the valley road and the three sections" class="fb-map" loading="lazy">
+      <table class="fb-table"><caption>Every plot</caption>
+        <thead><tr><th scope="col">Section</th><th scope="col">Plot</th><th scope="col">Land</th><th scope="col">House</th></tr></thead>
+        <tbody id="fb-rows"></tbody>
+      </table>
+      <p><a class="btn btn-primary" href="./">Back to the home page</a></p>
+    </div>
+  </section>
+
+  <noscript><p class="noscript">The 3D estate needs JavaScript. The <a href="gallery.html">gallery</a> and <a href="./">home page</a> work without it.</p></noscript>
+  <script type="module" src="/src/explore/main.ts"></script>
+</body>
+</html>

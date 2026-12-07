@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#22403a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Valora">
+  <meta property="og:title" content="Gallery: Valora">
+  <meta property="og:description" content="Pictures of the Valora estate: the sections, the houses, the pool, the restaurant and the river.">
+  <!-- W21: make this an absolute URL once the new link is known -->
+  <meta property="og:image" content="media/site/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Valora estate from above">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script type="module" src="/src/site/site.ts"></script>
+  <title>Gallery: Valora</title>
+  <meta name="description" content="Pictures of the Valora estate: the sections, the houses, the pool, the restaurant and the river.">
+</head>
+<body>
+  <header class="top on-light">
+    <div class="wrap">
+      <a class="brand" href="./">Valora</a>
+      <nav aria-label="Main"><a href="explore.html">Explore<span class="hide-sm">&nbsp;in 3D</span></a><a href="gallery.html" aria-current="page">Gallery</a><a href="contact.html">Contact</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="page-head">
+      <h1 class="serif">Gallery</h1>
+      <p>Every picture is taken from the 3D model of the estate, in the same clear-day light.</p>
+    </div>
+    <div class="gal" id="gal"></div>
+  </main>
+  <dialog class="lightbox" id="lb" aria-label="Picture">
+    <img id="lb-img" alt="">
+    <div class="lb-bar"><span id="lb-cap"></span><span><button class="btn btn-on-pine" id="lb-prev" type="button">Previous</button> <button class="btn btn-on-pine" id="lb-next" type="button">Next</button> <button class="btn btn-on-pine" id="lb-close" type="button">Close</button></span></div>
+  </dialog>
+  <footer class="foot"><div class="wrap"><span>Valora</span><span><a href="./">Home</a> &nbsp; <a href="explore.html">Explore in 3D</a> &nbsp; <a href="contact.html">Contact</a></span></div></footer>
+</body>
+</html>
