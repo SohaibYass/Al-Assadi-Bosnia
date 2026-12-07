@@ -1,3 +1,5 @@
+import { section1Trees } from './section1Trees';
+import { section3Trees } from './section3Trees';
 import * as THREE from 'three';
 import type { Estate } from './estate';
 import type { World } from './world';
@@ -176,6 +178,16 @@ function blobTexture(): THREE.Texture {
   const t = new THREE.CanvasTexture(c); return t;
 }
 
+// Small broadleaf trees flanking the approach to Section 3, Plot 35.
+const plot35Trees: ExtraPlant[] = [
+  { kind: 'tree', v: 0, x: -11, z: 9.7, h: 3.4, rot: 0.6 },
+  { kind: 'tree', v: 1, x: -8, z: 24, h: 4.1, rot: 2.1 },
+];
+
+const gardenTrees = [...plot35Trees, ...section1Trees, ...section3Trees];
+
+const trunkRadius = (height: number) => Math.min(0.8, Math.max(0.35, height * 0.06));
+
 /** The trunks of the trees and conifers (x, z, radius in m) from the same plants.bin, for the walker: on foot you go round
  * a tree, and no standing spot ("Walk this plot", a tap on a house) is ever inside one (fence mirror check 12-07). */
 export async function loadTrunks(base: string): Promise<[number, number, number][]> {
@@ -184,8 +196,9 @@ export async function loadTrunks(base: string): Promise<[number, number, number]
   for (let o = 0; o + 5 < a.length; o += 6) {
     const k = KINDS[a[o]]; if (k !== 'tree' && k !== 'conifer') continue;
     const h = SIZE[k].h * (a[o + 5] / 1000);
-    out.push([a[o + 2] / 50 + CX, a[o + 3] / 50 + CZ, Math.min(0.8, Math.max(0.35, h * 0.06))]);
+    out.push([a[o + 2] / 50 + CX, a[o + 3] / 50 + CZ, trunkRadius(h)]);
   }
+  for (const tree of gardenTrees) out.push([tree.x, tree.z, trunkRadius(tree.h)]);
   return out;
 }
 
@@ -198,8 +211,9 @@ export async function createPlants(base: string, estate: Estate, world: World,
     fetch(`${base}../data/plants.bin`).then((r) => { if (!r.ok) throw new Error('plants.bin ' + r.status); return r.arrayBuffer(); }),
     fetch(`${base}plants/plants.json`).then((r) => { if (!r.ok) throw new Error('plants.json ' + r.status); return r.json() as Promise<Meta>; }),
   ]);
-  const a0 = new Int16Array(buf); const a = new Int16Array(a0.length + extra.length * 6); a.set(a0);
-  extra.forEach((e, i) => {   // the same record as plants.bin: kind, variant (+ tint << 8), x, z (cm/2 from CX, CZ), rot, scale
+  const additions = [...extra, ...gardenTrees];
+  const a0 = new Int16Array(buf); const a = new Int16Array(a0.length + additions.length * 6); a.set(a0);
+  additions.forEach((e, i) => {   // the same record as plants.bin: kind, variant (+ tint << 8), x, z (cm/2 from CX, CZ), rot, scale
     const o = a0.length + i * 6; a[o] = KINDS.indexOf(e.kind); a[o + 1] = e.v | ((e.tint ?? 64) << 8);
     a[o + 2] = Math.round((e.x - CX) * 50); a[o + 3] = Math.round((e.z - CZ) * 50); a[o + 4] = Math.round(e.rot * 1000); a[o + 5] = Math.round(e.h / SIZE[e.kind].h * 1000);
   });
