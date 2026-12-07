@@ -1,3 +1,4 @@
+import { gardenFurniture } from './picnicTables';
 import { riverDetails } from './riverbed';
 import '../styles/tokens.css';
 import './explore.css';
@@ -281,13 +282,15 @@ async function main() {
   let riverGroup: THREE.Group | undefined;
   let plants: Plants | null = null;
   world.onFrame.add((dt, now) => {
-    if (ui.activeSection === 3 && !waterU.uRiverDepth.value && estate.river?.length) {
-      const [x0, , x1] = estate.sections['3'].bbox;
-      makeRiverDepth(estate.river, x0 - 8, x1 + 8);
+    const riverView = ui.activeSection === 1 || ui.activeSection === 3;
+    if (riverView && !riverGroup && estate.river?.length) {
+      const first = estate.sections['1'].bbox;
+      const third = estate.sections['3'].bbox;
+      makeRiverDepth(estate.river, Math.min(first[0], third[0]) - 8, Math.max(first[2], third[2]) + 8);
       riverGroup = riverDetails(estate.river, estate.lawnY + 0.025, estate.amenities?.bridge_box);
       world.scene.add(riverGroup);
     }
-    waterU.uRiverOn.value = ui.activeSection === 3 && waterU.uRiverDepth.value ? 1 : 0;
+    waterU.uRiverOn.value = riverView && riverGroup ? 1 : 0;
     if (riverGroup) riverGroup.visible = waterU.uRiverOn.value === 1;
     if (hover.update(dt, mode === 'overview' && isFocusedSection(ov.place) ? ov.place : 0)) world.requestRender();
     plants?.update(world.camera.position, now);
@@ -433,6 +436,7 @@ async function main() {
       // compile while the group is visible but not yet in the scene (compile skips hidden objects), then add it
       const br = extras.group.getObjectByName('extras_bridge');   // only if it missed the first view
       if (br) { const j = joinBridge(br, (x, z) => ground.heightAt(x, z)); if (new URLSearchParams(location.search).has('debug')) (window as any).__bridgeJoin = j; }
+      extras.group.add(await gardenFurniture(ASSETS, ground.heightAt, world.sunDir));
       await uploadIdle(world.renderer, extras.group, nextBatch);
       await nextBatch();
       await world.renderer.compileAsync(extras.group, world.camera, world.scene);

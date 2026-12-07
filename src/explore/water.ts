@@ -16,7 +16,7 @@ export const waterU = {
   ...riverU,
   uT: { value: 0 }, uSun: pbrU.uPSun, uWTint: { value: new THREE.Vector3(0.92, 1.15, 1.7) } };   // one sun for the water, the ground and the road mode
 
-// Distance inside the mapped riverbanks, sampled only in the Section 3 river view.
+// Distance inside the mapped riverbanks, shared by the Section 1 and Section 3 river views.
 // A clipped set of strokes makes a short distance ramp on either side of the channel.
 export function makeRiverDepth(rings: number[][][], x0: number, x1: number) {
   const scale = 2, z0 = -28, z1 = 112;

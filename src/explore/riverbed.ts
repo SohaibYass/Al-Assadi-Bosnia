@@ -37,7 +37,7 @@ export function riverDetails(rings: Point[][], level: number, bridge?: number[])
   riverU.uRiverLevel.value = level;
   const box = riverU.uRiverBox.value;
   const group = new THREE.Group();
-  group.name = 'Section 3 riverbed and stones';
+  group.name = 'Shared riverbed and stones';
   const shapes: THREE.Shape[] = [];
   for (const ring of rings) {
     if (ring.length < 3) continue;
@@ -86,7 +86,7 @@ export function riverDetails(rings: Point[][], level: number, bridge?: number[])
   let seed = 193;
   const random = () => { seed = (Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; };
   const transform = new THREE.Object3D();
-  const bars = [-190,-153,-108,-74,-46,24,44,63,86,118,153,187,209];
+  const bars = [-190,-153,-108,-74,-46,24,44,63,86,118,153,187,209,239,264];
   for (const [index, station] of bars.entries()) {
     for (let j=0;j<5;j++) {
       const x = station + j*0.83 + random()*0.32;

@@ -1,3 +1,4 @@
+import { gardenFurnitureFootprints } from './picnicTables';
 import * as THREE from 'three';
 import type { World } from './world';
 import type { Estate, Plot, V2 } from './estate';
@@ -38,7 +39,8 @@ export function createWalk(world: World, estate: Estate, ground: Ground, fences:
   // obstacles as 2D segments (fences, house walls) and polygons (river, minus bridges)
   const segs: number[][] = fences.layout.segments.map((s) => [...s]);
   const housePolys: V2[][] = estate.plots.filter((p) => p.kind === 'house').map((p) => houses.footprint(p));
-  for (const hp of housePolys) for (let i = 0; i < 4; i++) { const a = hp[i], b = hp[(i + 1) % 4]; segs.push([a[0], a[1], b[0], b[1]]); }
+  const solidFootprints = [...housePolys, ...gardenFurnitureFootprints];
+  for (const hp of solidFootprints) for (let i = 0; i < 4; i++) { const a = hp[i], b = hp[(i + 1) % 4]; segs.push([a[0], a[1], b[0], b[1]]); }
   const river = estate.river ?? [];
   const bridge = estate.amenities?.['bridge_box'];
   const box = (() => {
@@ -78,7 +80,7 @@ export function createWalk(world: World, estate: Estate, ground: Ground, fences:
     // until the bridge model has loaded, its box stands in for it
     const onBridge = deck ? deckY(x, z) !== null : nearBridge(x, z);
     if (!onBridge) for (const r of river) if (pointInPoly(x, z, r)) return true;
-    for (const hp of housePolys) if (Math.abs(hp[0][0] - x) < 20 && Math.abs(hp[0][1] - z) < 20 && pointInPoly(x, z, hp)) return true;
+    for (const hp of solidFootprints) if (Math.abs(hp[0][0] - x) < 20 && Math.abs(hp[0][1] - z) < 20 && pointInPoly(x, z, hp)) return true;
     return false;
   }
   function collide(p: THREE.Vector3) {
