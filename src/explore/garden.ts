@@ -184,6 +184,19 @@ export const GARDEN_GLSL = `
     lawn = mix(lawn, lawn * vec3(1.07, 1.04, 0.86), clamp(n4 * 1.6 + 0.12 - tone, 0.0, 1.0) * 0.3);   // drier, warmer drifts (2026-12-06: softer, they turned the lawn khaki from the side)
     lawn = mix(lawn, lawn * vec3(0.82, 1.02, 1.08), clamp(-n3 * 2.0, 0.0, 1.0) * 0.35 * o3);         // lusher, cooler patches
     vec3 col = mix(c, lawn, green);
+    vec3 sm = texture2D(uSec, gu).rgb;
+    // Use the surface material to keep the meadow tint off paving and garden paths.
+    float residentialLawn = max(sm.r, max(sm.g, sm.b)) * inPlot;
+    if (uSOn > 0.5 && residentialLawn > 0.0) {
+      vec2 surfaceUV = (p - uSBox.xy) / (uSBox.zw - uSBox.xy);
+      int surfaceID = int(texture2D(uSid, surfaceUV).r * 255.0 + 0.5);
+      float layer = texelFetch(uSlut, ivec2(surfaceID, 0), 0).r * 255.0 - 1.0;
+      if (abs(layer - ${layerOf('grass')}.0) < 0.5) {
+        float sunlit = smoothstep(0.025, 0.10, lum);
+        float meadow = residentialLawn * sunlit * (1.0 - gm.b);
+        col *= vec3(1.0) + meadow * vec3(0.52, 0.27, -0.035) * (1.0 + 0.40 * n4);
+      }
+    }
     float shade = clamp(lum / 0.092, 0.3, 1.2);
     // planting strip inside the fences: mulch, low shrubs in clumps, a few muted flowers when close
     float bedM = gm.g * inPlot;
@@ -216,7 +229,7 @@ export const GARDEN_GLSL = `
     // hover: the hovered section warms and reads raised (bright inner edge, soft shadow just outside), the other
     // sections ease darker and greyer; the hovered plot warms
     {
-      vec3 sm = texture2D(uSec, gu).rgb, smb = textureLod(uSec, gu, 3.5).rgb;
+      vec3 smb = textureLod(uSec, gu, 3.5).rgb;
       float hs = dot(sm, uSecHover), hb = dot(smb, uSecHover);
       float anyH = max(max(uSecHover.x, uSecHover.y), uSecHover.z);
       if (anyH > 0.001) {
