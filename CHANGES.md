@@ -1,6 +1,6 @@
 # Changes since the deployed version
 
-> Status: these changes are in the code here but NOT yet on the live website (live = the first commit, version 7bfdd614).
+> Status: live since 2026-12-07 (deployed version e5348a59). The first commit is the version that was live before.
 
 The deployed version is the first commit. This commit adds the changes below. The visible look of every view is the
 same; the section views are now fixed and much lighter to draw.
