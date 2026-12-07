@@ -33,6 +33,8 @@ const FENCE_RAYS = [[-1, 1], [0, 1], [1, 1], [-1, 0], [1, 0], [-1, -1], [1, -1]]
 // the coverage fence looks at the whole frame edge and a few inner points (5 x 4)
 const FENCE_RAYS_FINE = [-1, -0.5, 0, 0.5, 1].flatMap((x) => [-1, -0.33, 0.33, 1].map((y) => [x, y]));
 
+export const FREE_MAP = typeof location !== 'undefined' && new URLSearchParams(location.search).has('freemap');
+
 export class Overview {
   controls: MapControls;
   private flight: { from: View; to: View; t0: number; dur: number; resolve: () => void; fov0: number; sh0: [number, number] } | null = null;
@@ -60,6 +62,11 @@ export class Overview {
     c.enableDamping = true; c.dampingFactor = 0.075; c.screenSpacePanning = false;
     c.minDistance = 22; c.maxDistance = 1150; c.maxPolarAngle = THREE.MathUtils.degToRad(62); c.minPolarAngle = THREE.MathUtils.degToRad(8);
     c.zoomSpeed = 0.9; c.panSpeed = 0.9; c.rotateSpeed = 0.55; c.zoomToCursor = true;
+    // 2026-12-07: the section views are fixed like the estate overview. A section click flies to
+    // that section's still camera and the visitor never moves it (no drag, pan, zoom, turn, wheel or pinch); plots,
+    // cards, Find, the tour and the Estate/Section buttons fly it. On foot (walk.ts) keeps its own look-around.
+    // ?freemap keeps the old free map for checks.
+    c.enableZoom = c.enablePan = c.enableRotate = FREE_MAP;
     c.addEventListener('change', () => { this.clamp(); this.fenceIn(); onChange(); });
     this.controls = c;
   }

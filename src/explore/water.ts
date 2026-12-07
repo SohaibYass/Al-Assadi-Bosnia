@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { valleyU, VALLEY_GRADE_GLSL, NOISE_GLSL, CANOPY_GLSL, MEADOW_GLSL, FACILITY_GLSL, HIDDEN_ZONE_GLSL } from './groundfx';
 import { backdropU, BACKDROP_PARS } from './backdrop';
+import { focusU, FOCUS_PARS, FOCUS_PRE, FOCUS_SKIP, FOCUS_GLSL } from './focus';
 import { gardenU, GARDEN_GLSL } from './garden';
 import { pbrU, PBR_GLSL } from './pbr';
 import { surfU, SURF_DECL, SURF_FN } from './surfaces';
@@ -19,13 +20,14 @@ const EDGE_M = 24;
 export function addWater(mat: THREE.MeshBasicMaterial, edge?: [number, number, number, number]) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uT = waterU.uT; sh.uniforms.uSun = waterU.uSun; sh.uniforms.uWTint = waterU.uWTint;
-    Object.assign(sh.uniforms, valleyU, gardenU, pbrU, surfU, backdropU);
+    Object.assign(sh.uniforms, valleyU, gardenU, pbrU, surfU, backdropU, focusU);
     sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <project_vertex>',
       '#include <project_vertex>\n  vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = `varying vec3 vWp; uniform float uT; uniform vec3 uSun; uniform vec3 uWTint;
 ${FACILITY_GLSL}
 ${HIDDEN_ZONE_GLSL}
 ${BACKDROP_PARS}
+${FOCUS_PARS}
 uniform sampler2D uVal; uniform float uValOn; uniform vec3 uValU, uValV; uniform sampler2D uGarden; uniform float uGardenOn; uniform vec4 uGBox; uniform float uGN; uniform float uLawnK; uniform vec3 uLawnTint;
 uniform sampler2D uSec; uniform vec3 uSecHover; uniform vec2 uPlotHover; uniform vec4 uPlotBox;
 ${NOISE_GLSL}
@@ -34,6 +36,8 @@ ${SURF_DECL}
 ${SURF_FN}
 float waves(vec2 p) { return wn(p * 0.55 + uT * vec2(0.32, 0.11)) * 0.55 + wn(p * 1.3 - uT * vec2(0.18, 0.41)) * 0.3 + wn(p * 3.1 + uT * vec2(0.5, -0.2)) * 0.15; }
 ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  ${FOCUS_PRE}
+  if (${FOCUS_SKIP}) {
   ${edge ? `if (uValOn > 0.5) {
     float d = min(min(vWp.x - (${edge[0].toFixed(2)}), (${edge[2].toFixed(2)}) - vWp.x), min(vWp.z - (${edge[1].toFixed(2)}), (${edge[3].toFixed(2)}) - vWp.z));
     float f = 1.0 - smoothstep(1.0, ${EDGE_M.toFixed(1)}, d);
@@ -103,7 +107,9 @@ float waves(vec2 p) { return wn(p * 0.55 + uT * vec2(0.32, 0.11)) * 0.55 + wn(p 
       vec3 w = mix(bed * (0.92 + 0.16 * h0), sky, clamp(fres * 0.6 + 0.05, 0.0, 0.42)) + vec3(1.0, 0.97, 0.9) * glint;
       diffuseColor.rgb = mix(c, w * uWTint, wet);
     }
-  }`);
+  }
+  }
+  ${FOCUS_GLSL}`);
   };
-  mat.customProgramCacheKey = () => 'valora-water-st3' + (edge ? '-edge' : '');
+  mat.customProgramCacheKey = () => 'valora-water-st5' + (edge ? '-edge' : '');
 }
