@@ -79,9 +79,7 @@ export function createUI() {
 
   // ---------- highlights on the ground ----------
   const hlGroup = new THREE.Group(); hlGroup.name = 'highlights';
-  const selMat = new THREE.MeshBasicMaterial({ color: '#c9a57c', transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false });
   const matchMat = new THREE.MeshBasicMaterial({ color: '#f1ede4', transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false });
-  const selFill = new THREE.MeshBasicMaterial({ color: '#c9a57c', transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false });
   let selMesh: THREE.Object3D | null = null; let matchMesh: THREE.Mesh | null = null;
   function ribbon(polys: V2[][], y: number, w: number): THREE.BufferGeometry {
     const pos: number[] = []; const idx: number[] = [];
@@ -97,14 +95,10 @@ export function createUI() {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
   }
-  function fillGeo(poly: V2[], y: number) {
-    const shape = new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x, -z)));
-    const g = new THREE.ShapeGeometry(shape); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g;
-  }
   const goldEdge = new THREE.MeshBasicMaterial({ color: '#ffda82', toneMapped: false, depthWrite: false });
   let outlinedPlot: Plot | null = null;
   function setHoveredPlot(p: Plot | null) {
-    if (!current) setSelection(mode === 'overview' && secNow === 3 && p?.section === 3 ? p : null);
+    if (!current) setSelection(mode === 'overview' && isFocusedSection(secNow) && p?.section === secNow ? p : null);
   }
   function setSelection(p: Plot | null) {
     if (p === outlinedPlot) return;
@@ -112,12 +106,8 @@ export function createUI() {
     if (selMesh) { hlGroup.remove(selMesh); selMesh.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); selMesh = null; }
     if (p && app) {
       const y = app.estate.lawnY + 0.12; const g = new THREE.Group();
-      if (p.section === 3) {
-        g.name = `plot-outline-${p.id}`;
-        g.add(new THREE.Mesh(ribbon([p.outline], y + 0.01, 0.78), goldEdge));
-      } else {
-        g.add(new THREE.Mesh(ribbon([p.outline], y + 0.01, 0.55), selMat), new THREE.Mesh(fillGeo(p.outline, y), selFill));
-      }
+      g.name = `plot-outline-${p.id}`;
+      g.add(new THREE.Mesh(ribbon([p.outline], y + 0.01, 0.78), goldEdge));
       g.children.forEach((c) => { c.renderOrder = 3; }); selMesh = g; hlGroup.add(g);
     }
     app?.world.requestRender();

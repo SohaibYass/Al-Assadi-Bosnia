@@ -17,43 +17,71 @@ export const LAWN_K = 1.0;   // 1.53 (= 1.04 / 0.68) only got a third of the way
 export const LAWN_TINT = new THREE.Vector3(1.0, 0.96, 0.66);
 export const gardenU = { uGarden: { value: null as THREE.Texture | null }, uGardenOn: { value: 0 }, uGBox: { value: new THREE.Vector4() }, uLawnK: { value: LAWN_K },
   uLawnTint: { value: LAWN_TINT.clone() },
-  uGN: { value: 2048 }, uGoldFocus: { value: 0 },
+  uGN: { value: 2048 }, uGoldFocus: { value: 0 }, uPerimeterTile: { value: new THREE.Vector2() },
   // hover craft (hover.ts): section masks (R, G, B = sections 1-3, blurred by their mips for the raised edge), the
   // hovered section's strength per section, the hovered plot's code and strength, and its box (stray edge texels stay out)
-  uSec: { value: null as THREE.Texture | null }, uContextDim: { value: new THREE.Vector3() }, uSecHover: { value: new THREE.Vector3() },
+  uSec: { value: null as THREE.Texture | null }, uSecHover: { value: new THREE.Vector3() },
   uPlotHover: { value: new THREE.Vector2() }, uPlotBox: { value: new THREE.Vector4() } };
 /** plot id -> its code in the plot map's R channel (house plots: 90 + index, unique) */
 export const plotCode = new Map<string, number>();
 
-// Section 3 visual perimeter, in estate X/Z metres. Exterior of its plot union,
-// closing the internal road gaps at 4 m. Used only for the aerial highlight.
-const section3Perimeter = [
-  [-227.0, -3.5], [-203.1, 9.7], [-173.0, 21.6], [-171.2, 23.0], [-170.6, 26.4],
-  [-175.5, 36.1], [-175.9, 39.0], [-177.1, 40.7], [-183.5, 59.7], [-166.8, 65.9],
-  [-151.9, 67.0], [-146.2, 68.8], [-130.2, 76.2], [-125.9, 77.2], [-104.6, 76.9],
-  [-88.6, 75.2], [-79.0, 75.1], [-72.5, 75.9], [-45.2, 82.3], [-32.8, 89.6],
-  [-27.1, 91.5], [-20.2, 91.9], [-18.5, 90.1], [-17.3, 86.9], [-16.5, 83.9],
-  [-16.6, 80.5], [-16.9, 77.7], [-19.4, 72.7], [-20.7, 71.5], [-27.3, 70.1],
-  [-29.3, 68.3], [-29.8, 66.1], [-28.5, 63.0], [-29.0, 58.9], [-28.3, 56.6],
-  [-25.4, 54.9], [-23.9, 51.6], [-18.5, 45.7], [-14.1, 38.2], [-8.5, 31.9],
-  [-3.8, 28.9], [4.5, 25.7], [9.8, 21.4], [15.5, 18.1], [26.1, 13.9],
-  [28.0, 12.0], [32.2, 11.1], [42.6, 10.6], [48.8, 9.4], [61.2, 8.4],
-  [65.7, 9.6], [73.3, 9.3], [87.4, 10.9], [105.0, 14.3], [132.4, 27.2],
-  [137.1, 28.1], [138.4, 29.7], [138.8, 31.8], [147.2, 39.1], [154.7, 47.5],
-  [162.5, 53.1], [166.8, 54.8], [184.8, 60.4], [191.5, 61.4], [212.0, 57.9],
-  [226.7, 57.9], [225.6, 44.5], [226.2, 40.1], [222.8, 39.1], [221.4, 36.4],
-  [221.7, 34.5], [223.5, 31.0], [224.3, 21.7], [223.7, 19.6], [221.8, 17.7],
-  [177.1, 9.7], [153.2, 4.1], [137.7, -0.5], [118.1, -8.1], [116.7, -9.9],
-  [115.5, -15.2], [112.7, -16.8], [98.4, -20.0], [72.8, -21.3], [63.8, -21.2],
-  [59.4, -18.4], [57.5, -18.0], [55.6, -18.6], [52.2, -21.2], [44.7, -21.5],
-  [-8.1, -18.0], [-10.7, -17.3], [-14.3, -14.6], [-17.7, -15.1], [-19.9, -17.6],
-  [-20.4, -19.4], [-20.0, -21.3], [-17.8, -23.8], [-17.2, -25.7], [-21.1, -48.0],
-  [-21.0, -50.0], [-19.9, -51.7], [-18.2, -52.6], [-15.5, -52.4], [5.9, -56.6],
-  [10.2, -89.1], [9.3, -95.2], [-12.7, -77.6], [-19.3, -73.0], [-19.9, -70.9],
-  [-21.3, -69.5], [-23.2, -69.0], [-24.9, -69.3], [-33.5, -64.1], [-93.7, -36.7],
-  [-94.7, -34.9], [-96.2, -33.8], [-100.2, -33.8], [-152.1, -10.9], [-166.5, -6.2],
-  [-167.2, -2.9], [-171.5, -0.2], [-174.9, -0.4], [-177.6, -3.1], [-190.1, 0.3],
-  [-195.6, 3.1], [-198.0, 3.4], [-224.2, -8.7],
+// Each ring follows the exterior of the section parcels after closing 4 m road gaps.
+const sectionPerimeters = [
+  [
+    [-45.8, 156.4], [-26.9, 186.3], [-9.6, 207.6], [9.1, 216.8], [18.7, 218.9],
+    [29.1, 220.6], [49.0, 218.5], [63.5, 213.2], [100.5, 187.8], [115.5, 179.0],
+    [121.6, 173.9], [136.8, 163.5], [150.9, 157.7], [161.7, 154.3], [181.4, 151.0],
+    [193.8, 150.5], [216.4, 152.6], [214.1, 137.4], [204.4, 109.3], [205.1, 105.9],
+    [206.9, 104.6], [242.5, 93.9], [272.6, 89.9], [275.5, 78.5], [256.2, 72.1],
+    [247.6, 70.5], [235.5, 69.4], [224.5, 69.6], [210.7, 71.7], [197.8, 75.1],
+    [199.2, 79.4], [199.1, 81.7], [197.3, 83.8], [194.6, 84.2], [191.2, 82.2],
+    [163.5, 74.7], [162.0, 73.0], [161.7, 70.7], [162.7, 68.6], [165.0, 67.1],
+    [153.5, 61.0], [136.7, 46.0], [128.8, 40.9], [117.1, 34.7], [104.8, 30.3],
+    [90.8, 26.6], [76.3, 24.0], [66.2, 23.0], [51.9, 23.3], [29.8, 25.8],
+    [12.0, 37.8], [5.8, 57.1], [6.6, 72.0], [8.7, 79.0], [8.0, 91.9],
+    [9.5, 94.4], [9.1, 97.1], [-5.2, 108.4], [-6.2, 110.1], [-5.9, 114.1],
+    [-6.7, 116.3], [-8.3, 117.5], [-13.8, 118.9], [-26.1, 131.4],
+  ],
+  [
+    [-15.1, 332.7], [-16.2, 347.4], [-12.8, 365.8], [35.5, 370.7], [57.4, 370.3],
+    [106.3, 409.5], [108.5, 412.2], [118.0, 418.5], [133.9, 431.0], [167.5, 469.0],
+    [182.4, 467.2], [200.8, 466.6], [194.5, 435.3], [178.0, 410.7], [169.0, 402.4],
+    [162.3, 383.8], [158.4, 370.1], [159.3, 367.9], [194.9, 326.3], [196.1, 323.3],
+    [208.2, 285.4], [208.3, 283.2], [209.7, 281.0], [211.7, 274.2], [209.5, 268.2],
+    [209.1, 264.5], [208.6, 242.9], [210.0, 223.5], [215.9, 183.0], [217.9, 179.5],
+    [232.7, 164.0], [221.1, 169.8], [217.9, 168.8], [216.7, 165.9], [181.0, 166.3],
+    [162.8, 167.9], [149.5, 172.0], [134.6, 178.2], [124.7, 183.7], [65.2, 223.1],
+    [35.0, 233.9], [28.0, 232.6], [22.4, 250.2], [11.2, 264.9], [3.0, 277.6],
+    [-7.1, 300.3], [-9.2, 305.3],
+  ],
+  [
+    [-227.0, -3.5], [-203.1, 9.7], [-173.0, 21.6], [-171.2, 23.0], [-170.6, 26.4],
+    [-175.5, 36.1], [-175.9, 39.0], [-177.1, 40.7], [-183.5, 59.7], [-166.8, 65.9],
+    [-151.9, 67.0], [-146.2, 68.8], [-130.2, 76.2], [-125.9, 77.2], [-104.6, 76.9],
+    [-88.6, 75.2], [-79.0, 75.1], [-72.5, 75.9], [-45.2, 82.3], [-32.8, 89.6],
+    [-27.1, 91.5], [-20.2, 91.9], [-18.5, 90.1], [-17.3, 86.9], [-16.5, 83.9],
+    [-16.6, 80.5], [-16.9, 77.7], [-19.4, 72.7], [-20.7, 71.5], [-27.3, 70.1],
+    [-29.3, 68.3], [-29.8, 66.1], [-28.5, 63.0], [-29.0, 58.9], [-28.3, 56.6],
+    [-25.4, 54.9], [-23.9, 51.6], [-18.5, 45.7], [-14.1, 38.2], [-8.5, 31.9],
+    [-3.8, 28.9], [4.5, 25.7], [9.8, 21.4], [15.5, 18.1], [26.1, 13.9],
+    [28.0, 12.0], [32.2, 11.1], [42.6, 10.6], [48.8, 9.4], [61.2, 8.4],
+    [65.7, 9.6], [73.3, 9.3], [87.4, 10.9], [105.0, 14.3], [132.4, 27.2],
+    [137.1, 28.1], [138.4, 29.7], [138.8, 31.8], [147.2, 39.1], [154.7, 47.5],
+    [162.5, 53.1], [166.8, 54.8], [184.8, 60.4], [191.5, 61.4], [212.0, 57.9],
+    [226.7, 57.9], [225.6, 44.5], [226.2, 40.1], [222.8, 39.1], [221.4, 36.4],
+    [221.7, 34.5], [223.5, 31.0], [224.3, 21.7], [223.7, 19.6], [221.8, 17.7],
+    [177.1, 9.7], [153.2, 4.1], [137.7, -0.5], [118.1, -8.1], [116.7, -9.9],
+    [115.5, -15.2], [112.7, -16.8], [98.4, -20.0], [72.8, -21.3], [63.8, -21.2],
+    [59.4, -18.4], [57.5, -18.0], [55.6, -18.6], [52.2, -21.2], [44.7, -21.5],
+    [-8.1, -18.0], [-10.7, -17.3], [-14.3, -14.6], [-17.7, -15.1], [-19.9, -17.6],
+    [-20.4, -19.4], [-20.0, -21.3], [-17.8, -23.8], [-17.2, -25.7], [-21.1, -48.0],
+    [-21.0, -50.0], [-19.9, -51.7], [-18.2, -52.6], [-15.5, -52.4], [5.9, -56.6],
+    [10.2, -89.1], [9.3, -95.2], [-12.7, -77.6], [-19.3, -73.0], [-19.9, -70.9],
+    [-21.3, -69.5], [-23.2, -69.0], [-24.9, -69.3], [-33.5, -64.1], [-93.7, -36.7],
+    [-94.7, -34.9], [-96.2, -33.8], [-100.2, -33.8], [-152.1, -10.9], [-166.5, -6.2],
+    [-167.2, -2.9], [-171.5, -0.2], [-174.9, -0.4], [-177.6, -3.1], [-190.1, 0.3],
+    [-195.6, 3.1], [-198.0, 3.4], [-224.2, -8.7],
+  ],
 ];
 
 export function buildGarden(estate: Estate, box: [number, number, number, number], phone: boolean): THREE.Texture {
@@ -111,12 +139,18 @@ export function buildGarden(estate: Estate, box: [number, number, number, number
   }
   const out = R.g.getImageData(0, 0, N, N); const o = out.data;
   const gd = G.g.getImageData(0, 0, N, N).data, bd = B.g.getImageData(0, 0, N, N).data;
-  // Reuse the red-channel canvas after reading it. Store the feathered perimeter in the spare alpha channel.
+  // The spare alpha channel holds three half-size tiles, one perimeter per section.
   R.g.fillStyle = '#000'; R.g.fillRect(0, 0, N, N);
-  P(R.g, section3Perimeter); R.g.closePath(); R.g.lineJoin = 'round';
-  for (const [width, grey] of [[6, 20], [4, 56], [2.4, 120], [1.2, 220]]) {
-    R.g.lineWidth = width * sx; R.g.strokeStyle = `rgb(${grey},${grey},${grey})`; R.g.stroke();
-  }
+  sectionPerimeters.forEach((ring, index) => {
+    R.g.save();
+    R.g.translate((index % 2) * N / 2, Math.floor(index / 2) * N / 2);
+    R.g.scale(0.5, 0.5);
+    P(R.g, ring); R.g.closePath(); R.g.lineJoin = 'round';
+    for (const [width, grey] of [[6, 20], [4, 56], [2.4, 120], [1.2, 220]]) {
+      R.g.lineWidth = width * sx; R.g.strokeStyle = `rgb(${grey},${grey},${grey})`; R.g.stroke();
+    }
+    R.g.restore();
+  });
   const perimeter = R.g.getImageData(0, 0, N, N).data;
   for (let i = 0; i < o.length; i += 4) { o[i + 1] = gd[i]; o[i + 2] = bd[i]; o[i + 3] = perimeter[i]; }
   const t = new THREE.DataTexture(o, N, N, THREE.RGBAFormat);
@@ -183,9 +217,6 @@ export const GARDEN_GLSL = `
     // sections ease darker and greyer; the hovered plot warms
     {
       vec3 sm = texture2D(uSec, gu).rgb, smb = textureLod(uSec, gu, 3.5).rgb;
-      float context = clamp(dot(sm, uContextDim), 0.0, 1.0);
-      vec3 muted = vec3(dot(col, vec3(0.2126, 0.7152, 0.0722)));
-      col = mix(col, mix(col, muted, 0.62) * 0.62, context);
       float hs = dot(sm, uSecHover), hb = dot(smb, uSecHover);
       float anyH = max(max(uSecHover.x, uSecHover.y), uSecHover.z);
       if (anyH > 0.001) {
@@ -206,7 +237,10 @@ export const GARDEN_GLSL = `
         col *= mix(vec3(1.0), vec3(1.13, 1.08, 0.94), ph * uPlotHover.y);
       }
     }
-    col += vec3(0.72, 0.39, 0.075) * gardenMask.a * uGoldFocus;
+    if (uGoldFocus > 0.0) {
+      vec2 perimeterUV = (clamp(gu, 0.0, 1.0) + uPerimeterTile) * 0.5;
+      col += vec3(0.72, 0.39, 0.075) * texture2D(uGarden, perimeterUV).a * uGoldFocus;
+    }
     diffuseColor.rgb = col;
   }`;
 
@@ -220,10 +254,10 @@ export function addHoverDim(m: THREE.Material) {
   const prev = m.onBeforeCompile; const key = m.customProgramCacheKey?.bind(m);
   m.onBeforeCompile = (sh, rd) => {
     prev?.call(m, sh, rd);
-    Object.assign(sh.uniforms, { uSec: gardenU.uSec, uContextDim: gardenU.uContextDim, uSecHover: gardenU.uSecHover, uGBox: gardenU.uGBox, uGardenOn: gardenU.uGardenOn, uGarden: gardenU.uGarden });
+    Object.assign(sh.uniforms, { uSec: gardenU.uSec, uSecHover: gardenU.uSecHover, uGBox: gardenU.uGBox, uGardenOn: gardenU.uGardenOn, uGarden: gardenU.uGarden });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uSec, uGarden; uniform vec3 uContextDim, uSecHover; uniform vec4 uGBox; uniform float uGardenOn; varying float vHvO, vHvS;`)
+        uniform sampler2D uSec, uGarden; uniform vec3 uSecHover; uniform vec4 uGBox; uniform float uGardenOn; varying float vHvO, vHvS;`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         {
           vec4 hp = vec4(transformed, 1.0);
@@ -232,13 +266,12 @@ export function addHoverDim(m: THREE.Material) {
           #endif
           hp = modelMatrix * hp; vHvO = 0.0; vHvS = 0.0;
           float anyH = max(max(uSecHover.x, uSecHover.y), uSecHover.z);
-          if (uGardenOn > 0.5 && (anyH > 0.001 || any(greaterThan(uContextDim, vec3(0.001))))) {
+          if (uGardenOn > 0.5 && anyH > 0.001) {
             vec2 gu = (hp.xz - uGBox.xy) / (uGBox.zw - uGBox.xy);
             vec3 sm = textureLod(uSec, gu, 0.0).rgb;
             float hs = dot(sm, uSecHover);
             float est = smoothstep(0.05, 0.12, textureLod(uGarden, gu, 0.0).r);
             vHvO = anyH * (1.0 - clamp(hs / max(anyH, 1e-3), 0.0, 1.0)) * est; vHvS = hs;
-            vHvO = max(vHvO, clamp(dot(sm, uContextDim), 0.0, 1.0));
           }
         }`);
     sh.fragmentShader = sh.fragmentShader

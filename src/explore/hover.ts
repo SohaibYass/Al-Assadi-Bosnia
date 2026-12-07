@@ -38,18 +38,15 @@ export function createHover(): Hover {
     update(dt, focusedSection) {
       if (flashSec && performance.now() > flashUntil) { flashSec = 0; setSec(hoverSec); }
       const k = reduce() ? 1 : 1 - Math.exp(-dt / 0.085);   // ~300 ms to settle
-      const dim = gardenU.uContextDim.value;
       const gold = gardenU.uGoldFocus;
-      const goalGold = focusedSection === 3 ? 1 : 0;
+      const goalGold = focusedSection ? 1 : 0;
+      const tile = gardenU.uPerimeterTile.value;
+      const index = focusedSection - 1;
+      const tileChanged = focusedSection > 0 && (tile.x !== index % 2 || tile.y !== Math.floor(index / 2));
+      if (tileChanged) tile.set(index % 2, Math.floor(index / 2));
       let moving = Math.abs(goalGold - gold.value) > 0.002;
       gold.value = moving ? gold.value + (goalGold - gold.value) * k : goalGold;
-      for (let i = 0; i < 3; i++) {
-        const goal = focusedSection && focusedSection !== 3 && focusedSection !== i + 1 ? 1 : 0;
-        const value = dim.getComponent(i);
-        const easing = Math.abs(goal - value) > 0.002;
-        dim.setComponent(i, easing ? value + (goal - value) * k : goal);
-        moving ||= easing;
-      }
+      moving ||= tileChanged;
       for (const c of ['x', 'y', 'z'] as const) {
         const d = target[c] - cur[c]; if (Math.abs(d) > 0.002) { cur[c] += d * k; moving = true; } else cur[c] = target[c];
       }

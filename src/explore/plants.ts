@@ -107,7 +107,7 @@ function material(map: THREE.Texture, k: K): THREE.MeshBasicMaterial {
         ${CUT_GLSL}
         attribute float aH; attribute vec2 aTint;
         uniform float uTime, uReduce; uniform vec3 uCam;
-        uniform sampler2D uGarden, uSec; uniform float uGardenOn; uniform vec3 uContextDim; uniform vec4 uGBox, uPlotBox; uniform vec3 uSecHover; uniform vec2 uPlotHover;
+        uniform sampler2D uGarden, uSec; uniform float uGardenOn; uniform vec4 uGBox, uPlotBox; uniform vec3 uSecHover; uniform vec2 uPlotHover;
         varying float vH, vFade, vOther, vHs, vPh; varying vec2 vTint; varying vec3 vNw;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
@@ -124,7 +124,6 @@ function material(map: THREE.Texture, k: K): THREE.MeshBasicMaterial {
           float anyH = max(max(uSecHover.x, uSecHover.y), uSecHover.z);
           float est = smoothstep(0.05, 0.12, gr);
           vOther = anyH * (1.0 - clamp(hs / max(anyH, 1e-3), 0.0, 1.0)) * est; vHs = hs;
-          vOther = max(vOther, clamp(dot(sm, uContextDim), 0.0, 1.0));
           float inBox = step(uPlotBox.x, ip.x) * step(ip.x, uPlotBox.z) * step(uPlotBox.y, ip.z) * step(ip.z, uPlotBox.w);
           vPh = (1.0 - step(0.5, abs(gr * 255.0 - uPlotHover.x))) * inBox * uPlotHover.y;
         }`);

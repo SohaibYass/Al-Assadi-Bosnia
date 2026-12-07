@@ -334,7 +334,7 @@ async function main() {
       hoverRaf = 0; if (!hoverXY || mode !== 'overview' || ov.flying) { clearHover(); return; }
       const hit = pick(hoverXY.x, hoverXY.y, true);
       const p = isFocusedSection(ov.place) && hit?.section !== ov.place ? undefined : hit;
-      const far = ov.place !== 3 && world.camera.position.distanceTo(ov.controls.target) > 420;
+      const far = !isFocusedSection(ov.place) && world.camera.position.distanceTo(ov.controls.target) > 420;
       const sec = p && far ? p.section : 0;
       hover.section(sec); hover.plot(p && !far && p.kind === 'house' ? p : null); ui.hoverAt(p && !far ? p : null, sec);
       canvas.style.cursor = p ? 'pointer' : '';
