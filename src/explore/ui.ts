@@ -427,6 +427,8 @@ export function createUI() {
     if (!app) return;
     const hold = holdOnce; holdOnce = false;
     if (!app.estate.sections[String(s)] && s !== 0) s = 0;   // a section that does not exist goes to the whole estate
+    // A repeat click keeps the current view. History navigation must still restore the section.
+    if (push && s > 0 && s === secNow && mode === 'overview') return;
     if (mode === 'tour') endTour(false);
     closeFind(false); closePlot(false);
     setSeg(s);
