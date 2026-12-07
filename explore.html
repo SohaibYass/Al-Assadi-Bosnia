@@ -29,14 +29,16 @@
       (() => {
         const query = new URLSearchParams(location.search);
         const route = location.hash.length > 1 ? new URLSearchParams(location.hash.slice(1)) : query;
-        if (route.get('section') !== '3' || ['walk', 'view', 'plot'].some(key => route.has(key)) ||
+        const section = route.get('section');
+        if ((section !== '1' && section !== '3') || ['walk', 'view', 'plot'].some(key => route.has(key)) ||
             query.has('freemap') || query.has('herocam')) return;
         const image = new Image();
         image.id = 'section-entry-picture';
         image.alt = '';
+        image.dataset.section = section;
         image.fetchPriority = 'high';
         const shape = matchMedia('(max-aspect-ratio: 4/5)').matches ? 'tall' : 'wide';
-        image.src = 'media/site/sec3_' + shape + '.webp';
+        image.src = 'media/site/sec' + section + '_' + shape + '.webp';
         document.currentScript.parentElement.appendChild(image);
       })();
     </script>

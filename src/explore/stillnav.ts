@@ -1,3 +1,4 @@
+import { isFocusedSection } from './estate';
 import * as THREE from 'three';
 import type { Overview } from './camera';
 import { heroHover } from '../site/herohover';
@@ -162,7 +163,7 @@ export function createStillNav(o: {
       const img = await still(s); if (my !== seq) return;
       const v = stillView(s, tallNow(), innerWidth, innerHeight, o.lawnY); if (!v) return;
       const top = overlay(img?.src ?? ''); top.classList.add('xstill'); top.style.zIndex = '6';
-      if (s === 3) {
+      if (isFocusedSection(s)) {
         if (!img) top.remove();
         try {
           // Paint the downloaded picture before uploading it to the GPU.
@@ -249,7 +250,7 @@ export function createStillNav(o: {
     async arrived(s) {
       const my = ++seq;
       hide(true); cur = s ?? 0;
-      if (s) o.settle?.(s, s === 3);
+      if (s) o.settle?.(s, isFocusedSection(s));
       // Optional downloads can start after the startup picture has finished fading.
       const fades = document.getElementById('loader')?.getAnimations() ?? [];
       await Promise.allSettled(fades.map(animation => animation.finished));

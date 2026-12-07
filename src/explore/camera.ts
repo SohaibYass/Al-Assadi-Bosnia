@@ -1,3 +1,4 @@
+import { isFocusedSection } from './estate';
 import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 
@@ -89,7 +90,7 @@ export class Overview {
         worst = 1e4; break;
       }
       const t = (f.y - cam.position.y) / p.y; const hx = cam.position.x + p.x * t, hz = cam.position.z + p.z * t;
-      if (x === 1 && this.place === 3 && cam.aspect > 1.55 && this.dom.clientWidth >= 760 && f.rightEdgePenalty) {
+      if (x === 1 && isFocusedSection(this.place) && cam.aspect > 1.55 && this.dom.clientWidth >= 760 && f.rightEdgePenalty) {
         worst = Math.max(worst, f.rightEdgePenalty(cam.position, p, t));
       }
       const out = Math.max(f.box[0] - hx, hx - f.box[2], f.box[1] - hz, hz - f.box[3]);
@@ -109,7 +110,7 @@ export class Overview {
     const limit = Math.max(allow, this.good.score) + 0.5;
     const s = this.fenceScore();
     if (s <= limit) { this.good.pos.copy(cam.position); this.good.target.copy(t);
-      this.good.score = this.place === 3 && this.fence.rightEdgePenalty ? Math.min(this.good.score, s) : s;
+      this.good.score = isFocusedSection(this.place) && this.fence.rightEdgePenalty ? Math.min(this.good.score, s) : s;
       return; }
     // cut the move back: the furthest fraction of it that still fits
     const p1 = cam.position.clone(), t1 = t.clone(); let lo = 0, hi = 1;

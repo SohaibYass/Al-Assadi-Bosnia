@@ -1,4 +1,6 @@
 // Estate data (built from the final model by tools/build_web_data.py). three.js coordinates: x east, y up, z = -north.
+export function isFocusedSection(s: number) { return s === 1 || s === 3; }
+
 export type V3 = [number, number, number];
 export type V2 = [number, number];
 

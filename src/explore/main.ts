@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
-import { loadEstate, plotAt, type Estate, type Plot } from './estate';
+import { loadEstate, plotAt, isFocusedSection, type Estate, type Plot } from './estate';
 import { createWorld } from './world';
 import { createGround } from './ground';
 import { createHouses, setHouseDetailNear } from './houses';
@@ -44,7 +44,7 @@ const ASSETS = new URL('media/', document.baseURI).href;
 async function main() {
   // from the home hero (row 23): its picture covers the load, then fades into the 3D at the same camera
   const entryPicture = document.querySelector<HTMLImageElement>('#section-entry-picture');
-  const directSection = entryPicture ? 3 : 0;
+  const directSection = Number(entryPicture?.dataset.section ?? 0);
   const handoff = takeHandOff();
   const heroH = directSection ? null : handoff;
   const heroImg = heroH ? heroOverlay(heroH.src) : null;
@@ -176,7 +176,7 @@ async function main() {
   const hillAt = shell ? shell.heightAt : null;   // keeps the map camera out of the hills
 
   // compile every shader and upload every texture before the first visible frame (no hitch on first turn)
-  ui.progress(directSection ? 0.61 : 0.97, directSection ? 'Preparing Section 3' : 'Almost there');
+  ui.progress(directSection ? 0.61 : 0.97, directSection ? `Preparing Section ${directSection}` : 'Almost there');
   const ov = new Overview(world.camera, canvas, () => world.requestRender());
   const est = estateBox(estate);
   // the estate view is the angle-C hero still's own camera (the top session, 2026-12-06 ~22:40, Kaiser's "never show the
@@ -251,7 +251,7 @@ async function main() {
   const shadowAt = new THREE.Vector3(Infinity, 0, 0);
   let plants: Plants | null = null;
   world.onFrame.add((dt, now) => {
-    if (hover.update(dt, mode === 'overview' && ov.place === 3)) world.requestRender();
+    if (hover.update(dt, mode === 'overview' && isFocusedSection(ov.place) ? ov.place : 0)) world.requestRender();
     plants?.update(world.camera.position, now);
     if (ground.setFlightDetail(mode === 'overview' && ov.flying && world.camera.position.y > estate.lawnY + 35)) world.requestRender();
     if (mode === 'walk') {
@@ -320,7 +320,7 @@ async function main() {
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); const held = performance.now() - down.t; down = null;
     if (moved > 6 || held > 600) return;
     const p = pick(e.clientX, e.clientY);
-    if (ov.place === 3 && p && p.section !== 3) return;
+    if (isFocusedSection(ov.place) && p && p.section !== ov.place) return;
     if (p) ui.openPlot(p, { fly: true }); else ui.closePlot();
   });
   // mouse hover: far out (the estate view) the section under the cursor lights up and lifts; closer, the plot does
@@ -333,7 +333,7 @@ async function main() {
     hoverRaf = requestAnimationFrame(() => {
       hoverRaf = 0; if (!hoverXY || mode !== 'overview' || ov.flying) { clearHover(); return; }
       const hit = pick(hoverXY.x, hoverXY.y, true);
-      const p = ov.place === 3 && hit?.section !== 3 ? undefined : hit;
+      const p = isFocusedSection(ov.place) && hit?.section !== ov.place ? undefined : hit;
       const far = world.camera.position.distanceTo(ov.controls.target) > 420;
       const sec = p && far ? p.section : 0;
       hover.section(sec); hover.plot(p && !far && p.kind === 'house' ? p : null); ui.hoverAt(p && !far ? p : null, sec);
@@ -504,7 +504,7 @@ async function main() {
     const b = estate.sections[String(directSection)].bbox;
     try {
       await Promise.all([
-        firstBackdrop.then(() => Promise.all([0, 1, 2].map(section => prepareBackdrop(section)))),
+        firstBackdrop.then(() => Promise.all((directSection === 1 ? [0] : [0, 1, 2]).map(section => prepareBackdrop(section)))),
         ground.loadSharp(ground.tilesForBox(b[0], b[1], b[2], b[3]), true),
         loadScenery(() => Promise.resolve()),
       ]);
@@ -514,11 +514,11 @@ async function main() {
         world.setCovered(false);
         world.requestRender();
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-        ui.progress(1, 'Section 3 ready');
+        ui.progress(1, `Section ${directSection} ready`);
       });
     } catch (error) {
-      console.error('Section 3 preparation', error);
-      ui.fail('Section 3 could not finish loading.');
+      console.error(`Section ${directSection} preparation`, error);
+      ui.fail(`Section ${directSection} could not finish loading.`);
     } finally {
       scenery.dispose();
       world.setCovered(false);

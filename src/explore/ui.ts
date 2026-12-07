@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Hover } from './hover';
 import type { Estate, Plot, V2 } from './estate';
-import { plotAt, plotLabel, sectionLabel } from './estate';
+import { isFocusedSection, plotAt, plotLabel, sectionLabel } from './estate';
 import type { World } from './world';
 import type { Ground } from './ground';
 import type { Houses } from './houses';
@@ -163,7 +163,7 @@ export function createUI() {
     const tg = app.ov.controls.target; const sb = secNow ? app.estate.sections[String(secNow)]?.bbox : null;
     // still looking at that section (not panned away from it): its numbers only, at any distance up to a section view
     const inSec = !!sb && dist < 900 && tg.x > sb[0] - 40 && tg.x < sb[2] + 40 && tg.z > sb[1] - 40 && tg.z < sb[3] + 40;
-    const showSec = secNow !== 3 && dist > 420 && !inSec && mode !== 'tour';
+    const showSec = !isFocusedSection(secNow) && dist > 420 && !inSec && mode !== 'tour';
     for (const sp of secPins) {
       v.copy(sp.pos).project(cam);
       const vis = showSec && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && ((1 - v.y) / 2) * H > headB + 40;
@@ -181,7 +181,7 @@ export function createUI() {
     const placed: { pp: (typeof plotPins)[number]; sx: number; sy: number; pr: number }[] = [];
     for (const pp of plotPins) {
       pp.el.classList.remove('dot', 'focus');
-      if (!showPlots || ((inSec || secNow === 3) && pp.p.section !== secNow)) { pp.el.hidden = true; continue; }
+      if (!showPlots || ((inSec || isFocusedSection(secNow)) && pp.p.section !== secNow)) { pp.el.hidden = true; continue; }
       v.copy(pp.pos).project(cam);
       const d = cam.position.distanceTo(pp.pos);
       const sx = ((v.x + 1) / 2) * W, sy = ((1 - v.y) / 2) * H;
@@ -446,11 +446,11 @@ export function createUI() {
     else {
       const b = app.estate.sections[String(s)].bbox;
       const sharpen = () => { if (secNow === s && mode === 'overview') sharpFor(b[0], b[1], b[2], b[3], true); };
-      if (s !== 3 || !nav) sharpen();
+      if (!isFocusedSection(s) || !nav) sharpen();
       // with the still overview a section opens still -> 3D at that still's camera, never a free flight over the valley
       if (nav) {
         const transition = hold ? nav.arrived(s) : nav.toSection(s);
-        if (s === 3) void transition.then(sharpen);
+        if (isFocusedSection(s)) void transition.then(sharpen);
       }
       else if (!hold) { app.hover.flash(s, 2300); app.ov.flyTo(sectionView(s), 1.5, [1.2, 1.8]); }
     }
@@ -544,7 +544,7 @@ export function createUI() {
     if (!app) return [];
     const qf = parseQ(F.q);
     return app.estate.plots.filter((p) => {
-      if (secNow === 3 && p.section !== 3) return false;
+      if (isFocusedSection(secNow) && p.section !== secNow) return false;
       if (qf && !qf(p)) return false;
       if (skip !== 'type' && F.types.size && !(p.type && F.types.has(p.type))) return false;
       if (skip !== 'size' && F.size && !SIZES.find((s) => s[0] === F.size)![2](p.area)) return false;

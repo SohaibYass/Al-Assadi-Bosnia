@@ -11,7 +11,7 @@ export interface Hover {
   section: (s: number) => void;               // 0 = none
   plot: (p: Plot | null) => void;
   flash: (s: number, ms: number) => void;     // phone tap / section button: the highlight plays during the flight
-  update: (dt: number, focusSection3: boolean) => boolean;            // true while easing (render)
+  update: (dt: number, focusedSection: number) => boolean;            // true while easing (render)
 }
 
 export function createHover(): Hover {
@@ -35,13 +35,18 @@ export function createHover(): Hover {
       plotT = 1;
     },
     flash(s, ms) { flashSec = s; flashUntil = performance.now() + ms; setSec(s); },
-    update(dt, focusSection3) {
+    update(dt, focusedSection) {
       if (flashSec && performance.now() > flashUntil) { flashSec = 0; setSec(hoverSec); }
       const k = reduce() ? 1 : 1 - Math.exp(-dt / 0.085);   // ~300 ms to settle
-      const focus = gardenU.uFocus3;
-      const goal = focusSection3 ? 1 : 0;
-      let moving = Math.abs(goal - focus.value) > 0.002;
-      focus.value = moving ? focus.value + (goal - focus.value) * k : goal;
+      const dim = gardenU.uContextDim.value;
+      let moving = false;
+      for (let i = 0; i < 3; i++) {
+        const goal = focusedSection && focusedSection !== i + 1 ? 1 : 0;
+        const value = dim.getComponent(i);
+        const easing = Math.abs(goal - value) > 0.002;
+        dim.setComponent(i, easing ? value + (goal - value) * k : goal);
+        moving ||= easing;
+      }
       for (const c of ['x', 'y', 'z'] as const) {
         const d = target[c] - cur[c]; if (Math.abs(d) > 0.002) { cur[c] += d * k; moving = true; } else cur[c] = target[c];
       }
