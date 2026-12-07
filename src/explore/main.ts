@@ -1,3 +1,4 @@
+import { riverDetails } from './riverbed';
 import '../styles/tokens.css';
 import './explore.css';
 import '../styles/herohover.css';
@@ -20,7 +21,7 @@ import { loadShell, type Shell } from './shell';
 import { createWalkPano } from './walkpano';
 import { afterFirstFrame, scenerySchedule, uploadIdle } from './textures';
 import { buildGarden, gardenU, sectionPerimeters } from './garden';
-import { waterU } from './water';
+import { makeRiverDepth, waterU } from './water';
 import { createHover } from './hover';
 import { section3LampPosts, section3StreetDetails } from './section3Street';
 import { createPlants, loadTrunks, type ExtraPlant, type Plants } from './plants';
@@ -277,8 +278,17 @@ async function main() {
 
   let mode: 'overview' | 'walk' = 'overview';
   const shadowAt = new THREE.Vector3(Infinity, 0, 0);
+  let riverGroup: THREE.Group | undefined;
   let plants: Plants | null = null;
   world.onFrame.add((dt, now) => {
+    if (ui.activeSection === 3 && !waterU.uRiverDepth.value && estate.river?.length) {
+      const [x0, , x1] = estate.sections['3'].bbox;
+      makeRiverDepth(estate.river, x0 - 8, x1 + 8);
+      riverGroup = riverDetails(estate.river, estate.lawnY + 0.025, estate.amenities?.bridge_box);
+      world.scene.add(riverGroup);
+    }
+    waterU.uRiverOn.value = ui.activeSection === 3 && waterU.uRiverDepth.value ? 1 : 0;
+    if (riverGroup) riverGroup.visible = waterU.uRiverOn.value === 1;
     if (hover.update(dt, mode === 'overview' && isFocusedSection(ov.place) ? ov.place : 0)) world.requestRender();
     plants?.update(world.camera.position, now);
     if (ground.setFlightDetail(mode === 'overview' && ov.flying && world.camera.position.y > estate.lawnY + 35)) world.requestRender();

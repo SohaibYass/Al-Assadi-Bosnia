@@ -932,6 +932,7 @@ export function createUI() {
       $('fb-rows').innerHTML = e.plots.slice().sort((a, b) => a.section - b.section || a.plot.localeCompare(b.plot, 'en', { numeric: true }))
         .map((p) => `<tr><td>${p.section}</td><td>${p.kind === 'shared' ? `${p.plot} (${p.use})` : p.plot}</td><td>${m2(p.area)}</td><td>${p.type ? e.types[p.type].name : 'Shared'}</td></tr>`).join('');
     },
+    get activeSection() { return mode === 'walk' ? (current?.section ?? secNow) : secNow; },
     attach(a: App) {
       app = a; computeNear(a.estate); buildPins(a.estate); a.world.scene.add(hlGroup);
       a.walk.onMove.add(onWalkMove);

@@ -12,6 +12,19 @@ export type Kind = 'hedge' | 'flower' | 'grass' | 'pot' | 'tree' | 'conifer' | '
 export interface Plant { kind: Kind; sp: number; x: number; z: number; rot: number; s: number; tint: number; plot?: string }
 
 type P2 = [number, number];
+// Centerline of the public gravel walk, measured from the river path surface.
+const riverWalk: P2[] = [
+  [5.7, 91.0], [0.17, 64.0], [-0.6, 55.0], [1.24, 50.0],
+  [4.01, 45.0], [7.78, 40.0], [15.0, 33.27], [20.0, 29.73],
+  [25.0, 26.89], [30.0, 24.66], [35.0, 23.43], [50.0, 21.27],
+  [65.0, 20.96], [80.0, 22.43], [90.0, 24.19], [100.0, 26.73],
+  [115.0, 31.65], [125.0, 36.5], [135.0, 43.11], [150.0, 56.34],
+  [160.0, 62.88], [170.0, 67.34], [180.0, 70.57], [185.0, 71.72],
+  [190.0, 72.26], [195.0, 72.26], [200.0, 71.72], [215.0, 69.11],
+  [225.0, 68.34], [230.0, 67.57], [240.0, 65.11], [245.0, 64.65],
+  [250.0, 64.95], [260.0, 66.49], [265.0, 67.72], [277.5, 71.88],
+];
+
 function rng(seed: string) {
   let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
@@ -370,5 +383,8 @@ export function plantPlan(estate: Estate, footprint: (p: Plot) => P2[], dense: b
     if (q.kind === 'grass') { q.kind = 'flower'; q.sp = 1 + (q.sp % 2); }
     else if (q.kind === 'flower' && q.sp % 3 === 0) q.sp = 1 + (Math.floor(q.tint * 97) % 2);
   }
-  return out;
+  // Exclude only public trees along the sidewalk after all layout draws. Other
+  // trees retain their positions when the packed planting plan is rebuilt.
+  return out.filter(p => p.plot || (p.kind !== 'tree' && p.kind !== 'conifer') ||
+    plotAt(p.x, p.z) || !riverWalk.some((b, i) => i > 0 && segDist(p.x, p.z, riverWalk[i - 1], b) <= 6.4));
 }

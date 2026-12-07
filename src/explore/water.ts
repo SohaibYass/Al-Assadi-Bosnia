@@ -1,8 +1,9 @@
+import { riverU, BANK_RANGE, riverProfile } from './riverbed';
 import * as THREE from 'three';
 import { valleyU, VALLEY_GRADE_GLSL, NOISE_GLSL, CANOPY_GLSL, MEADOW_GLSL, FACILITY_GLSL, HIDDEN_ZONE_GLSL } from './groundfx';
 import { backdropU, BACKDROP_PARS } from './backdrop';
 import { gardenU, GARDEN_GLSL } from './garden';
-import { pbrU, PBR_GLSL } from './pbr';
+import { layerOf, pbrU, PBR_GLSL } from './pbr';
 import { surfU, SURF_DECL, SURF_FN } from './surfaces';
 
 // Moving, reflecting water on the photographed ground. The river (and the pool) are part of the ground render, so the
@@ -11,18 +12,57 @@ import { surfU, SURF_DECL, SURF_FN } from './surfaces';
 // Kaiser ~14:05 (2026-12-07): "the river doesn't have to move. And can it be like more bluish?" The water stands still
 // (world.ts no longer advances uT: the ripple normals and sky reflection hold one shape) and uWTint is a clean clear blue
 // for a bright day (was 1.18, 0.76, 0.43: the dark green-blue of the v13final2 stills)
-export const waterU = { uT: { value: 0 }, uSun: pbrU.uPSun, uWTint: { value: new THREE.Vector3(0.92, 1.15, 1.7) } };   // one sun for the water, the ground and the road mode
+export const waterU = {
+  ...riverU,
+  uT: { value: 0 }, uSun: pbrU.uPSun, uWTint: { value: new THREE.Vector3(0.92, 1.15, 1.7) } };   // one sun for the water, the ground and the road mode
+
+// Distance inside the mapped riverbanks, sampled only in the Section 3 river view.
+// A clipped set of strokes makes a short distance ramp on either side of the channel.
+export function makeRiverDepth(rings: number[][][], x0: number, x1: number) {
+  const scale = 2, z0 = -28, z1 = 112;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil((x1 - x0) * scale); canvas.height = (z1 - z0) * scale;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(scale, 0, 0, scale, -x0 * scale, -z0 * scale);
+  const channel = new Path2D();
+  for (const ring of rings) {
+    if (!ring.length) continue;
+    channel.moveTo(ring[0][0], ring[0][1]);
+    for (let i = 1; i < ring.length; i++) channel.lineTo(ring[i][0], ring[i][1]);
+    channel.closePath();
+  }
+  ctx.clip(channel); ctx.fillStyle = '#fff'; ctx.fill(channel);
+  ctx.lineJoin = 'round';
+  for (let i = 32; i > 0; i--) {
+    const gray = Math.round(20 + 235 * (i - 0.5) / 32);
+    ctx.strokeStyle = `rgb(${gray},${gray},${gray})`;
+    ctx.lineWidth = 2 * BANK_RANGE * i / 32;
+    ctx.stroke(channel);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.flipY = false;
+  waterU.uRiverDepth.value = tex;
+  waterU.uRiverBox.value.set(x0, z0, x0 + canvas.width / scale, z1);
+}
 
 // edge: the sharp ground box [x0, z0, x1, z1] (scene coords). Its outer strip fades into the graded valley photo (the
 // ring outside shows the same photo), so the box never shows as a line; the river is found after the fade, so it carries on.
 const EDGE_M = 24;
 export function addWater(mat: THREE.MeshBasicMaterial, edge?: [number, number, number, number]) {
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uT = waterU.uT; sh.uniforms.uSun = waterU.uSun; sh.uniforms.uWTint = waterU.uWTint;
-    Object.assign(sh.uniforms, valleyU, gardenU, pbrU, surfU, backdropU);
-    sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <project_vertex>',
+    Object.assign(sh.uniforms, waterU, valleyU, gardenU, pbrU, surfU, backdropU);
+    sh.vertexShader = 'varying vec3 vWp;\n' + riverProfile + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      if (uRiverOn * uBedOn > 0.5) {
+        vec2 uv = (position.xz-uRiverBox.xy)/(uRiverBox.zw-uRiverBox.xy);
+        if (all(greaterThan(uv,vec2(0.0))) && all(lessThan(uv,vec2(1.0)))) {
+          float d = bankDistance(texture2D(uRiverDepth,uv).r);
+          transformed.y = mix(position.y,uRiverLevel-bedDrop(d),smoothstep(0.02,0.48,d)*reachWeight(position.xz));
+        }
+      }`).replace('#include <project_vertex>',
       '#include <project_vertex>\n  vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = `varying vec3 vWp; uniform float uT; uniform vec3 uSun; uniform vec3 uWTint;
+${riverProfile}
 ${FACILITY_GLSL}
 ${HIDDEN_ZONE_GLSL}
 ${BACKDROP_PARS}
@@ -101,7 +141,51 @@ float waves(vec2 p) { return wn(p * 0.55 + uT * vec2(0.32, 0.11)) * 0.55 + wn(p 
       vec3 bed = c * (1.0 + bedN * 0.55);
       bed = mix(bed, bed * vec3(1.18, 1.14, 1.02) + vec3(0.006, 0.008, 0.006), shallow * 0.5);
       vec3 w = mix(bed * (0.92 + 0.16 * h0), sky, clamp(fres * 0.6 + 0.05, 0.0, 0.42)) + vec3(1.0, 0.97, 0.9) * glint;
-      diffuseColor.rgb = mix(c, w * uWTint, wet);
+      vec3 water = w * uWTint;
+      if (uRiverOn > 0.5) {
+        vec2 uv = (p - uRiverBox.xy) / (uRiverBox.zw - uRiverBox.xy);
+        float mapped = texture2D(uRiverDepth, clamp(uv, 0.0, 1.0)).r;
+        float depth = min(1.0, mapped + bankDistance(mapped)*(1.0/3.2-1.0/8.0)*235.0/255.0);
+        float reach = smoothstep(0.0, 8.0, min(p.x - uRiverBox.x, uRiverBox.z - p.x));
+        if (depth > 0.025 && reach > 0.0 && uv.y > 0.0 && uv.y < 1.0) {
+          // The gravel photo shows through the shallows, with a little refraction.
+          // The irregular transition fades before the deepest part of the channel.
+          float bars = wn(p * 0.32 + 7.8);
+          float shelf = 1.0 - smoothstep(0.10, 0.84, depth + 0.52 * (bars - 0.5));
+          float detail = 1.0 - smoothstep(0.05, 0.28, mpw);
+          float crossWave = sin(p.x * 2.8 + p.y * 10.1 + 4.5 * hx + 1.6 * sin(p.x + p.y * 1.5));
+          float crest = smoothstep(0.78, 1.0, crossWave) * smoothstep(0.48, 0.72, hz) * detail;
+          vec3 mineral = vec3(0.107, 0.115, 0.086) * (0.50 + 0.93 * bars);
+          if (uPOn > 0.0) {
+            vec2 gravelUV = (p + vec2(hx - h0, hz - h0) * 0.19) / 1.55;
+            vec3 gravel = texture(uPD, vec3(gravelUV, ${layerOf('gravel')}.0)).rgb;
+            float grain = dot(gravel, vec3(0.2126, 0.7152, 0.0722));
+            mineral *= mix(1.0, clamp(grain / 0.20, 0.36, 2.0), uPOn);
+          }
+          // Rounded wet cobbles scattered among the finer gravel. Mip out
+          // their silhouettes when a stone occupies less than a few pixels.
+          if (shelf > 0.02 && detail > 0.0) {
+            vec2 grid = mat2(1.82, 1.14, -1.32, 2.14) * p + vec2(hz, hx) * 0.8;
+            grid.x += 0.43 * mod(floor(grid.y), 2.0);
+            vec2 id = floor(grid);
+            float seed = wh(id + 19.0);
+            vec2 center = 0.50 + 0.20 * (vec2(seed, wh(id + 91.0)) - 0.5);
+            vec2 q = (fract(grid) - center) / vec2(0.20 + 0.18 * seed, 0.18 + 0.13 * wh(id + 34.0));
+            float r = dot(q, q);
+            float rock = (1.0 - smoothstep(0.75, 1.04, r)) * smoothstep(0.20, 0.53, seed + bars * 0.28);
+            vec3 stone = mix(vec3(0.075, 0.084, 0.070), vec3(0.29, 0.275, 0.21), wh(id + 4.2));
+            float roundLight = 0.62 + 0.28 * sqrt(max(1.0 - r, 0.0)) + 0.24 * clamp(dot(q, vec2(-0.45, 0.83)), -1.0, 1.0);
+            mineral = mix(mineral, stone * roundLight, rock * detail * 0.95);
+          }
+          vec3 shoal = mix(mineral, vec3(0.048, 0.129, 0.120), 0.23);
+          shoal = mix(shoal, sky, 0.065 + 0.13 * fres);
+          vec3 channel = mix(water, shoal, shelf * 0.94);
+          channel += vec3(0.050, 0.065, 0.070) * crest * (0.25 + 0.75 * shelf);
+          channel = mix(channel, mix(shoal, vec3(0.024,0.068,0.081), smoothstep(0.25,4.0,bankDistance(mapped))*0.88),0.63*uBedOn);
+          water = mix(water, channel, reach * smoothstep(0.025, 0.10, depth));
+        }
+      }
+      diffuseColor.rgb = mix(c, water, wet);
     }
   }`);
   };
