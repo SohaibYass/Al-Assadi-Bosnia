@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { World } from './world';
-import { loadPhoto } from './textures';
+import { idle, loadPhoto } from './textures';
 import { applyPbr } from './pbr';
 import { gardenU } from './garden';
 import { valleyU, VALLEY_GRADE_GLSL, NOISE_GLSL, CANOPY_GLSL, MEADOW_GLSL, FACILITY_GLSL } from './groundfx';
@@ -351,12 +351,13 @@ function courtyardBoxes(root: THREE.Object3D) {
 }
 
 /** skip: groups already loaded elsewhere (the bridge comes with the first view, main.ts) */
-export async function createExtras(loader: GLTFLoader, base: string, world: World, box?: [number, number, number, number], skip: string[] = []): Promise<Extras> {
+export async function createExtras(loader: GLTFLoader, base: string, world: World, box?: [number, number, number, number], skip: string[] = [], nextBatch = idle): Promise<Extras> {
   const group = new THREE.Group(); group.name = 'extras';
   const list: string[] = await fetch(`${base}others/index.json`).then((r) => (r.ok ? r.json() : GROUPS)).catch(() => GROUPS);
-  await Promise.all(list.filter((g) => !skip.includes(g)).map(async (g) => {
+  for (const g of list.filter(g => !skip.includes(g))) {
+    await nextBatch();
     try { group.add(await loadExtraGroup(loader, base, g)); } catch { /* a missing group is not fatal */ }
-  }));
+  }
   // row 64: no far valley any more (far_terrain_slim.glb): past the estate edge the shell wears the stills (shell.ts)
   void box;
   world.requestRender();

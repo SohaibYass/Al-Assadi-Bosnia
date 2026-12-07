@@ -35,8 +35,34 @@ export const idle = () => new Promise<void>((r) => {
   if (w.requestIdleCallback) w.requestIdleCallback(() => r(), { timeout: 400 }); else setTimeout(r, 200);
 });
 
+/** Give navigation and gestures priority over optional scenery, including between batches. */
+export function scenerySchedule(cameraMoving: () => boolean) {
+  const events = new AbortController();
+  const options = { capture: true, passive: true, signal: events.signal };
+  const pointers = new Set<number>();
+  let quietAfter = 0;
+  const activity = () => { quietAfter = performance.now() + 1800; };
+  window.addEventListener('pointerdown', e => { pointers.add(e.pointerId); activity(); }, options);
+  const end = (e: PointerEvent) => { pointers.delete(e.pointerId); activity(); };
+  window.addEventListener('pointerup', end, options);
+  window.addEventListener('pointercancel', end, options);
+  window.addEventListener('blur', () => pointers.clear(), options);
+  for (const event of ['wheel', 'keydown', 'click']) window.addEventListener(event, activity, options);
+  const busy = () => pointers.size > 0 || cameraMoving() || performance.now() < quietAfter;
+  async function nextBatch() {
+    do {
+      while (busy()) {
+        await new Promise(resolve => setTimeout(resolve, Math.max(100, quietAfter - performance.now())));
+      }
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      await idle();
+    } while (busy());
+  }
+  return { activity, nextBatch, dispose: () => events.abort() };
+}
+
 /** Upload every texture under obj to the GPU, one per idle moment, so none is uploaded mid-frame later. */
-export async function uploadIdle(renderer: THREE.WebGLRenderer, obj: THREE.Object3D) {
+export async function uploadIdle(renderer: THREE.WebGLRenderer, obj: THREE.Object3D, nextBatch = idle) {
   const seen = new Set<unknown>(); const list: THREE.Texture[] = [];
   obj.traverse((o) => {
     const m = (o as THREE.Mesh).material; if (!m) return;
@@ -44,5 +70,5 @@ export async function uploadIdle(renderer: THREE.WebGLRenderer, obj: THREE.Objec
       const t = v as THREE.Texture; if (t && t.isTexture && !seen.has(t.source)) { seen.add(t.source); list.push(t); }
     }
   });
-  for (const t of list) { await idle(); renderer.initTexture(t); }
+  for (const t of list) { await nextBatch(); renderer.initTexture(t); }
 }

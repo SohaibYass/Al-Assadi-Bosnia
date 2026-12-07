@@ -18,7 +18,7 @@ import { createWalk } from './walk';
 import { BALL_TREES, COURTYARD_BEDS, createExtras, loadExtraGroup, setPoolCut } from './extras';
 import { loadShell, type Shell } from './shell';
 import { createWalkPano } from './walkpano';
-import { afterFirstFrame, idle, uploadIdle } from './textures';
+import { afterFirstFrame, scenerySchedule, uploadIdle } from './textures';
 import { buildGarden, gardenU } from './garden';
 import { waterU } from './water';
 import { createHover } from './hover';
@@ -43,7 +43,11 @@ const ASSETS = new URL('media/', document.baseURI).href;
 
 async function main() {
   // from the home hero (row 23): its picture covers the load, then fades into the 3D at the same camera
-  const heroH = takeHandOff(); const heroImg = heroH ? heroOverlay(heroH.src) : null;
+  const entryPicture = document.querySelector<HTMLImageElement>('#section-entry-picture');
+  const directSection = entryPicture ? 3 : 0;
+  const handoff = takeHandOff();
+  const heroH = directSection ? null : handoff;
+  const heroImg = heroH ? heroOverlay(heroH.src) : null;
   // row 26: the clicked section's still loads alongside the model; with it, hero -> still -> 3D at the still's camera
   const qs = new URLSearchParams(location.search);
   const stillUrl = heroH ? stillSrc(heroH.s, heroH.tall, qs.has('debug') && qs.has('herocam')) : null;
@@ -74,23 +78,50 @@ async function main() {
   // the model. Still shape: the hero hand-off's, else this screen's. ?nobackdrop for comparisons.
   const bdTall = heroH ? heroH.tall : matchMedia('(max-aspect-ratio: 4/5)').matches;
   const bdDebug = qs.has('debug') && (qs.has('herocam') || qs.has('backdrop'));
-  const bdP: Promise<{ s: number; tex: THREE.Texture }[]> = qs.has('nobackdrop') ? Promise.resolve([]) : Promise.all([1, 2, 3].map(async (s) => {
-    const src = stillSrc(s, bdTall, bdDebug); const tex = src ? await loadStillTexture(src, world.renderer) : null;
-    return tex ? { s, tex } : null;
-  })).then((r) => r.filter((x): x is { s: number; tex: THREE.Texture } => !!x));
-  // the hero still (angle C) is the 4th: it sees the whole valley north of the estate, so the estate overview is
-  // covered too: media/site/hero_c_wide|tall.webp, the angle-C hero (?debug&bdhero=cg: the CG plate, the misfit control)
-  const bdHeroP = qs.has('nobackdrop') ? Promise.resolve(null) : loadStillTexture(bdDebug && qs.get('bdhero') === 'cg' && !bdTall
-    ? 'media/site/check/hero_c_wide_cg.webp' : `media/site/hero_c_${bdTall ? 'tall' : 'wide'}.webp`, world.renderer);
   // the Draco decoder is bundled and self-hosted by three's own URLs (started above)
   const ktx2 = new KTX2Loader().detectSupport(world.renderer);   // GPU-compressed textures (transcoder bundled, self-hosted)
   const loader = new GLTFLoader().setDRACOLoader(draco).setKTX2Loader(ktx2);
 
   let pGround = 0, pHouses = 0;
-  const report = () => ui.progress(0.05 + 0.6 * pGround + 0.3 * pHouses, pGround < 1 ? 'Laying out the ground' : 'Placing the houses');
+  const report = () => ui.progress(0.05 + (directSection ? 0.40 : 0.60) * pGround + (directSection ? 0.15 : 0.30) * pHouses, pGround < 1 ? 'Laying out the ground' : 'Placing the houses');
   // the sharp ground render's box in scene coordinates (Blender x, y -> three x, -z)
   const [bx0, by0, bt, bnx, bny] = meta.box;
   const sharpBox: [number, number, number, number] = [bx0, -(by0 + bt * bny), bx0 + bt * bnx, -by0];
+  const backdropViews: Record<number, THREE.Matrix4> = {};
+  const backdropImages = new Map<number, Promise<void>>();
+  const backdrops: BackdropStill[] = [];
+  let preferredBackdrop = directSection || heroH?.s || 0;
+  function prioritiseBackdrop(s: number) {
+    preferredBackdrop = s;
+    const i = backdrops.findIndex(b => b.key === String(s));
+    if (i >= 0) orderBackdrop(i);
+  }
+  function prepareBackdrop(s: number, picture?: HTMLImageElement): Promise<void> {
+    if (qs.has('nobackdrop')) return Promise.resolve();
+    const cached = backdropImages.get(s);
+    if (cached) return cached;
+    const aspect = bdTall ? 9 / 16 : 16 / 9;
+    const view = s ? stillView(s, bdTall, aspect * 1000, 1000, estate.lawnY)
+      : heroView(bdTall, aspect * 1000, 1000, estate.lawnY);
+    const src = s ? stillSrc(s, bdTall, bdDebug) : bdDebug && qs.get('bdhero') === 'cg' && !bdTall
+      ? 'media/site/check/hero_c_wide_cg.webp' : `media/site/hero_c_${bdTall ? 'tall' : 'wide'}.webp`;
+    if (!src || !view) return Promise.resolve();
+    const vp = stillVP(view.pos, view.target, view.fov!, aspect, view.shift);
+    const pending = loadStillTexture(src, world.renderer, picture).then(tex => {
+      if (!tex) { backdropImages.delete(s); return; }
+      backdropViews[s] = vp;
+      backdrops.push({ key: String(s), tex, vp });
+      setBackdrop(backdrops, sharpBox);
+      if (document.body.dataset.mode === 'walk') backdropU.uBdOn.value = 0;
+      prioritiseBackdrop(preferredBackdrop);
+      world.requestRender();
+      if (qs.has('debug')) (window as any).__backdrop = { n: backdrops.length, tall: bdTall,
+        secs: backdrops.map(b => +b.key).filter(Boolean), hero: !!backdropViews[0] };
+    });
+    backdropImages.set(s, pending);
+    return pending;
+  }
+  const firstBackdrop = prepareBackdrop(preferredBackdrop, entryPicture ?? undefined);
   let ground: Awaited<ReturnType<typeof createGround>>, houses: Awaited<ReturnType<typeof createHouses>>;
   let bridge: THREE.Object3D | null = null;
   try {
@@ -138,7 +169,7 @@ async function main() {
   const hillAt = shell ? shell.heightAt : null;   // keeps the map camera out of the hills
 
   // compile every shader and upload every texture before the first visible frame (no hitch on first turn)
-  ui.progress(0.97, 'Almost there');
+  ui.progress(directSection ? 0.61 : 0.97, directSection ? 'Preparing Section 3' : 'Almost there');
   const ov = new Overview(world.camera, canvas, () => world.requestRender());
   const est = estateBox(estate);
   // the estate view is the angle-C hero still's own camera (the top session, 2026-12-06 ~22:40, Kaiser's "never show the
@@ -166,31 +197,17 @@ async function main() {
     world.camera.position.copy(v.pos); ov.controls.target.copy(v.target); world.camera.lookAt(v.target); ov.controls.update();
     if (new URLSearchParams(location.search).has('debug')) (window as any).__heroView = v;
   }
-  houses.update(world.camera.position);
-  const bdLoaded = await Promise.race([bdP, new Promise<{ s: number; tex: THREE.Texture }[]>((r) => setTimeout(() => r([]), 6000))]);
-  const bdSecs: { s: number; cx: number; cz: number }[] = [];
-  const bdIdx: Record<number, number> = {}; const bdVPs: Record<number, THREE.Matrix4> = {};   // place (0 = hero) -> still
-  if (bdLoaded.length) {
-    const st: BackdropStill[] = [];
-    for (const { s, tex } of bdLoaded) {
-      const a = bdTall ? 9 / 16 : 16 / 9; const v = stillView(s, bdTall, a * 1000, 1000, estate.lawnY); const b = estate.sections[String(s)]?.bbox;
-      if (!v || !b) continue;
-      st.push({ tex, vp: stillVP(v.pos, v.target, v.fov, a, v.shift), key: `${s}` }); bdSecs.push({ s, cx: (b[0] + b[2]) / 2, cz: (b[1] + b[3]) / 2 });
-      bdIdx[s] = st.length - 1; bdVPs[s] = st[st.length - 1].vp;
-    }
-    const heroTex = await Promise.race([bdHeroP, new Promise<null>((r) => setTimeout(() => r(null), 3000))]);
-    if (heroTex) { const a = bdTall ? 9 / 16 : 16 / 9; const v = heroView(bdTall, a * 1000, 1000, estate.lawnY); st.push({ tex: heroTex, vp: stillVP(v.pos, v.target, v.fov, a, v.shift), key: 'hero' }); bdIdx[0] = st.length - 1; bdVPs[0] = st[st.length - 1].vp; }
-    setBackdrop(st, sharpBox);
-    if (qs.has('debug')) (window as any).__backdrop = { n: st.length, tall: bdTall, secs: bdSecs.map((x) => x.s), hero: !!heroTex };
+  if (directSection) {
+    const view = stillView(directSection, bdTall, innerWidth, innerHeight, estate.lawnY);
+    if (view) ov.jumpTo(view);
   }
-  // the current place's still first (the overview: the hero; a section: its own), switched when a flight has landed
-  ov.place = overTop && heroH ? heroH.s : 0;
-  let bdPlace = -1;
+  houses.update(world.camera.position);
+  await Promise.race([firstBackdrop, new Promise<void>(resolve => setTimeout(resolve, 6000))]);
+  ov.place = directSection || (overTop && heroH ? heroH.s : 0);
   const bdOrder = () => {
-    if (ov.flying || ov.place === bdPlace) return; bdPlace = ov.place;
-    const i = bdIdx[ov.place] ?? bdIdx[0]; if (i != null) orderBackdrop(i);
+    if (ov.flying || preferredBackdrop === ov.place) return;
+    prioritiseBackdrop(ov.place);
   };
-  bdOrder();
   await world.renderer.compileAsync(world.scene, world.camera);
   world.setShadowFocus(home.target, 360);
   world.requestRender();
@@ -200,11 +217,18 @@ async function main() {
   const hover = createHover();
   // KAISER RULE 2026-12-07: the estate overview is the fixed hero still (stillnav.ts); the 3D only opens at a section.
   // ?freemap keeps the old free 3D overview for checks.
+  // The estate overview is a photograph. Start optional scene upgrades after the first
+  // section is revealed, or when a walk or tour needs them.
+  const scenery = scenerySchedule(() => ov.flying);
+  let releaseDetails!: () => void;
+  const firstReveal = new Promise<void>(resolve => { releaseDetails = resolve; });
   const nav = qs.has('freemap') ? undefined : createStillNav({
     ov, camera: world.camera, lawnY: estate.lawnY, go: (s) => ui.goSection(s),
     secLabel: (s) => `${estate.sections[String(s)]?.houses ?? ''} homes, tap to explore`,
     place: (s, flash = true) => { ov.place = s; markPlace(s); if (document.body.dataset.mode !== 'walk') overviewFog(world.scene.fog as THREE.Fog, s); bdOrder(); houses.update(world.camera.position); if (s && flash) hover.flash(s, 2300); world.requestRender(); },
-    startAtHome: !(overTop && heroH?.s), settle: (s) => ui.settleSection(s), covered: (on) => world.setCovered(on),
+    startAtHome: !directSection && !(overTop && heroH?.s),
+    settle: (s, immediate) => ui.settleSection(s, immediate), covered: on => world.setCovered(on),
+    prepareBackdrop, revealed: releaseDetails,
   });
   let panoP: Promise<unknown> = Promise.resolve();   // row 64: the walk's panorama (ui waits for it under the dissolve)
   const app = { world, estate, ground, houses, ov, walk, ui, home, est, hover, nav, panoReady: () => panoP };
@@ -253,6 +277,7 @@ async function main() {
     [world.sky, world.clouds]);
   let panoRun = 0; let bdOnSaved: number | null = null;
   ui.onMode((m) => {
+    scenery.activity(); releaseDetails();
     mode = m; ov.controls.enabled = m === 'overview' && !ov.flying;
     if (m === 'walk') { fog.color.copy(fogWalk.c); fog.near = fogWalk.n; fog.far = fogWalk.f; } else overviewFog(fog, ov.place);
     const run = ++panoRun;
@@ -320,29 +345,24 @@ async function main() {
     }
     return undefined;
   }
-  // The background stream: it starts only after the first frame is on screen and never holds the loader. Each step
-  // uploads its textures one per idle moment and compiles its shaders without blocking (compileAsync) before it is
-  // drawn, so nothing arrives with a hitch. Order: the sharper estate image and valley ring (seen at once), the
-  // full-detail houses (seen when you come close), then the amenities and the far valley.
-  const later = async () => {
-    await afterFirstFrame();
-    await Promise.all([
-      ground.upgrade().then(() => world.requestRender()),
-    ].map((p) => p?.catch((e) => console.warn('upgrade', e))));
-    await idle();
+  // Optional scenery yields to user input. Load facilities before the fine material maps.
+  async function otherBackdrops() {
+    for (const section of [0, 1, 2, 3]) {
+      await scenery.nextBatch();
+      await prepareBackdrop(section);
+    }
+  }
+  const loadScenery = async (nextBatch: () => Promise<void>) => {
+    await nextBatch();
+    await ground.upgrade(nextBatch).then(world.requestRender).catch(e => console.warn('upgrade', e));
+    await nextBatch();
     try {   // lawn detail, plot tones, planting strips and paths (one small map drawn here, no download)
       const gt = buildGarden(estate, sharpBox, matchMedia('(pointer: coarse)').matches);
       world.renderer.initTexture(gt); gardenU.uGarden.value = gt; gardenU.uGardenOn.value = 1; world.requestRender();
       if (new URLSearchParams(location.search).has('debug')) (window as any).__garden = gardenU;
     } catch (e) { console.error('garden', e); }
-    await idle();
-    // real materials (pbr.ts): 23 texture sets, ~6.5 MB desktop / 1.7 MB phone, decoded in idle moments; they fade in
-    const pbrDone = new URLSearchParams(location.search).get('pbr') === '0' ? Promise.resolve()   // ?pbr=0: the before picture
-      : loadSurfaces(ASSETS, new URL('data/', document.baseURI).href, matchMedia('(pointer: coarse)').matches, world.renderer)
-        .catch((e) => console.warn('surfaces', e))
-        .then(() => loadPbr(ASSETS, matchMedia('(pointer: coarse)').matches, world.renderer, () => world.requestRender()))
-        .catch((e) => console.error('pbr', e));
-    if (new URLSearchParams(location.search).has('debug')) Object.assign(window as any, { __pbr: pbrU, __pbrStats: pbrStats, __pbrDone: pbrDone });
+    await nextBatch();
+    if (directSection) ui.progress(0.70, 'Planting the landscape');
     try {   // gardens and trees (plants.ts): ~0.2 MB layout + the plant pictures, after the first view
       // outside the sharp render there is no tile under a tree: take the valley's own surface there (00:40, the street
       // trees where the road leaves the box stood at lawn height over a falling valley and smeared in the phone hero)
@@ -351,25 +371,39 @@ async function main() {
       // (peer 12-07). Measured from others_pool.glb (olive trunk clusters); the olive meshes are hidden (extras.ts)
       // + the restaurant's and the s1 shared garden's ball trees: all tree_small_02 as in the final model (extras.ts BALL_TREES)
       const POOL_TREES: ExtraPlant[] = [...BALL_TREES.map((b, i) => ({ kind: 'tree' as const, v: 0, x: b.x, z: b.z, h: b.h, rot: i * 1.7 })), ...COURTYARD_BEDS];
-      const pl = await createPlants(ASSETS, estate, world, (x, z) => ground.heightAt(x, z) ?? valleyAt(x, z), POOL_TREES);
+      const pl = await createPlants(ASSETS, estate, world, (x, z) => ground.heightAt(x, z) ?? valleyAt(x, z), POOL_TREES, nextBatch);
+      await uploadIdle(world.renderer, pl.group, nextBatch);
+      await nextBatch();
       await world.renderer.compileAsync(pl.group, world.camera, world.scene);
-      await idle(); world.scene.add(pl.group); plants = pl; world.requestRender();
+      await nextBatch(); world.scene.add(pl.group); plants = pl; world.requestRender();
       if (new URLSearchParams(location.search).has('debug')) (window as any).__plants = pl;
     } catch (e) { console.error('plants', e); }
-    await idle();
-    const extras = await createExtras(loader, ASSETS, world, sharpBox, bridge ? ['bridge'] : []).catch(() => null);
+    await nextBatch();
+    if (directSection) ui.progress(0.78, 'Preparing site details');
+    const extras = await createExtras(loader, ASSETS, world, sharpBox, bridge ? ['bridge'] : [], nextBatch).catch(() => null);
     if (new URLSearchParams(location.search).has('debug')) (window as any).__extras = extras;
     if (extras) {
       // compile while the group is visible but not yet in the scene (compile skips hidden objects), then add it
       const br = extras.group.getObjectByName('extras_bridge');   // only if it missed the first view
       if (br) { const j = joinBridge(br, (x, z) => ground.heightAt(x, z)); if (new URLSearchParams(location.search).has('debug')) (window as any).__bridgeJoin = j; }
-      await uploadIdle(world.renderer, extras.group);
+      await uploadIdle(world.renderer, extras.group, nextBatch);
+      await nextBatch();
       await world.renderer.compileAsync(extras.group, world.camera, world.scene);
-      await idle();
+      await nextBatch();
       world.scene.add(extras.group); world.refreshShadows();
       walk.setPickables(extras.group.children.filter((o) => !o.name.startsWith('valley')));   // a click on the pool or the restaurant walks up to it
       if (!bridge) walk.setDeck(extras.group.getObjectByName('extras_bridge') ?? null);
     }
+    await nextBatch();
+    // real materials (pbr.ts): 23 texture sets, ~6.5 MB desktop / 1.7 MB phone, decoded in idle moments; they fade in
+    if (directSection) ui.progress(0.85, 'Finishing surface materials');
+    const pbrDone = new URLSearchParams(location.search).get('pbr') === '0' ? Promise.resolve()   // ?pbr=0: the before picture
+      : loadSurfaces(ASSETS, new URL('data/', document.baseURI).href, matchMedia('(pointer: coarse)').matches, world.renderer, nextBatch)
+        .catch((e) => console.warn('surfaces', e))
+        .then(() => loadPbr(ASSETS, matchMedia('(pointer: coarse)').matches, world.renderer, () => world.requestRender(), nextBatch))
+        .catch((e) => console.error('pbr', e));
+    if (new URLSearchParams(location.search).has('debug')) Object.assign(window as any, { __pbr: pbrU, __pbrStats: pbrStats, __pbrDone: pbrDone });
+    await pbrDone;
   };
   // first arrival (no shared link, once per visit): the view opens low and wide over the valley floor and rises and
   // swings round onto the estate on the site's one curve. Any touch, drag or wheel takes over at once (ui cancels the
@@ -399,7 +433,7 @@ async function main() {
       await fadeOut(heroImg);
     }
   }
-  try { ui.ready(!!overTop); } catch (e) { console.error(e); }
+  if (!directSection) await ui.ready(!!overTop);
   // row 27: the camera fence, from here on (the arrival views are the site's own). The allowance is the most the
   // section stills themselves show past the sharp render, at this screen's shape; ?nofence for checks.
   if (!qs.has('nofence')) {
@@ -419,10 +453,10 @@ async function main() {
     ov.fence.allow = per.length ? Math.min(...per.map((p) => p.a)) : 40;
     if (per.length) ov.fence.allowAt = (x, z) => { let best = per[0], d0 = Infinity; for (const p of per) { const d = (x - p.cx) ** 2 + (z - p.cz) ** 2; if (d < d0) { d0 = d; best = p; } } return best.a; };
     // the coverage fence (the peer ~00:35): outside the box, only what the current place's still covers
-    if (bdVPs[0] || Object.keys(bdVPs).length) {
+    if (backdropViews[0] || Object.keys(backdropViews).length) {
       const v4 = new THREE.Vector4();
       ov.fence.cover = (x, y, z) => {
-        const m = bdVPs[ov.place] ?? bdVPs[0]; if (!m) return false;
+        const m = backdropViews[ov.place] ?? backdropViews[0]; if (!m) return false;
         v4.set(x, y, z, 1).applyMatrix4(m); if (v4.w <= 0) return false;
         return Math.abs(v4.x / v4.w) <= 1.01 && Math.abs(v4.y / v4.w) <= 1.01;
       };
@@ -432,7 +466,42 @@ async function main() {
     if (qs.has('debug')) (window as any).__fence = { box, per, cover: !!ov.fence.cover, now: ov.fenceScore() };
   }
   if (arrive) requestAnimationFrame(() => requestAnimationFrame(() => { void ov.flyTo(home, 3.4, [3.2, 3.6]); }));
-  later().catch((e) => console.warn('detail', e));
+  if (directSection) {
+    // Sharp terrain is section-specific. The surrounding valley uses shared projection images when dragging.
+    // Work under the loader without rendering every intermediate texture upload.
+    world.setCovered(true);
+    const b = estate.sections[String(directSection)].bbox;
+    try {
+      await Promise.all([
+        firstBackdrop.then(() => Promise.all([0, 1, 2].map(section => prepareBackdrop(section)))),
+        ground.loadSharp(ground.tilesForBox(b[0], b[1], b[2], b[3]), true),
+        loadScenery(() => Promise.resolve()),
+      ]);
+      await ui.ready(true, async () => {
+        ui.progress(0.98, 'Drawing the first view');
+        await world.renderer.compileAsync(world.scene, world.camera);
+        world.setCovered(false);
+        world.requestRender();
+        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+        ui.progress(1, 'Section 3 ready');
+      });
+    } catch (error) {
+      console.error('Section 3 preparation', error);
+      ui.fail('Section 3 could not finish loading.');
+    } finally {
+      scenery.dispose();
+      world.setCovered(false);
+    }
+  } else {
+    const later = async () => {
+      if (nav) await firstReveal;
+      scenery.activity();
+      await afterFirstFrame();
+      await otherBackdrops();
+      await loadScenery(scenery.nextBatch);
+    };
+    later().catch(e => console.warn('detail', e)).finally(scenery.dispose);
+  }
 
 }
 

@@ -389,9 +389,13 @@ export function createUI() {
     at(hi * 1.02);
     return { pos: c.position.clone(), target: t, fov: cam.fov, shift: app.ov.shift };
   }
-  function settleSection(s: number) {
+  function settleSection(s: number, immediate = false) {
     if (!app || mode !== 'overview' || app.ov.place !== s) return;
-    const v = fitSection(s); if (v) app.ov.flyTo(v, 1.1);
+    app.world.camera.updateMatrixWorld(true);
+    const v = fitSection(s);
+    if (!v) return;
+    if (immediate) app.ov.jumpTo(v);
+    else void app.ov.flyTo(v, 1.1);
   }
   function plotView(p: Plot): View {
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
@@ -435,9 +439,14 @@ export function createUI() {
     const nav = app.nav;
     if (s === 0) { if (nav) void nav.toHome(); else app.ov.flyTo(app.home, 1.5, [1.2, 1.8]); }
     else {
-      const b = app.estate.sections[String(s)].bbox; sharpFor(b[0], b[1], b[2], b[3], true);
+      const b = app.estate.sections[String(s)].bbox;
+      const sharpen = () => { if (secNow === s && mode === 'overview') sharpFor(b[0], b[1], b[2], b[3], true); };
+      if (s !== 3 || !nav) sharpen();
       // with the still overview a section opens still -> 3D at that still's camera, never a free flight over the valley
-      if (nav) { if (hold) nav.arrived(s); else void nav.toSection(s); }
+      if (nav) {
+        const transition = hold ? nav.arrived(s) : nav.toSection(s);
+        if (s === 3) void transition.then(sharpen);
+      }
       else if (!hold) { app.hover.flash(s, 2300); app.ov.flyTo(sectionView(s), 1.5, [1.2, 1.8]); }
     }
     if (push) setHash(s ? `section=${s}` : '');
@@ -982,14 +991,18 @@ export function createUI() {
     frame() { placePins(); },
     // site pictures: mark one section's plots the way the finder marks matches (null clears)
     mark(section: number | null) { setMatches(section && app ? app.estate.plots.filter((p) => p.section === section) : null); },
-    ready(stay = false) {
+    async ready(stay = false, beforeReveal?: () => Promise<void>) {
       holdOnce = stay;
       const clean = new URLSearchParams(location.search).has('clean');
       if (clean) { body.classList.add('clean'); localStorage.setItem('valora.hinted', '1'); }
-      body.dataset.state = 'ready';
+      if (!beforeReveal) body.dataset.state = 'ready';
       if (location.hash || LINK_KEYS.some((k) => new URLSearchParams(location.search).get(k))) applyHash(); else hint();
       holdOnce = false; placePins(true);
       if (app && !app.ov.area) app.ov.area = areaOf(secNow);   // the overview: the estate
+      if (beforeReveal) {
+        await beforeReveal();
+        body.dataset.state = 'ready';
+      }
     },
   };
 }

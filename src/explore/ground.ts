@@ -20,7 +20,7 @@ export interface Ground {
   group: THREE.Group;
   meshes: THREE.Mesh[];
   loadSharp: (keys: string[], overview?: boolean) => Promise<void>;
-  upgrade: () => Promise<void>;
+  upgrade: (nextBatch?: () => Promise<void>) => Promise<void>;
   setFlightDetail: (moving: boolean) => boolean;
   tilesForBox: (x0: number, z0: number, x1: number, z1: number) => string[];
   heightAt: (x: number, z: number) => number | null;
@@ -118,9 +118,10 @@ export async function createGround(loader: GLTFLoader, o: GroundOpts, onProgress
       const width = Math.min(o.tileMax ?? 2048, overview ? 1024 : 2048);
       await Promise.all(list.map(key => loadTile(key, width)));
     },
-    async upgrade() {   // the 4096 whole-estate image, uploaded once, then swapped into every tile not yet sharp
+    async upgrade(nextBatch = idle) {   // the 4096 whole-estate image, uploaded once, then swapped into every tile not yet sharp
       if (upgraded) return; upgraded = true;
       const big = await loadPhoto(`${o.base}ground/overview.webp`, maxAniso, clamp);
+      await nextBatch();
       // the crops share one image: the first upload sends it to the GPU, the rest reuse it (same sampler settings)
       for (let r = 0; r < NY; r++) for (let c = 0; c < NX; c++) {
         const k = `r${r}_c${c}`; const m = byKey.get(k); if (!m || tileWidths.has(k)) continue;

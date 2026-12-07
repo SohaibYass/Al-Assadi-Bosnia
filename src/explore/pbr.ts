@@ -91,7 +91,7 @@ const sizeOf = (f: Family) => Object.values(meta).find((m) => m.family === f)?.s
 
 /** Load the 23 sets into the two arrays (desktop colour 1024 + normal 512, phone 512 + 256). Decoded one at a time in
  *  idle moments; the arrays go live together once all are in. */
-export async function loadPbr(base: string, phone: boolean, renderer: THREE.WebGLRenderer, redraw: () => void): Promise<void> {
+export async function loadPbr(base: string, phone: boolean, renderer: THREE.WebGLRenderer, redraw: () => void, nextBatch = idle): Promise<void> {
   meta = await fetch(`${base}pbr/pbr.json`).then((r) => r.json());
   const ids = FAMILIES.map((f) => Object.keys(meta).find((k) => meta[k].family === f)!);
   pbrU.uPSz.value = FAMILIES.map((f) => sizeOf(f));
@@ -101,7 +101,7 @@ export async function loadPbr(base: string, phone: boolean, renderer: THREE.WebG
   const put = async (url: string, size: number, out: Uint8Array, layer: number) => {
     const blob = await fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.blob(); });
     const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' } as ImageBitmapOptions);
-    await idle();
+    await nextBatch();
     cv.width = cv.height = size; g.drawImage(bmp, 0, 0, size, size); bmp.close?.();
     out.set(g.getImageData(0, 0, size, size).data, layer * size * size * 4);
   };
@@ -116,7 +116,8 @@ export async function loadPbr(base: string, phone: boolean, renderer: THREE.WebG
     t.anisotropy = Math.min(phone ? 4 : 8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t;
   };
   pbrU.uPD.value = mk(dData, DS, true); pbrU.uPN.value = mk(nData, NS, false);
-  renderer.initTexture(pbrU.uPD.value); await idle(); renderer.initTexture(pbrU.uPN.value);
+  await nextBatch();
+  renderer.initTexture(pbrU.uPD.value); await nextBatch(); renderer.initTexture(pbrU.uPN.value);
   // fade in over 0.7 s (a hard switch would pop every surface at once)
   const t0 = performance.now();
   await new Promise<void>((done) => { const step = () => {

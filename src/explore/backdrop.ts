@@ -81,9 +81,16 @@ export function stillVP(pos: THREE.Vector3, target: THREE.Vector3, vfovDeg: numb
   return new THREE.Matrix4().multiplyMatrices(P, c.matrixWorldInverse);
 }
 
-export async function loadStillTexture(src: string, renderer: THREE.WebGLRenderer): Promise<THREE.Texture | null> {
+export async function loadStillTexture(src: string, renderer: THREE.WebGLRenderer, picture?: HTMLImageElement): Promise<THREE.Texture | null> {
   try {
-    const t = await new THREE.TextureLoader().loadAsync(src);
+    let t: THREE.Texture;
+    if (picture && picture.src === new URL(src, document.baseURI).href) {
+      await picture.decode();
+      t = new THREE.Texture(picture);
+      t.needsUpdate = true;
+    } else {
+      t = await new THREE.TextureLoader().loadAsync(src);
+    }
     t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy(); renderer.initTexture(t); return t;
   } catch { return null; }

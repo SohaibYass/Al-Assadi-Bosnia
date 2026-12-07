@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Estate } from './estate';
 import type { World } from './world';
-import { loadPhoto } from './textures';
+import { idle, loadPhoto } from './textures';
 import { gardenU } from './garden';
 import { pbrU } from './pbr';
 import { cutU, CUT_GLSL } from './walkcut';
@@ -193,7 +193,7 @@ export async function loadTrunks(base: string): Promise<[number, number, number]
 export interface ExtraPlant { kind: 'tree' | 'flower' | 'shrub'; v: number; x: number; z: number; h: number; rot: number; tint?: number }
 
 export async function createPlants(base: string, estate: Estate, world: World,
-  heightAt: (x: number, z: number) => number | null, extra: ExtraPlant[] = []): Promise<Plants> {
+  heightAt: (x: number, z: number) => number | null, extra: ExtraPlant[] = [], nextBatch = idle): Promise<Plants> {
   const [buf, meta] = await Promise.all([
     fetch(`${base}../data/plants.bin`).then((r) => { if (!r.ok) throw new Error('plants.bin ' + r.status); return r.arrayBuffer(); }),
     fetch(`${base}plants/plants.json`).then((r) => { if (!r.ok) throw new Error('plants.json ' + r.status); return r.json() as Promise<Meta>; }),
@@ -227,7 +227,10 @@ export async function createPlants(base: string, estate: Estate, world: World,
     const tint = new Float32Array(ids.length * 2);
     const mat = material(maps.get(k)!, k);
     const im = new THREE.InstancedMesh(geo, mat, ids.length); im.name = `plants_${k}_${v}`;
-    ids.forEach((i, j) => {
+    let sliceStart = performance.now();
+    for (let j = 0; j < ids.length; j++) {
+      if (j === 0 || performance.now() - sliceStart > 8) { await nextBatch(); sliceStart = performance.now(); }
+      const i = ids[j];
       const o = i * 6; const x = a[o + 2] / 50 + CX, z = a[o + 3] / 50 + CZ;
       const big = k === 'tree' || k === 'conifer';
       const y = big ? (heightAt(x, z) ?? lawn) : lawn;
@@ -239,7 +242,7 @@ export async function createPlants(base: string, estate: Estate, world: World,
         const S = SIZE[k]; const scale = S.h / c.height;
         trees.push({ x, y, z, h: S.h * sc, w: c.width * scale * sc });
       }
-    });
+    }
     geo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 2));
     im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.frustumCulled = true;
     im.castShadow = false; im.receiveShadow = false;

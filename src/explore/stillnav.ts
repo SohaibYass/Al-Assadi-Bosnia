@@ -28,7 +28,7 @@ export interface StillNav {
   /** row 64: the overview still fades out over whatever the 3D shows now (on foot), the camera untouched */
   liftOff(): Promise<void>;
   /** already at a section's still camera (the home page hand-off): no transition, just take the still away */
-  arrived(s?: number): void;
+  arrived(s?: number): Promise<void>;
 }
 
 const VIEWS: Record<HomeView, { label: string; wide: string; tall?: string; mask: string; tallMask?: string; land?: string; tallLand?: string; alt: string }> = {
@@ -60,7 +60,9 @@ export function createStillNav(o: {
   /** the still covers the whole canvas (on, once faded in) or not: main stops the 3D's idle redraws under it */
   covered?: (on: boolean) => void;
   /** once the section's 3D shows: ease the view so every house and tag is clear of the bar (ui.settleSection) */
-  settle?: (s: number) => void;
+  settle?: (s: number, immediate?: boolean) => void;
+  prepareBackdrop: (s: number, picture?: HTMLImageElement) => Promise<void>;
+  revealed: () => void;
 }): StillNav {
   const layers = {} as Record<HomeView, HTMLElement>;
   for (const k of ['c', 'top'] as HomeView[]) {
@@ -160,6 +162,27 @@ export function createStillNav(o: {
       const img = await still(s); if (my !== seq) return;
       const v = stillView(s, tallNow(), innerWidth, innerHeight, o.lawnY); if (!v) return;
       const top = overlay(img?.src ?? ''); top.classList.add('xstill'); top.style.zIndex = '6';
+      if (s === 3) {
+        if (!img) top.remove();
+        try {
+          // Paint the downloaded picture before uploading it to the GPU.
+          if (img) await frames(1);
+          if (my !== seq) return;
+          await o.prepareBackdrop(s, img ?? undefined);
+          if (my !== seq) return;
+          hide(true); camTo(v); o.place(s, false); cur = s;
+          (window as any).__handoffCam = o.camera.position.toArray();
+          const q = new URLSearchParams(location.search);
+          if (!(q.has('debug') && q.has('nosettle'))) o.settle?.(s, true);
+          await frames(2);
+          if (img && my === seq) {
+            top.style.transition = 'opacity 180ms ease-out';
+            await fadeOut(top);
+          }
+          if (my === seq) o.revealed();
+        } finally { top.remove(); }
+        return;
+      }
       if (home && !reduce()) {
         // 1) push in on the overview still toward the section
         const el = layers[view]; const at = await centre(view, s); if (my !== seq) { top.remove(); return; }
@@ -182,6 +205,8 @@ export function createStillNav(o: {
       // 3) under the still: the 3D at the still's own camera, then the still fades into it (pixels match)
       // 2026-12-07 (peer + top session): the section stills show everything at full colour, so the 3D under the still
       // does too: no highlight flash at the hand-off (only when there is no still to fade out of)
+      await o.prepareBackdrop(s, img ?? undefined);
+      if (my !== seq) { top.remove(); return; }
       camTo(v); o.place(s, !img); cur = s;
       await frames(3);
       if (img) { top.style.transition = `opacity ${DISSOLVE}ms cubic-bezier(0.22, 0.7, 0.12, 1)`; await fadeOut(top); }
@@ -189,6 +214,7 @@ export function createStillNav(o: {
       // ?debug&nosettle: stay at the still's camera (the hand-off match proof photographs the 3D there)
       const q = new URLSearchParams(location.search);
       if (my === seq && !(q.has('debug') && q.has('nosettle'))) o.settle?.(s);
+      if (my === seq) o.revealed();
     },
     async toHome() {
       const my = ++seq; if (home) return;
@@ -220,7 +246,15 @@ export function createStillNav(o: {
       o.ov.locked = false; coverSeq++; o.covered?.(false);   // the map controls stay as the mode has them (off on foot)
       await wait(reduce() ? 0 : FADE + 20);
     },
-    arrived(s) { ++seq; hide(true); cur = s ?? 0; if (s) o.settle?.(s); },   // main has already set the place and lit the section
+    async arrived(s) {
+      const my = ++seq;
+      hide(true); cur = s ?? 0;
+      if (s) o.settle?.(s, s === 3);
+      // Optional downloads can start after the startup picture has finished fading.
+      const fades = document.getElementById('loader')?.getAnimations() ?? [];
+      await Promise.allSettled(fades.map(animation => animation.finished));
+      if (my === seq) o.revealed();
+    },
   };
   return nav;
 }

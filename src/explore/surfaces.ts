@@ -18,7 +18,7 @@ export interface SurfaceTable { box: [number, number, number, number]; px: Recor
 export const surfU = { uSid: pbrU.uRSid, uSlut: pbrU.uRSlut, uSBox: pbrU.uRSBox, uSN: pbrU.uRSN, uSOn: pbrU.uRSOn };
 
 /** Load the ID map (desktop 8192, phone 4096: 7.7 / 15 cm a pixel) and the ID table. */
-export async function loadSurfaces(base: string, dataBase: string, phone: boolean, renderer: THREE.WebGLRenderer) {
+export async function loadSurfaces(base: string, dataBase: string, phone: boolean, renderer: THREE.WebGLRenderer, nextBatch: () => Promise<void>) {
   const tab: SurfaceTable = await fetch(`${dataBase}surfaces.json`).then((r) => r.json());
   const lut = new Uint8Array(256 * 4 * 2);   // row 0: layer, typical light, mode, strength; row 1: target colour (sRGB, a = set)
   for (const [id, v] of Object.entries(tab.ids)) {
@@ -39,6 +39,7 @@ export async function loadSurfaces(base: string, dataBase: string, phone: boolea
   t.format = THREE.RedFormat; t.internalFormat = 'R8'; t.type = THREE.UnsignedByteType; t.colorSpace = THREE.NoColorSpace;
   t.flipY = false; t.generateMipmaps = false; t.magFilter = t.minFilter = THREE.NearestFilter;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true;
+  await nextBatch();
   renderer.initTexture(t); renderer.initTexture(lt);
   surfU.uSid.value = t; surfU.uSlut.value = lt; surfU.uSN.value = bmp.width;
   surfU.uSBox.value.set(...tab.box); surfU.uSOn.value = 1;
