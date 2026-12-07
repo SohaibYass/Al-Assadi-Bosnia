@@ -2,6 +2,7 @@ import { riverU, BANK_RANGE, riverProfile } from './riverbed';
 import * as THREE from 'three';
 import { valleyU, VALLEY_GRADE_GLSL, NOISE_GLSL, CANOPY_GLSL, MEADOW_GLSL, FACILITY_GLSL, HIDDEN_ZONE_GLSL } from './groundfx';
 import { backdropU, BACKDROP_PARS } from './backdrop';
+import { pilotU, pilotLawnGLSL } from './plot02A';
 import { gardenU, GARDEN_GLSL } from './garden';
 import { layerOf, pbrU, PBR_GLSL } from './pbr';
 import { surfU, SURF_DECL, SURF_FN } from './surfaces';
@@ -51,7 +52,7 @@ export function makeRiverDepth(rings: number[][][], x0: number, x1: number) {
 const EDGE_M = 24;
 export function addWater(mat: THREE.MeshBasicMaterial, edge?: [number, number, number, number]) {
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, waterU, valleyU, gardenU, pbrU, surfU, backdropU);
+    Object.assign(sh.uniforms, waterU, valleyU, gardenU, pilotU, pbrU, surfU, backdropU);
     sh.vertexShader = 'varying vec3 vWp;\n' + riverProfile + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       if (uRiverOn * uBedOn > 0.5) {
         vec2 uv = (position.xz-uRiverBox.xy)/(uRiverBox.zw-uRiverBox.xy);
@@ -69,6 +70,7 @@ ${BACKDROP_PARS}
 uniform float uValOn; uniform vec3 uValU, uValV; uniform sampler2D uGarden; uniform float uGardenOn; uniform vec4 uGBox; uniform float uGN; uniform float uLawnK; uniform vec3 uLawnTint;
 uniform float uGoldFocus; uniform vec2 uPerimeterTile; uniform sampler2D uSec; uniform vec3 uSecHover; uniform vec2 uPlotHover; uniform vec4 uPlotBox;
 ${NOISE_GLSL}
+${pilotLawnGLSL}
 ${PBR_GLSL}
 ${SURF_DECL}
 ${SURF_FN}

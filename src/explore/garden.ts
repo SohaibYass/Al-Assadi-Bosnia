@@ -195,6 +195,7 @@ export const GARDEN_GLSL = `
         float sunlit = smoothstep(0.025, 0.10, lum);
         float meadow = residentialLawn * sunlit * (1.0 - gm.b);
         col *= vec3(1.0) + meadow * vec3(0.52, 0.27, -0.035) * (1.0 + 0.40 * n4);
+        col = plot02ALawn(col, p, gm.b, gm.g);
       }
     }
     float shade = clamp(lum / 0.092, 0.3, 1.2);

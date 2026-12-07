@@ -1,3 +1,4 @@
+import { configurePlot02A } from './plot02A';
 import { gardenFurniture } from './picnicTables';
 import { riverDetails } from './riverbed';
 import '../styles/tokens.css';
@@ -177,6 +178,7 @@ async function main() {
     }
     return x;
   };
+  configurePlot02A(estate);
   [ground, houses, bridge] = await Promise.all([
     createGround(loader, { base: ASSETS, box: meta.box, renderer: world.renderer, tileMax: world.isPhone ? 1024 : undefined, only: shell?.tiles,
       flat: { polys: estate.plots.filter((p) => p.kind !== 'house').map((p) => p.outline as [number, number][]), y: estate.lawnY } }, (f) => { pGround = f; report(); }).then(warm),

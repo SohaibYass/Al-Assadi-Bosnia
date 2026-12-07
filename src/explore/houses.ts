@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Estate, Plot } from './estate';
 import { applyPbr } from './pbr';
+import { finishPlot02AMaterial, loadPlotReflection, pilotId } from './plot02A';
 import { addHoverDim } from './garden';
 
 // Each house type is stored once and repeated with instancing. Two levels of detail swap by distance.
@@ -13,7 +14,7 @@ let LOD_HYST = 12;
  *  within 45 m (a house at 45-95 m is 60-120 px wide on a 412 px screen: the light model reads the same) */
 export function setHouseDetailNear(m: number) { LOD_NEAR = m; LOD_HYST = Math.max(6, m * 0.13); }
 
-function tuneMaterial(m: THREE.Material) {
+function tuneMaterial(m: THREE.Material, hasPilot: boolean) {
   const s = m as THREE.MeshStandardMaterial;
   const n = (s.name || '').toLowerCase();
   if (n.includes('glass') && !n.includes('lamp') && !n.includes('glowing')) {
@@ -29,11 +30,12 @@ function tuneMaterial(m: THREE.Material) {
   }
   if (s.map) { s.map.anisotropy = 8; s.map.colorSpace = THREE.SRGBColorSpace; }
   applyPbr(s);   // real roof, stone, plaster and timber (pbr.ts); the house's own photos stay where it has them
+  if (hasPilot) finishPlot02AMaterial(s);
   addHoverDim(s);   // the section hover dims the other sections' houses too (garden.ts)
   s.needsUpdate = true;
 }
 
-async function loadType(loader: GLTFLoader, url: string): Promise<THREE.Mesh[]> {
+async function loadType(loader: GLTFLoader, url: string, hasPilot: boolean): Promise<THREE.Mesh[]> {
   const g = await loader.loadAsync(url);
   const meshes: THREE.Mesh[] = [];
   g.scene.updateMatrixWorld(true);
@@ -44,7 +46,7 @@ async function loadType(loader: GLTFLoader, url: string): Promise<THREE.Mesh[]> 
       const geo = m.geometry.clone(); geo.applyMatrix4(m.matrixWorld);
       const mesh = new THREE.Mesh(geo, m.material);
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      mats.forEach(tuneMaterial);
+      mats.forEach(mat => tuneMaterial(mat, hasPilot));
       meshes.push(mesh);
     }
   });
@@ -66,11 +68,13 @@ export async function createHouses(estate: Estate, loader: GLTFLoader, base: str
   const byType = new Map<string, TypeMeshes>();
   const ghostMat = new THREE.MeshStandardMaterial({ color: '#efe9dc', roughness: 0.9, transparent: true, opacity: 0.38, depthWrite: false, name: 'ghost' });
   const types = ['v003', 'v001', 'plan336'];
+  let reflectionRequested = false;
+  const pilotType = estate.plots.find(plot => plot.id === pilotId)?.type;
   let done = 0;
   // first view: the light LOD1 houses only; full detail streams in only near the camera or when entering a house plot
   await Promise.all(types.map(async (t) => {
     const plots = estate.plots.filter((p) => p.kind === 'house' && p.type === t);
-    const m1 = await loadType(loader, `${base}house_${t}_lod1.glb`);
+    const m1 = await loadType(loader, `${base}house_${t}_lod1.glb`, t === pilotType);
     done++; onProgress?.(done / types.length);
     const mats = plots.map((p) => {
       const h = p.house!;
@@ -102,7 +106,7 @@ export async function createHouses(estate: Estate, loader: GLTFLoader, base: str
     if (!tm || tm.lod0.length) return Promise.resolve();
     const pending = loading.get(type);
     if (pending) return pending;
-    const job = loadType(loader, `${base}house_${type}.glb`).then(async meshes => {
+    const job = loadType(loader, `${base}house_${type}.glb`, type === pilotType).then(async meshes => {
       const prepared = new THREE.Group();
       const batch = mk(type, tm.plots.length, meshes, 0, prepared);
       await prepareDetail(prepared);
@@ -131,6 +135,11 @@ export async function createHouses(estate: Estate, loader: GLTFLoader, base: str
         const isNear = was ? d < LOD_NEAR + LOD_HYST : d < LOD_NEAR;
         nearSet.set(p.id, isNear);
         if (highlight && !highlight.has(p.id)) { ghosts.push(i); return; }
+        if (isNear && p.id === pilotId && !reflectionRequested) {
+          reflectionRequested = true;
+          void loadPlotReflection(new URL('../site/pano/plot02a_glazing.webp', base).href)
+            .then(onDetailReady).catch(error => console.warn('Plot 02A window reflection', error));
+        }
         (isNear ? near : far).push(i);
       });
       const fill = (list: THREE.InstancedMesh[], idx: number[]) => {
