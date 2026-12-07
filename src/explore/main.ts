@@ -19,7 +19,7 @@ import { BALL_TREES, COURTYARD_BEDS, createExtras, loadExtraGroup, setPoolCut } 
 import { loadShell, type Shell } from './shell';
 import { createWalkPano } from './walkpano';
 import { afterFirstFrame, scenerySchedule, uploadIdle } from './textures';
-import { buildGarden, gardenU } from './garden';
+import { buildGarden, gardenU, sectionPerimeters } from './garden';
 import { waterU } from './water';
 import { createHover } from './hover';
 import { createPlants, loadTrunks, type ExtraPlant, type Plants } from './plants';
@@ -40,6 +40,31 @@ function overviewFog(fog: THREE.Fog, place: number) { const k = place ? FOG_SECT
 const markPlace = (place: number) => { document.body.dataset.place = String(place); };
 
 const ASSETS = new URL('media/', document.baseURI).href;
+
+// Project the live section perimeter into the still's own frame. SVG slice and
+// the picture's object-fit: cover then apply the same crop at every viewport size.
+function drawLoadingBoundary(image: HTMLImageElement, section: number, groundY: number) {
+  const tall = image.dataset.shape === 'tall';
+  const [width, height] = tall ? [900, 1600] : [1600, 900];
+  const view = stillView(section, tall, width, height, groundY);
+  if (!view) return;
+  const vp = stillVP(view.pos, view.target, view.fov, width / height, view.shift);
+  const point = new THREE.Vector3();
+  const points = sectionPerimeters[section - 1].map(([x, z]) => {
+    point.set(x, groundY, z).applyMatrix4(vp);
+    return [((1 + point.x) * width / 2).toFixed(2), ((1 - point.y) * height / 2).toFixed(2)].join(',');
+  });
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'loading-boundary');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+  const outline = document.createElementNS(ns, 'polygon');
+  outline.setAttribute('points', points.join(' '));
+  svg.append(outline);
+  image.after(svg);
+}
 
 async function main() {
   // from the home hero (row 23): its picture covers the load, then fades into the 3D at the same camera
@@ -70,6 +95,7 @@ async function main() {
   } catch (e) { heroImg?.remove(); document.querySelectorAll('.hero-handoff').forEach((n) => n.remove()); ui.fail(String(e)); return; }
   if (!gl || !draco) { ui.noWebGL(estate); return; }
 
+  if (entryPicture) drawLoadingBoundary(entryPicture, directSection, estate.lawnY);
   const world = createWorld(canvas, meta.sun_dir);
   // row 64: the estate edge (a 1024 px map, ~30 KB): the 3D ends there in every view, so it is part of the first view
   const cutP = loadWalkCut(ASSETS);

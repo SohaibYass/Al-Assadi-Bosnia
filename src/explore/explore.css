@@ -1,3 +1,5 @@
+@import '../styles/valora-mark.css';
+
 /* Explorer chrome: plaster pebbles and panels floating over the valley. One curve, soft fades only. */
 html:has(body.explore), body.explore { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body.explore { background: #cfdbe3; touch-action: none; }
@@ -14,7 +16,6 @@ body[data-place='0'] #scene { filter: sepia(0.06) saturate(1.1) brightness(1.04)
 #scene:active { cursor: grabbing; }
 body[data-mode='walk'] #scene { cursor: crosshair; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-#btn-tour svg path { fill: currentColor; stroke: none; }
 
 /* loader */
 #loader {
@@ -23,11 +24,28 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 }
 #loader:has(#section-entry-picture) { isolation: isolate; }
 #section-entry-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
-#loader:has(#section-entry-picture) > p { text-shadow: 0 1px 5px #14211c; }
-.loader-mark { font-size: var(--t-3xl); font-weight: 300; letter-spacing: 0.01em; }
-.loader-bar { width: min(240px, 60vw); height: 2px; background: rgba(238, 240, 232, 0.18); border-radius: 2px; overflow: hidden; }
-.loader-bar span { display: block; height: 100%; width: 100%; background: var(--oak-soft); transform-origin: 0 50%; transform: scaleX(0); transition: transform var(--d-mid) var(--ease); }
+.loader-content { display: grid; justify-items: center; gap: var(--s-3); text-align: center; }
+.loader-mark { font-size: var(--t-3xl); font-weight: 300; }
+.loader-bar { width: min(240px, 60vw); height: 2px; background: rgba(238, 240, 232, 0.18); border-radius: 2px; }
+.loader-bar span { display: block; height: 100%; background: var(--oak-soft); border-radius: inherit; transform-origin: left center; transform: scaleX(0); transition: transform var(--d-mid) var(--ease); }
 .loader-text { font-size: var(--t-sm); color: var(--on-pine-2); min-height: 1.6em; }
+#loader .loading-boundary { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke: #ffe198; }
+.loading-boundary polygon { fill: none; stroke-width: 2.25px; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 1px #463110) drop-shadow(0 0 3px #ffc34f); }
+#loader:has(#section-entry-picture) .loader-content {
+  position: relative; gap: 14px; padding: 18px 24px; border-radius: 14px;
+  color: #fff8eb; background: rgba(18, 35, 29, 0.78); text-shadow: 0 2px 4px #10231e;
+}
+#loader:has(#section-entry-picture) .loader-mark {
+  font: 700 clamp(46px, 5vw, 72px)/1.05 'Instrument Serif', Georgia, serif;
+}
+#loader:has(#section-entry-picture) .loader-text { font-size: clamp(16px, 1.4vw, 20px); font-weight: 650; color: #fff8eb; }
+#loader:has(#section-entry-picture) .loader-bar {
+  width: min(280px, 60vw); height: 6px; border-radius: 6px; background: #19241d;
+  outline: 1px solid #a69b78;
+}
+#loader:has(#section-entry-picture) .loader-bar span {
+  background: #ffe298; box-shadow: 0 0 5px #ffcf65, 0 0 10px #dca037;
+}
 body:not([data-state='loading']) #loader { opacity: 0; visibility: hidden; pointer-events: none; }
 body[data-state='error'] #loader { opacity: 1; visibility: visible; pointer-events: auto; }
 /* the controls, pins and labels stay out of sight until the loader has gone, then ease in after it (round 2: they
@@ -44,11 +62,13 @@ body.explore[data-state='ready']:has(#section-entry-picture) > :where(:not(#scen
 }
 .xbar > * { pointer-events: auto; }
 .brand {
-  font-size: 1.5rem; font-weight: 400; text-decoration: none; color: var(--pine-deep); line-height: 1;
-  /* the same cream pill as the other controls: the valley under it runs from pale field to dark forest */
-  padding: 9px var(--s-3) 11px; background: rgba(241, 237, 228, 0.9); border-radius: var(--r-control);
-  box-shadow: var(--shadow-float); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  display: inline-flex; align-items: center; gap: 9px; min-height: 48px;
+  padding: 2px 16px; border-radius: var(--r-control);
+  background: #19332d; color: #fff8eb; box-shadow: var(--shadow-float);
+  font: 400 40px/1 'Instrument Serif', Georgia, serif;
+  letter-spacing: -0.035em; text-decoration: none;
 }
+.brand:focus-visible { outline: 2px solid #ffda82; outline-offset: 3px; }
 .seg {
   display: flex; padding: 4px; gap: 2px; background: rgba(241, 237, 228, 0.9); border-radius: var(--r-control);
   box-shadow: var(--shadow-float); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); margin-inline: auto;
@@ -251,20 +271,6 @@ dialog.lightbox img { flex: 1; min-height: 0; width: 100%; object-fit: contain; 
 }
 body[data-mode='walk'] .xbar, body[data-mode='walk'] #card, body[data-mode='walk'] #find, body[data-mode='walk'] #pins,
 body[data-mode='walk'] .tagstrip, body[data-mode='walk'] .tag-hint { opacity: 0; visibility: hidden; pointer-events: none; }
-body[data-mode='tour'] #card, body[data-mode='tour'] #find { opacity: 0; visibility: hidden; }
-
-/* tour */
-#tourbar {
-  position: fixed; z-index: 14; left: 50%; bottom: max(var(--s-5), calc(env(safe-area-inset-bottom) + var(--s-3))); transform: translateX(-50%);
-  width: min(92vw, 640px); padding: var(--s-4) var(--s-5); border-radius: var(--r-panel); background: rgba(241, 237, 228, 0.96);
-  box-shadow: var(--shadow-float); display: grid; grid-template-columns: 1fr auto; gap: var(--s-2) var(--s-4); align-items: center;
-}
-#tourbar[hidden] { display: none; }
-#tour-text { font-size: var(--t-lg); line-height: 1.3; grid-column: 1 / -1; transition: opacity var(--d-mid) var(--ease); }
-.tour-dots { display: flex; gap: 6px; }
-.tour-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
-.tour-dots i.on { background: var(--oak); }
-
 /* fallback without WebGL */
 #fallback { position: fixed; inset: 0; z-index: 60; overflow: auto; background: var(--limestone); }
 #fallback[hidden] { display: none; }
@@ -282,7 +288,8 @@ body[data-mode='tour'] #card, body[data-mode='tour'] #find { opacity: 0; visibil
 }
 @media (max-width: 760px) {
   .xbar { flex-wrap: wrap; gap: var(--s-2); }
-  .brand { order: 1; font-size: 1.375rem; }
+  .brand { order: 1; gap: 6px; min-height: 44px; padding-inline: 12px; font-size: 32px; }
+  .brand .valley-mark { width: 24px; height: 20px; }
   .xtools { order: 2; margin-left: auto; }
   .seg { order: 3; width: 100%; margin: 0; overflow-x: auto; scrollbar-width: none; }
   .seg::-webkit-scrollbar { display: none; }
@@ -314,8 +321,6 @@ body[data-mode='tour'] #card, body[data-mode='tour'] #find { opacity: 0; visibil
     max-width: calc(100vw - max(var(--s-3), env(safe-area-inset-left)) - max(var(--s-3), env(safe-area-inset-right)) - 132px - var(--s-2));
     padding: 8px var(--s-4); line-height: 1.3; border-radius: 18px; text-wrap: balance; }
   #toast { top: auto; bottom: 120px; }
-  #tourbar { padding: var(--s-3) var(--s-4); }
-  #tour-text { font-size: var(--t-md); }
 }
 @media (max-width: 380px) {
   .seg button { font-size: var(--t-xs); padding: 0 8px; }
@@ -324,10 +329,10 @@ body[data-mode='tour'] #card, body[data-mode='tour'] #find { opacity: 0; visibil
 
 /* clean frames for site pictures (?clean=1): the model only */
 body.clean .xbar, body.clean #pins, body.clean #card, body.clean #find, body.clean #hint, body.clean #walkhud,
-body.clean #tourbar, body.clean #toast, body.clean #walk-stick { display: none !important; }
+body.clean #toast, body.clean #walk-stick { display: none !important; }
 #card-title:focus { outline: none; }   /* focused by script when the card opens; the card itself shows where you are */
-/* the first-visit hint never sits under or behind the tour caption, a walk, or an open panel */
-body[data-mode='tour'] #hint, body[data-mode='walk'] #hint,
+/* the first-visit hint never sits during a walk or behind an open panel */
+body[data-mode='walk'] #hint,
 body:has(#find:not([hidden])) #hint, body:has(#card:not([hidden])) #hint { opacity: 0 !important; }
 
 /* KAISER RULE 2026-12-07 (stillnav.ts): the estate overview is the fixed hero still with the section hotspots, over the

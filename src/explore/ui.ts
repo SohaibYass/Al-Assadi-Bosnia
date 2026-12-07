@@ -22,7 +22,7 @@ export interface App {
   /** row 64: resolves when the panorama for the walk just started is on (main.ts) */
   panoReady?: () => Promise<unknown>;
 }
-type Mode = 'overview' | 'walk' | 'tour';
+type Mode = 'overview' | 'walk';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const fmt = new Intl.NumberFormat('en-GB');
@@ -165,7 +165,7 @@ export function createUI() {
     const tg = app.ov.controls.target; const sb = secNow ? app.estate.sections[String(secNow)]?.bbox : null;
     // still looking at that section (not panned away from it): its numbers only, at any distance up to a section view
     const inSec = !!sb && dist < 900 && tg.x > sb[0] - 40 && tg.x < sb[2] + 40 && tg.z > sb[1] - 40 && tg.z < sb[3] + 40;
-    const showSec = !isFocusedSection(secNow) && dist > 420 && !inSec && mode !== 'tour';
+    const showSec = !isFocusedSection(secNow) && dist > 420 && !inSec;
     for (const sp of secPins) {
       v.copy(sp.pos).project(cam);
       const vis = showSec && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && ((1 - v.y) / 2) * H > headB + 40;
@@ -177,7 +177,7 @@ export function createUI() {
         sp.el.style.transform = `translate3d(${sx}px, ${((1 - v.y) / 2) * H}px, 0) translate(-50%, -100%)`;
       }
     }
-    const showPlots = labelsOn && (dist < 340 || inSec) && mode !== 'tour';
+    const showPlots = labelsOn && (dist < 340 || inSec);
     if (phoneTags()) { placeDots(cam, W, H, headB, cardT, inSec, showPlots); return; }
     tagFocus.hidden = true; strip.hidden = true;
     const placed: { pp: (typeof plotPins)[number]; sx: number; sy: number; pr: number }[] = [];
@@ -442,7 +442,6 @@ export function createUI() {
     if (!app.estate.sections[String(s)] && s !== 0) s = 0;   // a section that does not exist goes to the whole estate
     // A repeat click keeps the current view. History navigation must still restore the section.
     if (push && s > 0 && s === secNow && mode === 'overview') return;
-    if (mode === 'tour') endTour(false);
     closeFind(false); closePlot(false);
     setSeg(s);
     const nav = app.nav;
@@ -468,7 +467,6 @@ export function createUI() {
   function sectionPlots(p: Plot) { return app!.estate.plots.filter((q) => q.section === p.section).sort((a, b) => a.plot.localeCompare(b.plot, 'en', { numeric: true })); }
   function openPlot(p: Plot, o: { fly?: boolean; push?: boolean } = {}) {
     if (!app) return;
-    if (mode === 'tour') endTour(false);
     current = p; const e = app.estate;
     focusId = p.id; chips.forEach((b, id) => b.setAttribute('aria-pressed', String(id === p.id)));   // row 63: the strip follows the card
     closeFind(false);
@@ -588,7 +586,6 @@ export function createUI() {
   }
   function update() { renderFind(); }
   function openFind() {
-    if (mode === 'tour') endTour(false);
     closePlot(); find.hidden = false; findBtn.setAttribute('aria-expanded', 'true'); renderFind();
     if (innerWidth > 760) setTimeout(() => $<HTMLInputElement>('find-q').focus({ preventScroll: true }), 60);
   }
@@ -658,7 +655,6 @@ export function createUI() {
   let returnView: View | null = null; let returnPlot: Plot | null = null; let walkHl: Set<string> | null = null; let hintT = 0;
   async function startWalk(x: number, z: number, yaw: number, pitch = -0.04, hash = '') {
     if (!app) return;
-    if (mode === 'tour') endTour(false);
     // come back to where the map was going, not to a half-way point of a flight
     // row 64 (Kaiser: "go lightly on those transitioning animations"): no flight down from the map any more. From the
     // overview still the still stays up while the walk is set up under it, then lifts; from the 3D the frame as it was is
@@ -823,54 +819,6 @@ export function createUI() {
     if (hadFocus) (returnPlot ? $('card-walk') : $('scene')).focus({ preventScroll: true });
   }
 
-  // ---------- tour (W14) ----------
-  let tourRun = 0;
-  async function tour() {
-    if (!app) return; const run = ++tourRun;
-    closePlot(); closeFind(false); if (app.nav?.atHome()) await app.nav.leaveHome(); if (run !== tourRun) return;
-    setMode('tour'); app.ov.area = areaOf(0); $('tourbar').hidden = false;
-    const e = app.estate; const am = e.amenities ?? {};
-    const near = (c: number[] | undefined, r: number): View => {
-      const x = c?.[0] ?? 0, z = c?.[2] ?? 0; return viewOfBox(x - r, z - r, x + r, z + r, e.lawnY, app!.world.camera.aspect, 34, 345);
-    };
-    // row 64: the section stops are the section stills' own cameras (where the backdrop is the still itself)
-    const secStop = (s: number): View => stillView(s, matchMedia('(max-aspect-ratio: 4/5)').matches, innerWidth, innerHeight, e.lawnY) ?? sectionView(s);
-    const stops: [string, View][] = [
-      ['Valora sits in a green valley, with the river running through the middle of it.', app.home],
-      ['Section 3 lies across the river. Its 48 houses are reached over the bridge.', secStop(3)],
-      ['The bridge joins Section 3 to the rest of the estate.', near(am['bridge'], 34)],
-      ['Section 1 sits between the valley road and the river, around the shared garden and the animal courtyard.', secStop(1)],
-      ['Section 2, south of the valley road, has the pool and the restaurant.', secStop(2)],
-      ['The pool, with its deck and enclosure, is shared by every home.', near(am['pool'], 40)],
-      ['The restaurant, with a playground and a shared garden beside it.', near(am['restaurant'], 42)],
-      ['Open any plot to see its land and house, or walk it at eye height.', app.home],
-    ];
-    const dots = $('tour-dots'); dots.innerHTML = stops.map(() => '<i></i>').join('');
-    for (let i = 0; i < stops.length; i++) {
-      if (run !== tourRun) return;
-      const [text, view] = stops[i];
-      const t = $('tour-text'); t.style.opacity = '0';
-      dots.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i));
-      sharpFor(view.target.x - 120, view.target.z - 120, view.target.x + 120, view.target.z + 120);
-      // row 64: a 0.7 s dissolve between stops instead of a 2.6 s flight across the valley
-      if (i > 0 || !app.world.camera.position.equals(view.pos)) {
-        const cover = app.world.freeze(700); await cover.ready; if (run !== tourRun) { void cover.lift(); return; }
-        app.ov.jumpTo(view); app.world.requestRender(); await cover.lift();
-      }
-      if (run !== tourRun) return;
-      t.textContent = text; t.style.opacity = '1';
-      await new Promise((r) => setTimeout(r, i === stops.length - 1 ? 4000 : 5200));
-    }
-    if (run === tourRun) endTour();
-  }
-  function endTour(refocus = true) {
-    const was = mode === 'tour';
-    tourRun++; $('tourbar').hidden = true; if (mode === 'tour') setMode('overview');
-    app?.ov.cancelFlight(); if (refocus) $('btn-tour').focus({ preventScroll: true });
-    // the tour's own flights end at the estate still, never in a free 3D view (refocus false: a section, plot or walk takes over)
-    if (was && refocus && app?.nav) { setSeg(0); void app.nav.toHome(); }
-  }
-
   // ---------- modes, history, hint ----------
   function setMode(m: Mode) {
     mode = m; body.dataset.mode = m; setHoveredPlot(null);
@@ -904,7 +852,6 @@ export function createUI() {
       // forgiving ids: 'S2-18A', '2-18a', 's2-18a' all mean plot 18A of Section 2
       const norm = (id: string | null) => { if (!id) return null; const x = id.trim().toLowerCase().replace(/\s+/g, ''); return /^\d/.test(x) ? `s${x}` : x; };
       const byId = (id: string | null) => { const n = norm(id); return app!.estate.plots.find((p) => p.id === n); };
-      if (mode === 'tour') endTour();
       if (h.get('walk') || h.get('view')) {
         const p = byId(h.get('walk') || h.get('view')); if (!p) return;
         if (mode === 'walk') app.walk.exit();
@@ -947,8 +894,6 @@ export function createUI() {
     $('btn-labels').setAttribute('aria-pressed', String(labelsOn)); placePins(true);
   });
   $('btn-labels').setAttribute('aria-pressed', String(labelsOn));
-  $('btn-tour').addEventListener('click', () => tour());
-  $('tour-skip').addEventListener('click', () => endTour());
   $('card-walk').addEventListener('click', () => current && walkPlot(current));
   $('card-view').addEventListener('click', () => current && terrace(current));
   $('card-share').addEventListener('click', async () => {
@@ -962,12 +907,12 @@ export function createUI() {
   $('btn-back').addEventListener('click', () => { endWalk(); });
   addEventListener('keydown', (e) => {
     if ((e.target as HTMLElement)?.closest?.('input,textarea')) { if (e.key === 'Escape') (e.target as HTMLElement).blur(); return; }
-    if (e.key === 'Escape') { if (mode === 'walk') endWalk(); else if (mode === 'tour') endTour(); else if (!find.hidden) closeFind(false); else closePlot(); }
+    if (e.key === 'Escape') { if (mode === 'walk') endWalk(); else if (!find.hidden) closeFind(false); else closePlot(); }
     if (e.key === '/' && mode === 'overview') { e.preventDefault(); openFind(); }
   });
-  // any hand on the map ends the tour and stops a flight
-  $('scene').addEventListener('pointerdown', () => { if (mode === 'tour') endTour(); else if (mode === 'overview') app?.ov.cancelFlight(); });
-  $('scene').addEventListener('wheel', () => { if (mode === 'tour') endTour(); else if (mode === 'overview') app?.ov.cancelFlight(); }, { passive: true });
+  // manual map input stops an overview flight
+  $('scene').addEventListener('pointerdown', () => { if (mode === 'overview') app?.ov.cancelFlight(); });
+  $('scene').addEventListener('wheel', () => { if (mode === 'overview') app?.ov.cancelFlight(); }, { passive: true });
   addEventListener('resize', () => { miniBase = null; placePins(true); });
 
   return {

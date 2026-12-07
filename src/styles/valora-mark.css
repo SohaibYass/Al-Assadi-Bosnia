@@ -1,0 +1,23 @@
+@import '@fontsource/instrument-serif/latin-400.css';
+
+.valley-mark {
+  display: inline-block;
+  position: relative;
+  width: 31px;
+  height: 24px;
+  flex: none;
+  color: var(--valley-gold, #ffda82);
+}
+.valley-mark::before,
+.valley-mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+}
+.valley-mark::before {
+  clip-path: polygon(0 10%, 18% 22%, 32% 39%, 43% 43%, 55% 72%, 69% 34%, 80% 29%, 100% 0, 82% 39%, 73% 44%, 55% 100%, 37% 54%, 27% 48%, 14% 30%);
+}
+.valley-mark::after {
+  clip-path: polygon(8% 1%, 26% 13%, 39% 29%, 47% 32%, 53% 47%, 44% 38%, 34% 34%, 23% 19%);
+}

@@ -26,7 +26,7 @@ export const gardenU = { uGarden: { value: null as THREE.Texture | null }, uGard
 export const plotCode = new Map<string, number>();
 
 // Each ring follows the exterior of the section parcels after closing 4 m road gaps.
-const sectionPerimeters = [
+export const sectionPerimeters = [
   [
     [-45.8, 156.4], [-26.9, 186.3], [-9.6, 207.6], [9.1, 216.8], [18.7, 218.9],
     [29.1, 220.6], [49.0, 218.5], [63.5, 213.2], [100.5, 187.8], [115.5, 179.0],
