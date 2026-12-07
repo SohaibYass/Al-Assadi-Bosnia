@@ -55,8 +55,6 @@ export interface Houses {
   group: THREE.Group;
   update: (camPos: THREE.Vector3) => boolean;
   setHighlight: (ids: Set<string> | null) => void;
-  /** 1-3: draw only that section's houses (its fixed bird's-eye view); 0: all */
-  setFocus: (section: number) => void;
   pickTargets: THREE.Object3D[];
   plotForInstance: (mesh: THREE.InstancedMesh, id: number) => Plot | undefined;
   footprint: (p: Plot) => [number, number][];
@@ -101,9 +99,6 @@ export async function createHouses(estate: Estate, loader: GLTFLoader, base: str
   let detail: Promise<void> | null = null; let detailDone = false;
   const tmp = new THREE.Vector3();
   let highlight: Set<string> | null = null;
-  // slower computers (2026-12-07): in a section's fixed bird's-eye view only that section's houses are
-  // drawn (its still shows no other section's houses either); 0 = all (estate, walk, tour)
-  let focus = 0;
   const order = new Map<THREE.InstancedMesh, Plot[]>();
 
   function rebuild(cam: THREE.Vector3) {
@@ -115,14 +110,13 @@ export async function createHouses(estate: Estate, loader: GLTFLoader, base: str
         const was = nearSet.get(p.id) ?? false;
         const isNear = was ? d < LOD_NEAR + LOD_HYST : d < LOD_NEAR;
         nearSet.set(p.id, isNear);
-        if (focus && p.section !== focus) return;
         if (highlight && !highlight.has(p.id)) { ghosts.push(i); return; }
         (isNear ? near : far).push(i);
       });
       const fill = (list: THREE.InstancedMesh[], idx: number[]) => {
         for (const im of list) {
           idx.forEach((i, k) => im.setMatrixAt(k, tm.mats[i]));
-          im.count = idx.length; im.visible = idx.length > 0; im.instanceMatrix.needsUpdate = true;   // an empty mesh still cost a draw call
+          im.count = idx.length; im.instanceMatrix.needsUpdate = true;
           im.computeBoundingSphere();
           order.set(im, idx.map((i) => tm.plots[i]));
         }
@@ -145,7 +139,6 @@ export async function createHouses(estate: Estate, loader: GLTFLoader, base: str
       lastCam.copy(cam); rebuild(cam); return true;
     },
     setHighlight(ids) { highlight = ids; lastCam.set(Infinity, 0, 0); },
-    setFocus(sec) { if (sec !== focus) { focus = sec; lastCam.set(Infinity, 0, 0); } },
     loadDetail() {   // once only: every caller shares the same load
       detail ??= Promise.all(types.map(async (t) => {
         const tm = byType.get(t)!; const m0 = await loadType(loader, `${base}house_${t}.glb`);

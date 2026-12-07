@@ -1,7 +1,7 @@
 /* Explorer chrome: plaster pebbles and panels floating over the valley. One curve, soft fades only. */
 html:has(body.explore), body.explore { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body.explore { background: #cfdbe3; touch-action: none; }
-#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; cursor: default;
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; cursor: grab;
   /* match to the photoreal section stills (photoreal_v13b, 2026-12-07 evening): they are warmer and brighter than the
      3D (lawn mean R ~20/255 higher). One grade for every pixel the canvas draws (ground, plants and roads skip three's
      tone mapping, so it cannot live there). Fitted on the ungraded still/3D pairs, desktop + phone, sec1-3 (Chrome's own
@@ -11,7 +11,7 @@ body.explore { background: #cfdbe3; touch-action: none; }
 /* the whole-estate view (place 0): its 3D is mostly the baked ground photo, already close to the photoreal hero; a light
    warm lift only (hero pairs d+p: 13.0 ungraded / 14.2 old grade -> 13.0, means within 4/255; the switch happens under a still) */
 body[data-place='0'] #scene { filter: sepia(0.06) saturate(1.1) brightness(1.04); }
-/* 2026-12-07: the section views are fixed (no drag), so no grab hand; plots still show the pointer (main.ts) */
+#scene:active { cursor: grabbing; }
 body[data-mode='walk'] #scene { cursor: crosshair; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 #btn-tour svg path { fill: currentColor; stroke: none; }
@@ -66,9 +66,7 @@ body.explore[data-state='ready'] > :where(:not(#scene, #loader, script)) { anima
   transition: background var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
 }
 .pill:hover { background: var(--plaster); }
-.pill[aria-expanded='true'], .pill[aria-pressed='true'].pill-icon, #btn-labels[aria-pressed='true'] { background: var(--pine); color: var(--on-pine); }
-/* the plot numbers toggle works on the 3D section views only; the estate overview is a photo with no numbers */
-body[data-place='0'] #btn-labels { display: none; }
+.pill[aria-expanded='true'], .pill[aria-pressed='true'].pill-icon { background: var(--pine); color: var(--on-pine); }
 .pill-icon { width: var(--tap); padding: 0; justify-content: center; }
 .pill-strong { background: var(--pine); color: var(--on-pine); }
 .pill-strong:hover { background: var(--pine-deep); }
@@ -213,23 +211,6 @@ dialog.lightbox img { flex: 1; min-height: 0; width: 100%; object-fit: contain; 
   transition: opacity var(--d-mid) var(--ease), transform var(--d-mid) var(--ease);
 }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
-/* software-rendering hint (gpuhint.ts): bottom left, clear of the bar, the card and the tour bar */
-#gpuhint {
-  position: fixed; z-index: 9; left: max(var(--s-4), env(safe-area-inset-left)); bottom: max(var(--s-4), calc(env(safe-area-inset-bottom) + var(--s-3)));
-  max-width: min(360px, calc(100vw - 2 * var(--s-4))); padding: 12px 44px 12px var(--s-4); border-radius: var(--r-card);
-  background: rgba(23, 45, 40, 0.9); color: var(--on-pine); font-size: var(--t-sm); line-height: 1.4;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  opacity: 0; transform: translateY(6px); transition: opacity var(--d-mid) var(--ease), transform var(--d-mid) var(--ease);
-}
-#gpuhint.on { opacity: 1; transform: none; }
-#gpuhint p { margin: 0; }
-#gpuhint .gh-path { margin-top: 4px; font-size: 0.8125rem; opacity: 0.78; }
-#gpuhint .x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%;
-  background: transparent; color: inherit; cursor: pointer; }
-#gpuhint .x:hover { background: rgba(255, 255, 255, 0.12); }
-#gpuhint .x svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.8; fill: none; }
-body:has(#card:not([hidden])) #gpuhint, body:has(#find:not([hidden])) #gpuhint, body[data-mode='walk'] #gpuhint, body[data-mode='tour'] #gpuhint,
-body.clean #gpuhint { display: none; }
 
 /* walk */
 #walkhud { position: fixed; inset: 0; z-index: 11; pointer-events: none; }
@@ -328,7 +309,6 @@ body[data-mode='tour'] #card, body[data-mode='tour'] #find { opacity: 0; visibil
     max-width: calc(100vw - max(var(--s-3), env(safe-area-inset-left)) - max(var(--s-3), env(safe-area-inset-right)) - 132px - var(--s-2));
     padding: 8px var(--s-4); line-height: 1.3; border-radius: 18px; text-wrap: balance; }
   #toast { top: auto; bottom: 120px; }
-  #gpuhint { bottom: calc(max(var(--s-3), env(safe-area-inset-bottom)) + 84px); }   /* above the phone's plot strip */
   #tourbar { padding: var(--s-3) var(--s-4); }
   #tour-text { font-size: var(--t-md); }
 }

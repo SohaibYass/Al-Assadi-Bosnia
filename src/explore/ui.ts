@@ -6,7 +6,7 @@ import type { World } from './world';
 import type { Ground } from './ground';
 import type { Houses } from './houses';
 import type { Overview, View } from './camera';
-import { viewOfBox, viewOfPoints, walkFov, MAP_FOV, FREE_MAP } from './camera';
+import { viewOfBox, viewOfPoints, walkFov, MAP_FOV } from './camera';
 import type { Walk } from './walk';
 import type { StillNav } from './stillnav';
 import { terraceView } from './walk';
@@ -391,15 +391,13 @@ export function createUI() {
   }
   function settleSection(s: number) {
     if (!app || mode !== 'overview' || app.ov.place !== s) return;
-    const v = fitSection(s); secBase.set(s, (v?.pos ?? app.world.camera.position).clone()); if (v) app.ov.flyTo(v, 1.1);
+    const v = fitSection(s); if (v) app.ov.flyTo(v, 1.1);
   }
   function plotView(p: Plot): View {
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     for (const [x, z] of p.outline) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     const pad = 22; const cardSide = innerWidth > 760 ? 1 : 0;
-    const v: View = viewOfBox(x0 - pad, z0 - pad, x1 + pad, z1 + pad, app!.estate.lawnY, app!.world.camera.aspect, 40, 335);
-    if (app!.nav && !FREE_MAP) { const z = zoomView(p, x0, z0, x1, z1); if (z) return z; }
-    const lensFov = MAP_FOV;
+    const v = viewOfBox(x0 - pad, z0 - pad, x1 + pad, z1 + pad, app!.estate.lawnY, app!.world.camera.aspect, 40, 335);
     if (cardSide) { // keep the plot clear of the card on the right
       const right = new THREE.Vector3().subVectors(v.target, v.pos).cross(new THREE.Vector3(0, 1, 0)).normalize();
       const shift = (x1 - x0 + 2 * pad) * 0.32; v.target.addScaledVector(right, shift); v.pos.addScaledVector(right, shift);
@@ -407,47 +405,14 @@ export function createUI() {
     if (!cardSide && !card.hidden) { // phone: the sheet covers the bottom, so put the plot in the band above it
       const top = 120, bottom = card.getBoundingClientRect().top || innerHeight * 0.45;
       const want = ((top + bottom) / 2) / innerHeight;            // wanted screen height of the plot, 0 = top
-      const el = Math.asin(Math.min(1, Math.max(0.1, (v.pos.y - v.target.y) / v.pos.distanceTo(v.target))));   // the view's own tilt
+      const cam = app!.world.camera; const el = THREE.MathUtils.degToRad(40);
       const dist = v.pos.distanceTo(v.target);
-      const groundH = (2 * dist * Math.tan(THREE.MathUtils.degToRad(lensFov / 2))) / Math.sin(el);   // the lens the flight lands on
+      const groundH = (2 * dist * Math.tan(THREE.MathUtils.degToRad(MAP_FOV / 2))) / Math.sin(el);   // the lens the flight lands on
       const fwd = new THREE.Vector3().subVectors(v.target, v.pos); fwd.y = 0; fwd.normalize();
       const shift = (0.5 - want) * groundH;
       v.target.addScaledVector(fwd, -shift); v.pos.addScaledVector(fwd, -shift);
     }
     return v;
-  }
-  // 2026-12-07 (the section views are fixed; a close-up from elsewhere showed smeared valley slopes): in a section a
-  // plot is shown from where the section view stands, turned and zoomed in on it, never from another spot. Every pixel
-  // is then one the section view already shows (its still's projection lines up exactly), so no slope past the estate
-  // edge is ever seen from an angle no still covers (the old south-south-west close-up of plot 18A smeared it)
-  const secBase = new Map<number, THREE.Vector3>();   // where each section's view stands (set when it settles)
-  function zoomView(p: Plot, x0: number, z0: number, x1: number, z1: number): View | null {
-    const a = app!; const y = a.estate.lawnY;
-    const sv = stillView(p.section, matchMedia('(max-aspect-ratio: 4/5)').matches, innerWidth, innerHeight, y);
-    const pos = secBase.get(p.section)?.clone() ?? sv?.pos.clone(); if (!pos || !sv) return null;
-    const W = innerWidth, H = innerHeight, A = W / H, phone = W <= 760;
-    // the free part of the screen: right of the card on a computer, above the sheet on a phone, below the bar
-    const headB = ((document.querySelector('.xbar') as HTMLElement | null)?.getBoundingClientRect().bottom ?? 70) + TAG_H + 8;
-    const L = phone ? 16 : 28, R = !phone && !card.hidden ? card.getBoundingClientRect().left - 16 : W - L;
-    const B = phone && !card.hidden ? (card.getBoundingClientRect().top || H * 0.55) - 12 : H - 24;
-    const nx0 = (2 * L) / W - 1, nx1 = (2 * R) / W - 1, ny0 = 1 - (2 * B) / H, ny1 = 1 - (2 * headB) / H;   // NDC
-    const pad = 10; const pts: THREE.Vector3[] = [];
-    for (const X of [x0 - pad, x1 + pad]) for (const Z of [z0 - pad, z1 + pad]) pts.push(new THREE.Vector3(X, y, Z), new THREE.Vector3(X, y + 9, Z));
-    const bc = new THREE.Vector3((x0 + x1) / 2, y + 3, (z0 + z1) / 2);
-    const up = new THREE.Vector3(0, 1, 0);
-    const basis = (f: THREE.Vector3) => { const r = new THREE.Vector3().crossVectors(f, up).normalize(); return { r, u: new THREE.Vector3().crossVectors(r, f) }; };
-    // box extents in tangent units around the box centre's direction
-    const f0 = new THREE.Vector3().subVectors(bc, pos).normalize(); const { r: r0, u: u0 } = basis(f0);
-    let ax = 0, ay = 0;
-    for (const q of pts) { const d = new THREE.Vector3().subVectors(q, pos); const z = d.dot(f0); ax = Math.max(ax, Math.abs(d.dot(r0) / z)); ay = Math.max(ay, Math.abs(d.dot(u0) / z)); }
-    // the lens: the box fills the free part, never wider than the section still's own lens
-    const ht = Math.min(Math.tan(THREE.MathUtils.degToRad(sv.fov / 2)), Math.max(ay / ((ny1 - ny0) / 2), ax / (((nx1 - nx0) / 2) * A)) * 1.06);
-    // turn so the box centre lands in the middle of the free part
-    const cx = (nx0 + nx1) / 2, cy = (ny0 + ny1) / 2;
-    const f = f0.clone().addScaledVector(r0, -cx * ht * A).addScaledVector(u0, -cy * ht).normalize();
-    if (f.y > -0.02) return null;
-    const target = pos.clone().addScaledVector(f, (y - pos.y) / f.y);
-    return { pos, target, fov: THREE.MathUtils.radToDeg(2 * Math.atan(ht)) };
   }
   function sharpFor(x0: number, z0: number, x1: number, z1: number) { app?.ground.loadSharp(app.ground.tilesForBox(x0, z0, x1, z1)).then(() => app?.world.requestRender()); }
   // the target area for a section (0: the whole estate), camera.ts Overview.area
@@ -482,7 +447,6 @@ export function createUI() {
   $('card-title').tabIndex = -1;
   function sectionPlots(p: Plot) { return app!.estate.plots.filter((q) => q.section === p.section).sort((a, b) => a.plot.localeCompare(b.plot, 'en', { numeric: true })); }
   function openPlot(p: Plot, o: { fly?: boolean; push?: boolean } = {}) {
-    const placeWas = app?.ov.place ?? 0;   // setSeg below moves it to the plot's section
     if (!app) return;
     if (mode === 'tour') endTour(false);
     current = p; const e = app.estate;
@@ -530,10 +494,7 @@ export function createUI() {
       sharpFor(x0 - 60, z0 - 60, x1 + 60, z1 + 60);
       // from the still overview (a finder result, a plot link): into the plot's section first, then to the plot
       const a = app; const fly = () => { if (current === p) a.ov.flyTo(plotView(p)); };
-      // 2026-12-07: a section view draws only its own section (focus.ts), so a plot in another section is reached
-      // through that section's still too (Find a plot, a link), never a flight across into a section that is not drawn
-      const other = !!a.nav && !a.nav.atHome() && placeWas !== p.section && !!a.estate.sections[String(p.section)];
-      if (a.nav?.atHome() || other) void a.nav!.toSection(p.section).then(fly); else fly();
+      if (a.nav?.atHome()) void a.nav.toSection(p.section).then(fly); else fly();
     }
     if (o.push !== false) setHash(`plot=${p.id}`);
     placePins(true);
@@ -945,7 +906,7 @@ export function createUI() {
     const el = $('hint'); const coarse = matchMedia('(pointer: coarse)').matches;
     el.textContent = app?.nav?.atHome()
       ? (coarse ? 'Tap a section to name it, tap again to explore it in 3D.' : 'Click a section to explore it in 3D.')
-      : coarse ? 'Tap a plot to open it.' : 'Click a plot to open it.';
+      : coarse ? 'Drag to move, pinch to zoom, tap a plot to open it.' : 'Drag to move, scroll to zoom, right-drag to turn. Click a plot to open it.';
     el.classList.add('on');
     const off = () => { el.classList.remove('on'); localStorage.setItem('valora.hinted', '1'); removeEventListener('pointerdown', later); };
     const later = () => setTimeout(off, 1600);
@@ -984,15 +945,9 @@ export function createUI() {
     if (e.key === 'Escape') { if (mode === 'walk') endWalk(); else if (mode === 'tour') endTour(); else if (!find.hidden) closeFind(false); else closePlot(); }
     if (e.key === '/' && mode === 'overview') { e.preventDefault(); openFind(); }
   });
-  // any hand on the map ends the tour. The section views are fixed (camera.ts FREE_MAP): a touch no longer stops a
-  // flight half way (it left the camera between two framings with no way to move it), and the wheel, a trackpad pinch
-  // (ctrl + wheel) and Safari's gesture events do nothing, not even the browser's own page zoom
-  $('scene').addEventListener('pointerdown', () => { if (mode === 'tour') endTour(); else if (mode === 'overview' && FREE_MAP) app?.ov.cancelFlight(); });
-  $('scene').addEventListener('wheel', (e) => {
-    if (mode !== 'walk' && !FREE_MAP) e.preventDefault();
-    if (mode === 'tour') endTour(); else if (mode === 'overview' && FREE_MAP) app?.ov.cancelFlight();
-  }, { passive: false });
-  $('scene').addEventListener('gesturestart', (e) => { if (!FREE_MAP) e.preventDefault(); });
+  // any hand on the map ends the tour and stops a flight
+  $('scene').addEventListener('pointerdown', () => { if (mode === 'tour') endTour(); else if (mode === 'overview') app?.ov.cancelFlight(); });
+  $('scene').addEventListener('wheel', () => { if (mode === 'tour') endTour(); else if (mode === 'overview') app?.ov.cancelFlight(); }, { passive: true });
   addEventListener('resize', () => { miniBase = null; placePins(true); });
 
   return {

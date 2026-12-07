@@ -131,11 +131,7 @@ export function createWorld(canvas: HTMLCanvasElement, sunDirBlender: [number, n
 
   const sun = new THREE.DirectionalLight(new THREE.Color('#fff6ea'), 3.1);
   sun.castShadow = true;
-  // slower computers (2026-12-07): 2048 on computers too (was 4096: 64 MB of depth and 4x the shadow pass fill on every
-  // shadow update). At a section's still camera the shadow box is ~760 m, 0.37 m a texel against ~0.5 m a screen pixel;
-  // ?shadow4k for comparisons
-  const SH = isPhone || !new URLSearchParams(location.search).has('shadow4k') ? 2048 : 4096;
-  sun.shadow.mapSize.set(SH, SH);
+  sun.shadow.mapSize.set(isPhone ? 2048 : 4096, isPhone ? 2048 : 4096);
   sun.shadow.bias = -0.00025;
   sun.shadow.normalBias = 0.035;
   sun.shadow.radius = 2.5;

@@ -271,8 +271,7 @@ export async function createPlants(base: string, estate: Estate, world: World,
       // kinds that have faded out entirely are not drawn at all (the estate view costs nothing for the beds)
       for (const ch of group.children) {
         const k = (ch as THREE.Object3D & { kind?: K }).kind; if (!k) continue; const f = SIZE[k].fade;
-        if (!(ch as THREE.InstancedMesh).count) { ch.visible = false; continue; }   // none in the drawn section (focus.ts)
-        if (!f) { ch.visible = true; continue; }
+        if (!f) continue;
         const sph = (ch as THREE.InstancedMesh).boundingSphere!;
         ch.visible = cam.distanceTo(sph.center) - sph.radius < f[1];
       }

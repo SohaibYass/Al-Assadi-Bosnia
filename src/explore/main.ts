@@ -11,9 +11,7 @@ import { createGround } from './ground';
 import { createHouses, setHouseDetailNear } from './houses';
 import { buildFences } from './fences';
 import { applyRoadFences, loadRoadFences } from './roadfences';
-import { Overview, FREE_MAP, type View } from './camera';
-import { buildSectionMap, focusable, focusU } from './focus';
-import { gpuHint } from './gpuhint';
+import { Overview, type View } from './camera';
 import { createUI } from './ui';
 import { createStillNav } from './stillnav';
 import { createWalk } from './walk';
@@ -128,21 +126,6 @@ async function main() {
   // shadows baked in, and they still receive the houses' shadows)
   if (world.isPhone) fences.group.traverse((o) => { o.castShadow = false; });
   world.scene.add(ground.group, houses.group, fences.group);
-  // slower computers (2026-12-07): a section's fixed bird's-eye view draws only that section (focus.ts)
-  const secMap = buildSectionMap(estate); focusU.uFocusMap.value = secMap.tex; focusU.uFocusBox.value.copy(secMap.box);
-  const focusFns: ((s: number) => void)[] = [];
-  const addFocus = (root: THREE.Object3D) => { root.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) focusFns.push(focusable(o as THREE.InstancedMesh, secMap)); }); };
-  addFocus(fences.group);
-  let focusNow = 0;
-  const setFocus = (s: number) => {
-    if (FREE_MAP || qs.has('nofocus')) s = 0;
-    if (s === focusNow) return; focusNow = s;
-    houses.setFocus(s); houses.update(world.camera.position); for (const f of focusFns) f(s);
-    focusU.uFocusSec.value.set(s === 1 ? 1 : 0, s === 2 ? 1 : 0, s === 3 ? 1 : 0);
-    world.refreshShadows(); world.requestRender();
-  };
-  const refocus = () => setFocus((document.body.dataset.mode ?? 'overview') === 'overview' && ov.place >= 1 && ov.place <= 3 ? ov.place : 0);
-  if (qs.has('debug')) (window as any).__focus = { setFocus, refocus, secMap, get now() { return focusNow; } };
   await cutP;
   if (shell) world.scene.add(shell.mesh);
   if (bridge) {   // its end pieces ease down onto the road (bridgejoin.ts)
@@ -198,7 +181,7 @@ async function main() {
     if (qs.has('debug')) (window as any).__backdrop = { n: st.length, tall: bdTall, secs: bdSecs.map((x) => x.s), hero: !!heroTex };
   }
   // the current place's still first (the overview: the hero; a section: its own), switched when a flight has landed
-  ov.place = overTop && heroH ? heroH.s : 0; refocus();
+  ov.place = overTop && heroH ? heroH.s : 0;
   let bdPlace = -1;
   const bdOrder = () => {
     if (ov.flying || ov.place === bdPlace) return; bdPlace = ov.place;
@@ -217,7 +200,7 @@ async function main() {
   const nav = qs.has('freemap') ? undefined : createStillNav({
     ov, camera: world.camera, lawnY: estate.lawnY, go: (s) => ui.goSection(s),
     secLabel: (s) => `${estate.sections[String(s)]?.houses ?? ''} homes, tap to explore`,
-    place: (s, flash = true) => { ov.place = s; refocus(); markPlace(s); if (document.body.dataset.mode !== 'walk') overviewFog(world.scene.fog as THREE.Fog, s); bdOrder(); houses.update(world.camera.position); if (s && flash) hover.flash(s, 2300); world.requestRender(); },
+    place: (s, flash = true) => { ov.place = s; markPlace(s); if (document.body.dataset.mode !== 'walk') overviewFog(world.scene.fog as THREE.Fog, s); bdOrder(); houses.update(world.camera.position); if (s && flash) hover.flash(s, 2300); world.requestRender(); },
     startAtHome: !(overTop && heroH?.s), settle: (s) => ui.settleSection(s), covered: (on) => world.setCovered(on),
   });
   let panoP: Promise<unknown> = Promise.resolve();   // row 64: the walk's panorama (ui waits for it under the dissolve)
@@ -269,7 +252,7 @@ async function main() {
     [world.sky, world.clouds]);
   let panoRun = 0; let bdOnSaved: number | null = null;
   ui.onMode((m) => {
-    mode = m; ov.controls.enabled = m === 'overview' && !ov.flying; refocus();
+    mode = m; ov.controls.enabled = m === 'overview' && !ov.flying;
     if (m === 'walk') { fog.color.copy(fogWalk.c); fog.near = fogWalk.n; fog.far = fogWalk.f; } else overviewFog(fog, ov.place);
     const run = ++panoRun;
     // row 64: on foot nothing is drawn past the estate edge but the panorama (the shell wears map stills, taken from high up)
@@ -332,7 +315,7 @@ async function main() {
     const hits = ray.intersectObjects(groundOnly ? ground.meshes : [houses.group, ground.group], !groundOnly);
     for (const h of hits) {
       const p = plotAt(estate, h.point.x, h.point.z);
-      if (p) return focusNow && p.section !== focusNow ? undefined : p;   // another section's plot is not drawn here
+      if (p) return p;
     }
     return undefined;
   }
@@ -369,7 +352,6 @@ async function main() {
       const POOL_TREES: ExtraPlant[] = [...BALL_TREES.map((b, i) => ({ kind: 'tree' as const, v: 0, x: b.x, z: b.z, h: b.h, rot: i * 1.7 })), ...COURTYARD_BEDS];
       const pl = await createPlants(ASSETS, estate, world, (x, z) => ground.heightAt(x, z) ?? valleyAt(x, z), POOL_TREES);
       await world.renderer.compileAsync(pl.group, world.camera, world.scene);
-      { const n = focusFns.length; addFocus(pl.group); const s = focusNow; for (const f of focusFns.slice(n)) f(s); }
       await idle(); world.scene.add(pl.group); plants = pl; world.requestRender();
       if (new URLSearchParams(location.search).has('debug')) (window as any).__plants = pl;
     } catch (e) { console.error('plants', e); }
@@ -386,15 +368,6 @@ async function main() {
       await uploadIdle(world.renderer, extras.group);
       await world.renderer.compileAsync(extras.group, world.camera, world.scene);
       await idle();
-      // the pool's, restaurant's and courtyard's pieces go with their section (the bridge and the valley stay)
-      const exOwn = extras.group.children.filter((o) => !o.name.startsWith('valley') && o.name !== 'extras_bridge').map((o) => {
-        // by the amenity's own point (the pool group's box reaches over its screen run into Section 1's grid)
-        const a = estate.amenities?.[o.name.replace(/^extras_/, '')] as number[] | undefined;
-        const c = a && a.length === 3 ? new THREE.Vector3(a[0], a[1], a[2]) : new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
-        return { o, s: plotAt(estate, c.x, c.z)?.section || secMap.at(c.x, c.z) }; });
-      focusFns.push((s) => { for (const e of exOwn) e.o.visible = !s || !e.s || e.s === s; });
-      focusFns[focusFns.length - 1](focusNow);
-      if (qs.has('debug')) (window as any).__exOwn = exOwn.map((e) => [e.o.name, e.s]);
       world.scene.add(extras.group); world.refreshShadows();
       walk.setPickables(extras.group.children.filter((o) => !o.name.startsWith('valley')));   // a click on the pool or the restaurant walks up to it
       if (!bridge) walk.setDeck(extras.group.getObjectByName('extras_bridge') ?? null);
@@ -429,7 +402,6 @@ async function main() {
     }
   }
   try { ui.ready(!!overTop); } catch (e) { console.error(e); }
-  setTimeout(() => { try { gpuHint(world.renderer.getContext()); } catch (e) { console.warn('gpuhint', e); } }, 1200);
   // row 27: the camera fence, from here on (the arrival views are the site's own). The allowance is the most the
   // section stills themselves show past the sharp render, at this screen's shape; ?nofence for checks.
   if (!qs.has('nofence')) {
