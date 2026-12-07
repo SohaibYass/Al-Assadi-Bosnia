@@ -22,6 +22,7 @@ import { afterFirstFrame, scenerySchedule, uploadIdle } from './textures';
 import { buildGarden, gardenU, sectionPerimeters } from './garden';
 import { waterU } from './water';
 import { createHover } from './hover';
+import { section3LampPosts, section3StreetDetails } from './section3Street';
 import { createPlants, loadTrunks, type ExtraPlant, type Plants } from './plants';
 import { loadPbr, pbrU, pbrStats } from './pbr';
 import { loadSurfaces } from './surfaces';
@@ -193,6 +194,7 @@ async function main() {
   // shadows baked in, and they still receive the houses' shadows)
   if (world.isPhone) fences.group.traverse((o) => { o.castShadow = false; });
   world.scene.add(ground.group, houses.group, fences.group);
+  world.scene.add(section3StreetDetails((x, z) => ground.heightAt(x, z), world.sunDir));
   await cutP;
   if (shell) world.scene.add(shell.mesh);
   if (bridge) {   // its end pieces ease down onto the road (bridgejoin.ts)
@@ -267,7 +269,7 @@ async function main() {
   const app = { world, estate, ground, houses, ov, walk, ui, home, est, hover, nav, panoReady: () => panoP };
   ui.attach(app);
   walk.setHouseSpot(ui.houseSpot);
-  loadTrunks(ASSETS).then((t) => walk.setTrunks(t), (e) => { console.warn('trunks', e); walk.setTrunks([]); });   // tree trunks stop the walker   // on foot, a tap on a house glides to just in front of it, facing it
+  loadTrunks(ASSETS).then((t) => walk.setTrunks([...t, ...section3LampPosts]), (e) => { console.warn('trunks', e); walk.setTrunks(section3LampPosts); });   // tree trunks stop the walker   // on foot, a tap on a house glides to just in front of it, facing it
   if (new URLSearchParams(location.search).has('debug')) { (window as any).__valora = app; (window as any).__THREE = THREE; }
   if (new URLSearchParams(location.search).has('debug')) (window as any).__gardenU = gardenU;
   if (qs.has('debug')) (window as any).__waterU = waterU;
