@@ -370,7 +370,9 @@ export function createUI() {
       return { x0, x1, y0, y1 }; };
     // fits, and fills at least 80 % of the free screen one way: the still's own framing stays
     let b = box(); const fill = Math.max((b.x1 - b.x0) / (R - L), (b.y1 - b.y0) / (B - top));
-    if (b.x0 >= L && b.x1 <= R && b.y0 >= top && b.y1 <= B && fill > 0.8 &&
+    // The Section 2 desktop photo already frames the plots. Keep its camera when all tags fit.
+    const keepPhotoFraming = s === 2 && !phone;
+    if (b.x0 >= L && b.x1 <= R && b.y0 >= top && b.y1 <= B && (keepPhotoFraming || fill > 0.8) &&
         (inset === 0 || Math.abs((b.x0 + b.x1) / 2 - frameCenter) < 2)) return null;
     // same direction and lens: for a distance d (along the view line through the target) centre the houses in the free
     // screen by sliding sideways / up (a few passes), then search the closest d at which they all fit

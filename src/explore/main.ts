@@ -504,7 +504,7 @@ async function main() {
     const b = estate.sections[String(directSection)].bbox;
     try {
       await Promise.all([
-        firstBackdrop.then(() => Promise.all((directSection === 1 ? [0] : [0, 1, 2]).map(section => prepareBackdrop(section)))),
+        firstBackdrop.then(() => Promise.all((directSection === 3 ? [0, 1, 2] : [0]).map(section => prepareBackdrop(section)))),
         ground.loadSharp(ground.tilesForBox(b[0], b[1], b[2], b[3]), true),
         loadScenery(() => Promise.resolve()),
       ]);
