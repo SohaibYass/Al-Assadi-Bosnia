@@ -1,7 +1,6 @@
 import '../styles/tokens.css';
 import './site.css';
 import '../styles/herohover.css';
-import { CONTACT } from '../config';
 import { VIEWS, type HomeView } from './overviewViews';
 import { heroHover } from './herohover';
 
@@ -95,31 +94,28 @@ if (gal) {
   });
 }
 
-// contact: WhatsApp / phone with the plot filled in (numbers come from the client)
-const ways = document.getElementById('ways');
-if (ways) {
-  const id = new URLSearchParams(location.search).get('plot');
-  const noNumbers = '<div class="way"><b>Contact details</b><span>The WhatsApp and phone numbers will appear here.</span></div>';
-  fetch(base('data/estate.json')).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).then((e) => {
-    const p = id ? e.plots.find((q: { id: string }) => q.id === id) : null;
-    const label = p ? `Section ${p.section}, ${p.kind === 'shared' ? p.use : `Plot ${p.plot}`}` : '';
-    const msg = p ? `Hello, I would like to know more about Valora ${label}.` : 'Hello, I would like to know more about Valora.';
-    const out: string[] = [];
-    if (CONTACT.whatsapp) out.push(`<a class="way" href="https://wa.me/${CONTACT.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><b>WhatsApp</b><span>${CONTACT.whatsapp}${p ? `, with ${label} already in the message` : ''}</span></a>`);
-    if (CONTACT.phone) out.push(`<a class="way" href="tel:${CONTACT.phone.replace(/[^\d+]/g, '')}"><b>Call</b><span>${CONTACT.phone}</span></a>`);
-    if (!out.length) out.push(noNumbers);
-    ways.innerHTML = out.join('');
-    if (p) {
-      const t = p.type ? e.types[p.type].name : 'Shared';
-      document.getElementById('plot-ref')!.hidden = false;
-      document.getElementById('plot-name')!.textContent = label;
-      document.getElementById('plot-facts')!.textContent = `${new Intl.NumberFormat('en-GB').format(p.area)} m² of land. ${p.type ? `${t} house, 65 m² on one floor.` : ''}`;
-      (document.getElementById('plot-back') as HTMLAnchorElement).href = `explore.html#plot=${p.id}`;
-    }
-  }).catch(() => {   // without the plot list the ways to reach us still show
-    const out: string[] = [];
-    if (CONTACT.whatsapp) out.push(`<a class="way" href="https://wa.me/${CONTACT.whatsapp.replace(/\D/g, '')}" target="_blank" rel="noopener"><b>WhatsApp</b><span>${CONTACT.whatsapp}</span></a>`);
-    if (CONTACT.phone) out.push(`<a class="way" href="tel:${CONTACT.phone.replace(/[^\d+]/g, '')}"><b>Call</b><span>${CONTACT.phone}</span></a>`);
-    ways.innerHTML = out.join('') || noNumbers;
-  });
+// Keep contact links available even when estate data is unavailable.
+const plotRef = document.getElementById('plot-ref');
+const plotId = plotRef ? new URLSearchParams(location.search).get('plot') : null;
+if (plotRef && plotId) {
+  fetch(base('data/estate.json')).then((response) => response.ok ? response.json() : null).then((estate) => {
+    const plot = estate?.plots.find((entry: { id: string }) => entry.id === plotId);
+    if (!plot) return;
+
+    const label = `Section ${plot.section}, ${plot.kind === 'shared' ? plot.use : `Plot ${plot.plot}`}`;
+    const enquiry = `Hello, I would like to know more about Valora ${label}.`;
+    const whatsapp = document.querySelector<HTMLAnchorElement>('#contact-whatsapp')!;
+    const whatsappUrl = new URL(whatsapp.href);
+    whatsappUrl.searchParams.set('text', enquiry);
+    whatsapp.href = whatsappUrl.href;
+    const email = document.querySelector<HTMLAnchorElement>('#contact-email')!;
+    email.href += `?subject=${encodeURIComponent(`Valora enquiry: ${label}`)}&body=${encodeURIComponent(enquiry)}`;
+
+    const house = plot.type ? estate.types[plot.type]?.name : null;
+    document.getElementById('plot-name')!.textContent = label;
+    const land = `${new Intl.NumberFormat('en-GB').format(plot.area)} m² of land.`;
+    document.getElementById('plot-facts')!.textContent = house ? `${land} ${house} house, 65 m² on one floor.` : land;
+    document.querySelector<HTMLAnchorElement>('#plot-back')!.href = `explore.html#plot=${encodeURIComponent(plot.id)}`;
+    plotRef.hidden = false;
+  }).catch(() => { /* The phone, email and WhatsApp links remain available. */ });
 }
