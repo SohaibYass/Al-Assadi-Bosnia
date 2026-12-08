@@ -116,19 +116,10 @@
   ],
   "s1-12_13": [
    {
-    "src": "sketches/courtyard.webp",
-    "panel": "sketches/courtyard_900.webp",
-    "caption": "Design sketch of the animal courtyard",
+    "src": "sketches/playgarden_s1.webp",
     "kind": "design",
-    "source": "drive_pack_2026-11-13_house_sketches/zip2/03_Animal_Area_S01_LAND12_13_Sketch.png",
-    "crop": [
-     0,
-     0,
-     1800,
-     690
-    ],
-    "sheet": "sketches/courtyard_sheet.webp",
-    "crop_note": "right column off: zoning legend + \"additional grazing land outside this parcel\"; footer line off (it was cut mid-sentence)"
+    "caption": "Concept sketch of the Section 1 animal-themed playground and picnic garden",
+    "source": "Animal_Themed_Playground_S01_LAND12_13_v001"
    }
   ]
  }

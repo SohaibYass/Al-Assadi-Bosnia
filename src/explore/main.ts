@@ -18,7 +18,7 @@ import { Overview, type View } from './camera';
 import { createUI } from './ui';
 import { createStillNav } from './stillnav';
 import { createWalk } from './walk';
-import { BALL_TREES, COURTYARD_BEDS, createExtras, loadExtraGroup, setPoolCut } from './extras';
+import { BALL_TREES, createExtras, loadExtraGroup, setPoolCut } from './extras';
 import { loadShell, type Shell } from './shell';
 import { createWalkPano } from './walkpano';
 import { afterFirstFrame, scenerySchedule, uploadIdle } from './textures';
@@ -181,7 +181,8 @@ async function main() {
   configurePlot02A(estate);
   [ground, houses, bridge] = await Promise.all([
     createGround(loader, { base: ASSETS, box: meta.box, renderer: world.renderer, tileMax: world.isPhone ? 1024 : undefined, only: shell?.tiles,
-      flat: { polys: estate.plots.filter((p) => p.kind !== 'house').map((p) => p.outline as [number, number][]), y: estate.lawnY } }, (f) => { pGround = f; report(); }).then(warm),
+      flat: { polys: estate.plots.filter((p) => p.kind !== 'house').map((p) => p.outline as [number, number][]), y: estate.lawnY,
+        levelParcel: estate.plots.find(p => p.id === 's1-12_13')?.outline } }, (f) => { pGround = f; report(); }).then(warm),
     createHouses(estate, loader, `${ASSETS}houses/`, async detail => {
       await uploadIdle(world.renderer, detail);
       await world.renderer.compileAsync(detail, world.camera, world.scene);
@@ -422,8 +423,8 @@ async function main() {
       // the pool's six planter olives were round ball crowns: tree_small_02 in the same planters, as in the final bake
       // (peer 12-07). Measured from others_pool.glb (olive trunk clusters); the olive meshes are hidden (extras.ts)
       // + the restaurant's and the s1 shared garden's ball trees: all tree_small_02 as in the final model (extras.ts BALL_TREES)
-      const POOL_TREES: ExtraPlant[] = [...BALL_TREES.map((b, i) => ({ kind: 'tree' as const, v: 0, x: b.x, z: b.z, h: b.h, rot: i * 1.7 })), ...COURTYARD_BEDS];
-      const pl = await createPlants(ASSETS, estate, world, (x, z) => ground.heightAt(x, z) ?? valleyAt(x, z), POOL_TREES, nextBatch);
+      const POOL_TREES: ExtraPlant[] = BALL_TREES.map((b, i) => ({ kind: 'tree', v: 0, x: b.x, z: b.z, h: b.h, rot: i * 1.7 }));
+      const pl = await createPlants(ASSETS, estate, world, houses.footprint, (x, z) => ground.heightAt(x, z) ?? valleyAt(x, z), POOL_TREES, nextBatch);
       await uploadIdle(world.renderer, pl.group, nextBatch);
       await nextBatch();
       await world.renderer.compileAsync(pl.group, world.camera, world.scene);

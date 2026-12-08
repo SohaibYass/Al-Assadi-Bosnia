@@ -1,3 +1,4 @@
+import { playGardenFootprints, playGardenRails } from './playGarden';
 import { gardenFurnitureFootprints } from './picnicTables';
 import * as THREE from 'three';
 import type { World } from './world';
@@ -38,8 +39,9 @@ export function createWalk(world: World, estate: Estate, ground: Ground, fences:
 
   // obstacles as 2D segments (fences, house walls) and polygons (river, minus bridges)
   const segs: number[][] = fences.layout.segments.map((s) => [...s]);
+  segs.push(...playGardenRails);
   const housePolys: V2[][] = estate.plots.filter((p) => p.kind === 'house').map((p) => houses.footprint(p));
-  const solidFootprints = [...housePolys, ...gardenFurnitureFootprints];
+  const solidFootprints = [...housePolys, ...gardenFurnitureFootprints, ...playGardenFootprints];
   for (const hp of solidFootprints) for (let i = 0; i < 4; i++) { const a = hp[i], b = hp[(i + 1) % 4]; segs.push([a[0], a[1], b[0], b[1]]); }
   const river = estate.river ?? [];
   const bridge = estate.amenities?.['bridge_box'];

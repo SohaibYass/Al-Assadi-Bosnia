@@ -144,17 +144,6 @@ export const BALL_TREES: { g: string; x: number; z: number; h: number }[] = [
   { g: 'pool', x: 170.11, z: 175.02, h: 2 }, { g: 'pool', x: 190.31, z: 184.91, h: 2 }, { g: 'pool', x: 188.12, z: 187.24, h: 2 },
   { g: 'courtyard', x: -16.35, z: 124.16, h: 4.41 }, { g: 'courtyard', x: -10.52, z: 141.0, h: 4.6 }, { g: 'courtyard', x: 43.2, z: 174.55, h: 4.63 },
 ];
-/** The shared garden's path border (peer 2026-12-07: "swap the low double-blob shrub ... for a proper plant model from
- * plants, same family as the nearby beds"). others_courtyard.glb carries 20 smooth double-sphere shrubs (Leaves 0/1/2,
- * 1.3 m long, 0.6 m high) in one row along the stone path, (0.0, 130.8) to (42.8, 168.5), every 2.25 / 1.98 m, long
- * axis 0.72 rad. They are hidden (loadExtraGroup) and two of the beds' own flowering perennials (plants.ts 'flower')
- * stand in each one's place, along its axis, each with its own variant, colour and turn. */
-export const COURTYARD_BEDS: { kind: 'flower'; v: number; x: number; z: number; h: number; rot: number; tint: number }[] = [];
-for (let i = 0; i < 20; i++) for (const s of [-1, 1]) {
-  const x = 0.03 + i * 2.2516 + s * 0.34 * Math.cos(0.721), z = 130.81 + i * 1.981 + s * 0.34 * Math.sin(0.721);
-  COURTYARD_BEDS.push({ kind: 'flower', v: (i * 2 + (s > 0 ? 1 : 0)) * 7 % 13, x, z, h: 0.62, rot: i * 2.3 + s, tint: (i * 37 + (s > 0 ? 61 : 0)) % 128 });
-}
-
 /** take the ball crowns (within 1.6 m of a spot, above -7.6) and their trunks (within 0.3 m) out of a mesh by making
  * those triangles empty; the same materials carry hedges and benches elsewhere, so only these triangles go */
 function dropBalls(m: THREE.Mesh, spots: { x: number; z: number }[], trunk: boolean) {
@@ -173,6 +162,16 @@ function dropBalls(m: THREE.Mesh, spots: { x: number; z: number }[], trunk: bool
 
 /** One group's GLB (others_<g>.glb) with its materials tuned; named extras_<g>. */
 export async function loadExtraGroup(loader: GLTFLoader, base: string, g: string): Promise<THREE.Object3D> {
+  if (g === 'courtyard') {
+    const { scene } = await loader.loadAsync(`${base}others/others_playgarden_s1.glb`);
+    scene.name = 'extras_courtyard';
+    scene.traverse(object => {
+      if (!(object instanceof THREE.Mesh)) return;
+      object.castShadow = object.material.name !== 'Play garden terrain';
+      object.receiveShadow = true;
+    });
+    return scene;
+  }
   const gl = await loader.loadAsync(`${base}others/others_${g}.glb`);
   const balls = BALL_TREES.filter((b) => b.g === g && g !== 'pool'); if (balls.length) gl.scene.updateMatrixWorld(true);
   gl.scene.traverse((o) => {
@@ -227,9 +226,6 @@ export async function loadExtraGroup(loader: GLTFLoader, base: string, g: string
     // the pool deck's 16 'S02POOL Track 00-07(.001)' (brushed stainless, 23 m, four with 60 cm spikes: Kaiser's "pool lines
     // on each side"); hidden in v13b too (2026-12-07). Their material is theirs alone
     if (g === 'pool' && !Array.isArray(m.material) && /^Brushed stainless tracks/.test(m.material.name || '')) m.visible = false;
-    // the shared garden's double-blob path shrubs give way to flowering perennials (COURTYARD_BEDS); its ball crowns
-    // are already empty (dropBalls), so every leaf triangle left in the file is one of those shrubs
-    if (g === 'courtyard' && (Array.isArray(m.material) ? m.material : [m.material]).some((x) => /^Leaves \d/.test(x.name || ''))) m.visible = false;
     // the pool's olive ball crowns give way to tree_small_02 (main.ts POOL_TREES, plants.ts)
     if (g === 'pool' && (Array.isArray(m.material) ? m.material : [m.material]).some((x) => /olive (foliage|trunk)/i.test(x.name || ''))) m.visible = false;
     m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
@@ -246,7 +242,6 @@ export async function loadExtraGroup(loader: GLTFLoader, base: string, g: string
     }
   }
   if (g === 'pool') poolPlanters(gl.scene);
-  if (g === 'courtyard') courtyardBoxes(gl.scene);
   gl.scene.name = `extras_${g}`;
   return gl.scene;
 }
@@ -312,42 +307,6 @@ function poolPlanters(root: THREE.Object3D) {
   tune(timber, false, 'pool'); tune(earth, false, 'pool');
   const g2 = g.clone(); g2.setIndex(keep); m.geometry = g2;
   part(side2, timber); if (top.length) part(top, earth);
-}
-
-/** The courtyard's flat "Dark metal" boxes (the top session's review of the planter/shrub proof, 2026-12-07). In the file
- * the one 'Dark metal' mesh also carries the sheds' roofs and gates. Two kinds of plain box drew as untextured pale
- * blue (the sky in a smooth dark top):
- * - ten 0.45 m blocks in pairs along the old shrub bed (on its axis, under the hidden blob shrubs): strays now that the
- *   bed is flowers, one read as a post on the path. Dropped.
- * - two 1 x 1.8 m boxes 0.65 m tall standing in the arena by its fence: the animals' troughs. Their own mesh in weathered
- *   thermo timber with grain (pbr.ts 'trough thermo timber'), closed like the file's box. */
-const TROUGHS: [number, number][] = [[41.2, 170.0], [21.35, 168.7]];
-function courtyardBoxes(root: THREE.Object3D) {
-  root.updateMatrixWorld(true); let dm: THREE.Mesh | null = null;
-  root.traverse((o) => { const m = o as THREE.Mesh; if (!dm && m.isMesh && !Array.isArray(m.material) && /^Dark metal/.test(m.material.name || '')) dm = m; });
-  if (!dm) return; const m = dm as THREE.Mesh; const g = m.geometry; const p = g.getAttribute('position'); if (!p || !g.index) return;
-  const a = g.index.array; const W = m.matrixWorld; const v = new THREE.Vector3();
-  const LX = 2.2516, LZ = 1.981, L2 = LX * LX + LZ * LZ;   // the bed's axis (COURTYARD_BEDS)
-  const keep: number[] = [], trough: number[] = []; let dropped = 0;
-  for (let t = 0; t < a.length; t += 3) {
-    let cx = 0, cy = 0, cz = 0;
-    for (let k = 0; k < 3; k++) { v.fromBufferAttribute(p, a[t + k]).applyMatrix4(W); cx += v.x / 3; cy += v.y / 3; cz += v.z / 3; }
-    const s = ((cx - 0.03) * LX + (cz - 130.81) * LZ) / L2;
-    const d = Math.hypot(cx - (0.03 + s * LX), cz - (130.81 + s * LZ));
-    if (cy < -8.0 && d < 0.4 && s > 0 && s < 20) { dropped++; continue; }
-    if (cy < -7.9 && TROUGHS.some(([x, z]) => Math.hypot(cx - x, cz - z) < 1.6)) { trough.push(a[t], a[t + 1], a[t + 2]); continue; }
-    keep.push(a[t], a[t + 1], a[t + 2]);
-  }
-  if (!dropped && !trough.length) return;
-  if (trough.length) {
-    // timber all round (a water top tried 2026-12-07 read as a blue or black lid on a closed box)
-    const pg = new THREE.BufferGeometry(); for (const [k, at] of Object.entries(g.attributes)) pg.setAttribute(k, at); pg.setIndex(trough);
-    pg.computeBoundingBox(); pg.computeBoundingSphere();
-    const mat = new THREE.MeshStandardMaterial({ name: 'Courtyard trough thermo timber', color: 0x5b4231, roughness: 0.8, metalness: 0 }); tune(mat, false, 'courtyard');
-    const pm = new THREE.Mesh(pg, mat); pm.name = `${m.name}_trough`; pm.matrix.copy(m.matrix); pm.matrixAutoUpdate = false;
-    pm.castShadow = true; pm.receiveShadow = true; m.parent?.add(pm);
-  }
-  const g2 = g.clone(); g2.setIndex(keep); m.geometry = g2;
 }
 
 /** skip: groups already loaded elsewhere (the bridge comes with the first view, main.ts) */

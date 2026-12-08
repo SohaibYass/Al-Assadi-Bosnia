@@ -1,7 +1,9 @@
+import { playGardenShrubs, playGardenTrees } from './playGarden';
+import { createFlowerBeds } from './flowerBeds';
 import { section1Trees } from './section1Trees';
 import { section3Trees } from './section3Trees';
 import * as THREE from 'three';
-import type { Estate } from './estate';
+import type { Estate, Plot, V2 } from './estate';
 import type { World } from './world';
 import { idle, loadPhoto } from './textures';
 import { gardenU } from './garden';
@@ -184,7 +186,7 @@ const plot35Trees: ExtraPlant[] = [
   { kind: 'tree', v: 1, x: -8, z: 24, h: 4.1, rot: 2.1 },
 ];
 
-const gardenTrees = [...plot35Trees, ...section1Trees, ...section3Trees];
+const gardenTrees = [...plot35Trees, ...section1Trees, ...section3Trees, ...playGardenTrees];
 
 const trunkRadius = (height: number) => Math.min(0.8, Math.max(0.35, height * 0.06));
 
@@ -205,13 +207,13 @@ export async function loadTrunks(base: string): Promise<[number, number, number]
 /** A plant added on the site only, on top of plants.bin (which stays as baked: the stills are made from it). */
 export interface ExtraPlant { kind: 'tree' | 'flower' | 'shrub'; v: number; x: number; z: number; h: number; rot: number; tint?: number }
 
-export async function createPlants(base: string, estate: Estate, world: World,
+export async function createPlants(base: string, estate: Estate, world: World, footprint: (plot: Plot) => V2[],
   heightAt: (x: number, z: number) => number | null, extra: ExtraPlant[] = [], nextBatch = idle): Promise<Plants> {
   const [buf, meta] = await Promise.all([
     fetch(`${base}../data/plants.bin`).then((r) => { if (!r.ok) throw new Error('plants.bin ' + r.status); return r.arrayBuffer(); }),
     fetch(`${base}plants/plants.json`).then((r) => { if (!r.ok) throw new Error('plants.json ' + r.status); return r.json() as Promise<Meta>; }),
   ]);
-  const additions = [...extra, ...gardenTrees];
+  const additions = [...extra, ...gardenTrees, ...playGardenShrubs];
   const a0 = new Int16Array(buf); const a = new Int16Array(a0.length + additions.length * 6); a.set(a0);
   additions.forEach((e, i) => {   // the same record as plants.bin: kind, variant (+ tint << 8), x, z (cm/2 from CX, CZ), rot, scale
     const o = a0.length + i * 6; a[o] = KINDS.indexOf(e.kind); a[o + 1] = e.v | ((e.tint ?? 64) << 8);
@@ -224,10 +226,25 @@ export async function createPlants(base: string, estate: Estate, world: World,
     const t = await loadPhoto(`${base}plants/${k}.webp`, aniso, THREE.ClampToEdgeWrapping); maps.set(k, t);
   }));
   const group = new THREE.Group(); group.name = 'plants';
+  const contactTexture = blobTexture();
+  const fixed = [];
+  for (let i = 0; i < a.length; i += 6) {
+    const kind = KINDS[a[i]];
+    if (kind === 'pot' || kind === 'tree' || kind === 'conifer') {
+      fixed.push({ x: a[i + 2] / 50 + CX, z: a[i + 3] / 50 + CZ, radius: kind === 'pot' ? 0.32 : 0.5 });
+    }
+  }
+  const beds = await createFlowerBeds(estate, footprint, fixed, heightAt, contactTexture, nextBatch);
+  beds.update(world.camera.position);
+  group.add(beds.group);
   // sort the plants into (kind, variant)
   const lists = new Map<string, number[]>();
   for (let i = 0; i < n; i++) {
     const k = KINDS[a[i * 6]]; const vs = meta.kinds[k]?.length ?? 0; if (!vs) continue;
+    if (k === 'flower' || k === 'shrub' || k === 'grass') {
+      const x = a[i * 6 + 2] / 50 + CX, z = a[i * 6 + 3] / 50 + CZ;
+      if (beds.replaces(x, z, k)) continue;
+    }
     const v = (a[i * 6 + 1] & 255) % vs; const key = k + ':' + v;
     (lists.get(key) ?? lists.set(key, []).get(key)!).push(i);
   }
@@ -269,7 +286,7 @@ export async function createPlants(base: string, estate: Estate, world: World,
     const sd = world.sunDir; const hor = new THREE.Vector2(sd.x, sd.z); const tan = hor.length() / Math.max(0.2, -sd.y); hor.normalize();
     const ang = Math.atan2(hor.y, hor.x);
     const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
-    const mat = new THREE.MeshBasicMaterial({ map: blobTexture(), color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false,
+    const mat = new THREE.MeshBasicMaterial({ map: contactTexture, color: 0x000000, transparent: true, opacity: 0.34, depthWrite: false,
       toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const im = new THREE.InstancedMesh(geo, mat, trees.length); im.name = 'plants_shadow'; im.renderOrder = 1;
     const qq = new THREE.Quaternion().setFromAxisAngle(up, -ang);
@@ -284,6 +301,7 @@ export async function createPlants(base: string, estate: Estate, world: World,
   return {
     group,
     update(cam, t) {
+      beds.update(cam);
       plantU.uTime.value = t; plantU.uCam.value.copy(cam);
       // kinds that have faded out entirely are not drawn at all (the estate view costs nothing for the beds)
       for (const ch of group.children) {

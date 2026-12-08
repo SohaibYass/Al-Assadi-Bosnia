@@ -10,7 +10,7 @@ import { addWalkCut } from './walkcut';
 export interface GroundOpts {
   base: string; box: [number, number, number, number, number]; renderer: THREE.WebGLRenderer;
   /** ground that must be flat lawn: vertices inside these outlines (three xz) higher than y + 0.4 m go down to y */
-  flat?: { polys: [number, number][][]; y: number };
+  flat?: { polys: [number, number][][]; y: number; levelParcel?: [number, number][] };
   /** phones (row 62): the sharp 2048 tiles are decoded at this width (1024: 5.6 MB of GPU memory a tile instead of 22) */
   tileMax?: number;
   /** row 64: only these tiles (r{r}_c{c}); the rest lie wholly past the estate edge and are never loaded (shell.ts) */
@@ -49,7 +49,7 @@ export async function createGround(loader: GLTFLoader, o: GroundOpts, onProgress
     if (!mesh) return;
     mesh.updateMatrixWorld(true);
     const geo = mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld);
-    if (o.flat) flatten(geo, o.flat.polys, o.flat.y);
+    if (o.flat) flatten(geo, o.flat.polys, o.flat.y, o.flat.levelParcel);
     const mat = new THREE.MeshBasicMaterial({ map: crop(overview, r, c), toneMapped: false, side: THREE.DoubleSide });   // double: the edge curtain below
     addWater(mat, [X0, -(Y0 + T * NY), X0 + T * NX, -Y0]);
     addWalkCut(mat);   // row 64: on foot the ground ends at the estate edge (walkcut.ts)
@@ -172,7 +172,7 @@ function flightGrid(geometry: THREE.BufferGeometry): THREE.BufferGeometry | null
  * parts were taken as ground: under the restaurant it rose up to 9.5 m in dark spikes that showed round and through the
  * building (Kaiser, 2026-12-06), with smaller bumps under the pool house and the courtyard building. A scan of every
  * plot found nothing else. Inside the shared plots the true ground is the lawn, so those vertices go back to it. */
-function flatten(geo: THREE.BufferGeometry, polys: [number, number][][], y: number) {
+function flatten(geo: THREE.BufferGeometry, polys: [number, number][][], y: number, levelParcel?: [number, number][]) {
   const p = geo.getAttribute('position') as THREE.BufferAttribute; let n = 0;
   const boxes = polys.map((q) => { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     for (const [x, z] of q) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } return [x0, z0, x1, z1]; });
@@ -182,9 +182,9 @@ function flatten(geo: THREE.BufferGeometry, polys: [number, number][][], y: numb
     } return c;
   };
   for (let i = 0; i < p.count; i++) {
-    const vy = p.getY(i); if (vy <= y + 0.4) continue;
+    const vy = p.getY(i); if (vy <= y) continue;
     const x = p.getX(i), z = p.getZ(i);
-    if (polys.some((q, k) => { const b = boxes[k]; return x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3] && inside(x, z, q); })) { p.setY(i, y); n++; }
+    if (polys.some((q, k) => { const b = boxes[k]; return (q === levelParcel || vy > y + 0.4) && x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3] && inside(x, z, q); })) { p.setY(i, y); n++; }
   }
   if (n) { p.needsUpdate = true; geo.computeBoundingBox(); geo.computeBoundingSphere(); }
 }

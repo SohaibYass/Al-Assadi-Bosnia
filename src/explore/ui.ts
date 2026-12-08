@@ -1,3 +1,4 @@
+import { playGardenId, playGardenCenter, playGardenEntrance } from './playGarden';
 import * as THREE from 'three';
 import type { Hover } from './hover';
 import type { Estate, Plot, V2 } from './estate';
@@ -73,7 +74,7 @@ export function createUI() {
       let dr = Infinity;
       for (const r of e.river ?? []) for (const [x, z] of p.outline) dr = Math.min(dr, segDist(x, z, r));
       const d = (k: string) => (am[k] ? Math.hypot(p.center[0] - am[k][0], p.center[2] - am[k][2]) : Infinity);
-      near[p.id] = { river: dr < 30, pool: d('pool') < 130, playground: d('playground') < 130 };
+      near[p.id] = { river: dr < 30, pool: d('pool') < 130, playground: Math.min(d('playground'), Math.hypot(p.center[0] - playGardenCenter[0], p.center[2] - playGardenCenter[1])) < 130 };
     }
   }
 
@@ -665,6 +666,7 @@ export function createUI() {
     app.ov.cancelFlight();
     // finder highlights (ghost houses, outlines) are for the map: off at eye height, back on afterwards
     walkHl = pinDim; if (walkHl) { app.houses.setHighlight(null); if (matchMesh) matchMesh.visible = false; }
+    if (returnPlot?.id === playGardenId) setSelection(null);
     setMode('walk'); sharpFor(x - 80, z - 80, x + 80, z + 80);
     $('walkhud').hidden = false; whereId = '';
     const coarse = matchMedia('(pointer: coarse)').matches;
@@ -789,7 +791,7 @@ export function createUI() {
   async function walkPlot(p: Plot) {
     if (!app) return;
     await Promise.race([app.walk.trunksReady, new Promise((r) => setTimeout(r, 1500))]);   // never stand inside a tree
-    const s = streetSpot(p) ?? houseSpot(p); if (!s) return;
+    const s = p.id === playGardenId ? playGardenEntrance : streetSpot(p) ?? houseSpot(p); if (!s) return;
     if (p.type) void app.houses.loadDetail(p.type).catch(() => toast('The detailed house could not load. The simple model stays visible.'));
     startWalk(s.x, s.z, s.yaw, s.pitch, `walk=${p.id}`);
   }
