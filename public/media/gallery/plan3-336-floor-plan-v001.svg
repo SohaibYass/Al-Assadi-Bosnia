@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1250" viewBox="0 0 2000 1250">
+<rect width="2000" height="1250" fill="#fcfbf7"/>
+<text x="70.00" y="72.00" font-family="Arial, sans-serif" font-size="36" font-weight="bold" text-anchor="start" fill="#263d37">Valora Mountain Estate and Resort</text>
+<text x="70.00" y="124.00" font-family="Arial, sans-serif" font-size="30" font-weight="normal" text-anchor="start" fill="#263d37">04 Plan3-336 | Ground-floor plan</text>
+<rect x="1490.00" y="40.00" width="440.00" height="88.00" fill="#f0e8d8" stroke="none" stroke-width="1"/>
+<text x="1710.00" y="75.00" font-family="Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#263d37">PROPOSED DIMENSIONS</text>
+<text x="1710.00" y="108.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#263d37">Gallery-based concept. All values in metres.</text>
+<line x1="70.00" y1="156.00" x2="1930.00" y2="156.00" stroke="#b08c47" stroke-width="2"/>
+<polygon points="260.00,255.00 980.00,255.00 980.00,723.00 260.00,723.00 260.00,255.00" fill="#e8e4d8" stroke="#263d37" stroke-width="2"/>
+<polygon points="278.00,273.00 278.00,705.00 962.00,705.00 962.00,273.00 278.00,273.00" fill="#ffffff" stroke="#263d37" stroke-width="1"/>
+<line x1="756.80" y1="273.00" x2="756.80" y2="705.00" stroke="#263d37" stroke-width="8.64"/>
+<line x1="512.00" y1="273.00" x2="512.00" y2="399.00" stroke="#263d37" stroke-width="8.64"/>
+<line x1="512.00" y1="399.00" x2="756.80" y2="399.00" stroke="#263d37" stroke-width="8.64"/>
+<line x1="512.00" y1="319.80" x2="512.00" y2="377.40" stroke="#ffffff" stroke-width="11.64"/>
+<line x1="512.00" y1="319.80" x2="454.40" y2="319.80" stroke="#263d37" stroke-width="1.6"/>
+<path d="M 512.0,377.40000000000003 A 57.6,57.6 0 0 1 454.4,319.8" fill="none" stroke="#65706a" stroke-width="1.2"/>
+<text x="442.40" y="353.60" font-family="Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="end" fill="#263d37">D02</text>
+<line x1="756.80" y1="582.60" x2="756.80" y2="640.20" stroke="#ffffff" stroke-width="11.64"/>
+<line x1="756.80" y1="582.60" x2="814.40" y2="582.60" stroke="#263d37" stroke-width="1.6"/>
+<path d="M 756.8,640.1999999999999 A 57.6,57.6 0 0 0 814.4,582.5999999999999" fill="none" stroke="#65706a" stroke-width="1.2"/>
+<text x="768.80" y="662.20" font-family="Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="start" fill="#263d37">D03</text>
+<rect x="523.52" y="280.20" width="64.80" height="64.80" fill="#f1f7f8" stroke="#397e92" stroke-width="1"/>
+<line x1="523.52" y1="280.20" x2="588.32" y2="345.00" stroke="#397e92" stroke-width="1"/>
+<rect x="703.52" y="281.64" width="36.00" height="27.36" fill="none" stroke="#397e92" stroke-width="1"/>
+<ellipse cx="721.52" cy="295.32" rx="12" ry="8" fill="none" stroke="#397e92"/>
+<rect x="650.24" y="281.64" width="30.24" height="12.96" fill="none" stroke="#397e92" stroke-width="1"/>
+<ellipse cx="665.36" cy="311.16" rx="13" ry="20" fill="none" stroke="#397e92"/>
+<text x="634.40" y="360.84" font-family="Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#263d37">Shower room</text>
+<text x="634.40" y="388.84" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#65706a">3.28 × 1.69 m clear</text>
+<text x="861.56" y="514.20" font-family="Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#263d37">Bedroom</text>
+<text x="861.56" y="542.20" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#65706a">2.79 × 6.00 m clear</text>
+<text x="512.00" y="543.00" font-family="Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#263d37">Living / kitchen / dining</text>
+<text x="512.00" y="573.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#65706a">Open plan. Bathroom at rear centre.</text>
+<line x1="269.00" y1="298.20" x2="269.00" y2="406.20" stroke="#ffffff" stroke-width="20.0"/>
+<line x1="279.00" y1="298.20" x2="279.00" y2="406.20" stroke="#397e92" stroke-width="1.6"/>
+<line x1="259.00" y1="298.20" x2="259.00" y2="406.20" stroke="#397e92" stroke-width="1.6"/>
+<line x1="272.00" y1="298.20" x2="272.00" y2="406.20" stroke="#397e92" stroke-width="1.5"/>
+<line x1="266.00" y1="298.20" x2="266.00" y2="406.20" stroke="#397e92" stroke-width="1.5"/>
+<line x1="279.00" y1="298.20" x2="259.00" y2="298.20" stroke="#397e92" stroke-width="2"/>
+<line x1="279.00" y1="406.20" x2="259.00" y2="406.20" stroke="#397e92" stroke-width="2"/>
+<text x="247.00" y="352.20" font-family="Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#397e92">W01</text>
+<line x1="269.00" y1="420.60" x2="269.00" y2="528.60" stroke="#ffffff" stroke-width="20.0"/>
+<line x1="279.00" y1="420.60" x2="279.00" y2="528.60" stroke="#397e92" stroke-width="1.6"/>
+<line x1="259.00" y1="420.60" x2="259.00" y2="528.60" stroke="#397e92" stroke-width="1.6"/>
+<line x1="272.00" y1="420.60" x2="272.00" y2="528.60" stroke="#397e92" stroke-width="1.5"/>
+<line x1="266.00" y1="420.60" x2="266.00" y2="528.60" stroke="#397e92" stroke-width="1.5"/>
+<line x1="279.00" y1="420.60" x2="259.00" y2="420.60" stroke="#397e92" stroke-width="2"/>
+<line x1="279.00" y1="528.60" x2="259.00" y2="528.60" stroke="#397e92" stroke-width="2"/>
+<text x="247.00" y="474.60" font-family="Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#397e92">W02</text>
+<line x1="269.00" y1="543.00" x2="269.00" y2="651.00" stroke="#ffffff" stroke-width="20.0"/>
+<line x1="279.00" y1="543.00" x2="279.00" y2="651.00" stroke="#397e92" stroke-width="1.6"/>
+<line x1="259.00" y1="543.00" x2="259.00" y2="651.00" stroke="#397e92" stroke-width="1.6"/>
+<line x1="272.00" y1="543.00" x2="272.00" y2="651.00" stroke="#397e92" stroke-width="1.5"/>
+<line x1="266.00" y1="543.00" x2="266.00" y2="651.00" stroke="#397e92" stroke-width="1.5"/>
+<line x1="279.00" y1="543.00" x2="259.00" y2="543.00" stroke="#397e92" stroke-width="2"/>
+<line x1="279.00" y1="651.00" x2="259.00" y2="651.00" stroke="#397e92" stroke-width="2"/>
+<text x="247.00" y="597.00" font-family="Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#397e92">W03</text>
+<line x1="569.60" y1="714.00" x2="620.00" y2="714.00" stroke="#ffffff" stroke-width="20.0"/>
+<line x1="569.60" y1="704.00" x2="620.00" y2="704.00" stroke="#397e92" stroke-width="1.6"/>
+<line x1="569.60" y1="724.00" x2="620.00" y2="724.00" stroke="#397e92" stroke-width="1.6"/>
+<line x1="569.60" y1="711.00" x2="620.00" y2="711.00" stroke="#397e92" stroke-width="1.5"/>
+<line x1="569.60" y1="717.00" x2="620.00" y2="717.00" stroke="#397e92" stroke-width="1.5"/>
+<line x1="569.60" y1="704.00" x2="569.60" y2="724.00" stroke="#397e92" stroke-width="2"/>
+<line x1="620.00" y1="704.00" x2="620.00" y2="724.00" stroke="#397e92" stroke-width="2"/>
+<text x="594.80" y="736.00" font-family="Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#397e92">W04</text>
+<line x1="666.80" y1="714.00" x2="717.20" y2="714.00" stroke="#ffffff" stroke-width="20.0"/>
+<line x1="666.80" y1="704.00" x2="717.20" y2="704.00" stroke="#397e92" stroke-width="1.6"/>
+<line x1="666.80" y1="724.00" x2="717.20" y2="724.00" stroke="#397e92" stroke-width="1.6"/>
+<line x1="666.80" y1="711.00" x2="717.20" y2="711.00" stroke="#397e92" stroke-width="1.5"/>
+<line x1="666.80" y1="717.00" x2="717.20" y2="717.00" stroke="#397e92" stroke-width="1.5"/>
+<line x1="666.80" y1="704.00" x2="666.80" y2="724.00" stroke="#397e92" stroke-width="2"/>
+<line x1="717.20" y1="704.00" x2="717.20" y2="724.00" stroke="#397e92" stroke-width="2"/>
+<text x="692.00" y="736.00" font-family="Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#397e92">W05</text>
+<line x1="764.00" y1="714.00" x2="814.40" y2="714.00" stroke="#ffffff" stroke-width="20.0"/>
+<line x1="764.00" y1="704.00" x2="814.40" y2="704.00" stroke="#397e92" stroke-width="1.6"/>
+<line x1="764.00" y1="724.00" x2="814.40" y2="724.00" stroke="#397e92" stroke-width="1.6"/>
+<line x1="764.00" y1="711.00" x2="814.40" y2="711.00" stroke="#397e92" stroke-width="1.5"/>
+<line x1="764.00" y1="717.00" x2="814.40" y2="717.00" stroke="#397e92" stroke-width="1.5"/>
+<line x1="764.00" y1="704.00" x2="764.00" y2="724.00" stroke="#397e92" stroke-width="2"/>
+<line x1="814.40" y1="704.00" x2="814.40" y2="724.00" stroke="#397e92" stroke-width="2"/>
+<text x="789.20" y="736.00" font-family="Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#397e92">W06</text>
+<line x1="861.20" y1="714.00" x2="911.60" y2="714.00" stroke="#ffffff" stroke-width="20.0"/>
+<line x1="861.20" y1="704.00" x2="911.60" y2="704.00" stroke="#397e92" stroke-width="1.6"/>
+<line x1="861.20" y1="724.00" x2="911.60" y2="724.00" stroke="#397e92" stroke-width="1.6"/>
+<line x1="861.20" y1="711.00" x2="911.60" y2="711.00" stroke="#397e92" stroke-width="1.5"/>
+<line x1="861.20" y1="717.00" x2="911.60" y2="717.00" stroke="#397e92" stroke-width="1.5"/>
+<line x1="861.20" y1="704.00" x2="861.20" y2="724.00" stroke="#397e92" stroke-width="2"/>
+<line x1="911.60" y1="704.00" x2="911.60" y2="724.00" stroke="#397e92" stroke-width="2"/>
+<text x="886.40" y="736.00" font-family="Arial, sans-serif" font-size="17" font-weight="normal" text-anchor="middle" fill="#397e92">W07</text>
+<rect x="260.00" y="723.00" width="720.00" height="97.20" fill="#f5f0e6" stroke="#b08c47" stroke-width="1.3"/>
+<text x="620.00" y="771.60" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="middle" fill="#65706a">Front timber terrace</text>
+<text x="620.00" y="794.60" font-family="Arial, sans-serif" font-size="15" font-weight="normal" text-anchor="middle" fill="#65706a">Excluded from 65 m²</text>
+<line x1="404.00" y1="714.00" x2="476.00" y2="714.00" stroke="#ffffff" stroke-width="21.0"/>
+<line x1="404.00" y1="705.00" x2="404.00" y2="633.00" stroke="#263d37" stroke-width="2"/>
+<path d="M 476.0,705.0 A 72.0,72.0 0 0 0 404.0,633.0" fill="none" stroke="#65706a" stroke-width="1.3"/>
+<text x="440.00" y="741.00" font-family="Arial, sans-serif" font-size="16" font-weight="normal" text-anchor="middle" fill="#263d37">D01</text>
+<line x1="260.00" y1="255.00" x2="260.00" y2="199.56" stroke="#65706a" stroke-width="1"/>
+<line x1="980.00" y1="255.00" x2="980.00" y2="199.56" stroke="#65706a" stroke-width="1"/>
+<line x1="260.00" y1="204.60" x2="980.00" y2="204.60" stroke="#65706a" stroke-width="1"/>
+<line x1="255.00" y1="210.60" x2="265.00" y2="198.60" stroke="#65706a" stroke-width="1.5"/>
+<line x1="975.00" y1="210.60" x2="985.00" y2="198.60" stroke="#65706a" stroke-width="1.5"/>
+<text x="620.00" y="195.60" font-family="Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#263d37">10.00</text>
+<line x1="260.00" y1="255.00" x2="204.56" y2="255.00" stroke="#65706a" stroke-width="1"/>
+<line x1="260.00" y1="723.00" x2="204.56" y2="723.00" stroke="#65706a" stroke-width="1"/>
+<line x1="209.60" y1="255.00" x2="209.60" y2="723.00" stroke="#65706a" stroke-width="1"/>
+<line x1="203.60" y1="260.00" x2="215.60" y2="250.00" stroke="#65706a" stroke-width="1.5"/>
+<line x1="203.60" y1="728.00" x2="215.60" y2="718.00" stroke="#65706a" stroke-width="1.5"/>
+<text x="197.60" y="489.00" font-family="Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#263d37" transform="rotate(-90 197.6 489.0)">6.50</text>
+<line x1="260.00" y1="820.20" x2="260.00" y2="851.16" stroke="#65706a" stroke-width="1"/>
+<line x1="980.00" y1="820.20" x2="980.00" y2="851.16" stroke="#65706a" stroke-width="1"/>
+<line x1="260.00" y1="856.20" x2="980.00" y2="856.20" stroke="#65706a" stroke-width="1"/>
+<line x1="255.00" y1="862.20" x2="265.00" y2="850.20" stroke="#65706a" stroke-width="1.5"/>
+<line x1="975.00" y1="862.20" x2="985.00" y2="850.20" stroke="#65706a" stroke-width="1.5"/>
+<text x="620.00" y="847.20" font-family="Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#263d37">10.00 terrace width</text>
+<line x1="980.00" y1="723.00" x2="1010.96" y2="723.00" stroke="#65706a" stroke-width="1"/>
+<line x1="980.00" y1="820.20" x2="1010.96" y2="820.20" stroke="#65706a" stroke-width="1"/>
+<line x1="1016.00" y1="723.00" x2="1016.00" y2="820.20" stroke="#65706a" stroke-width="1"/>
+<line x1="1010.00" y1="728.00" x2="1022.00" y2="718.00" stroke="#65706a" stroke-width="1.5"/>
+<line x1="1010.00" y1="825.20" x2="1022.00" y2="815.20" stroke="#65706a" stroke-width="1.5"/>
+<text x="1004.00" y="771.60" font-family="Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="middle" fill="#263d37" transform="rotate(-90 1004.0 771.5999999999999)">1.35 terrace</text>
+<line x1="1210.00" y1="190.00" x2="1210.00" y2="1110.00" stroke="#d7c7a8" stroke-width="1.5"/>
+<text x="1260.00" y="221.00" font-family="Arial, sans-serif" font-size="24" font-weight="bold" text-anchor="start" fill="#263d37">AREA &amp; DIMENSIONS</text>
+<text x="1260.00" y="263.00" font-family="Arial, sans-serif" font-size="38" font-weight="bold" text-anchor="start" fill="#263d37">65.00 m²</text>
+<text x="1260.00" y="297.00" font-family="Arial, sans-serif" font-size="21" font-weight="normal" text-anchor="start" fill="#263d37">Gross footprint target. Includes exterior walls.</text>
+<text x="1260.00" y="328.00" font-family="Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#263d37">10.00 × 6.50 m house. Terrace area excluded.</text>
+<text x="1260.00" y="359.00" font-family="Arial, sans-serif" font-size="20" font-weight="normal" text-anchor="start" fill="#65706a">Internal clear area is smaller than 65 m².</text>
+<text x="1260.00" y="405.00" font-family="Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="start" fill="#263d37">WINDOW SCHEDULE</text>
+<text x="1260.00" y="435.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#65706a">ID</text>
+<text x="1328.00" y="435.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#65706a">Width × height</text>
+<text x="1550.00" y="435.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#65706a">Position</text>
+<text x="1260.00" y="466.00" font-family="Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#397e92">W01</text>
+<text x="1328.00" y="466.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#263d37">1.50 × 2.40</text>
+<text x="1550.00" y="466.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#263d37">Glazed end, panel 1</text>
+<text x="1260.00" y="496.00" font-family="Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#397e92">W02</text>
+<text x="1328.00" y="496.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#263d37">1.50 × 2.40</text>
+<text x="1550.00" y="496.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#263d37">Glazed end, panel 2</text>
+<text x="1260.00" y="526.00" font-family="Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#397e92">W03</text>
+<text x="1328.00" y="526.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#263d37">1.50 × 2.40</text>
+<text x="1550.00" y="526.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#263d37">Glazed end, panel 3</text>
+<text x="1260.00" y="556.00" font-family="Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#397e92">W04</text>
+<text x="1328.00" y="556.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#263d37">0.70 × 1.35</text>
+<text x="1550.00" y="556.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#263d37">Entrance facade 1</text>
+<text x="1260.00" y="586.00" font-family="Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#397e92">W05</text>
+<text x="1328.00" y="586.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#263d37">0.70 × 1.35</text>
+<text x="1550.00" y="586.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#263d37">Entrance facade 2</text>
+<text x="1260.00" y="616.00" font-family="Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#397e92">W06</text>
+<text x="1328.00" y="616.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#263d37">0.70 × 1.35</text>
+<text x="1550.00" y="616.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#263d37">Entrance facade 3</text>
+<text x="1260.00" y="646.00" font-family="Arial, sans-serif" font-size="19" font-weight="bold" text-anchor="start" fill="#397e92">W07</text>
+<text x="1328.00" y="646.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#263d37">0.70 × 1.35</text>
+<text x="1550.00" y="646.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#263d37">Entrance facade 4</text>
+<text x="1260.00" y="710.00" font-family="Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="start" fill="#263d37">DOOR OPENINGS</text>
+<text x="1260.00" y="744.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#263d37">D01    1.00 × 2.10 m    Entrance</text>
+<text x="1260.00" y="773.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#263d37">D02    0.80 × 2.10 m    Internal</text>
+<text x="1260.00" y="802.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#263d37">D03    0.80 × 2.10 m    Internal</text>
+<text x="1260.00" y="855.00" font-family="Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="start" fill="#263d37">DRAWING KEY</text>
+<line x1="1260.00" y1="888.00" x2="1308.00" y2="888.00" stroke="#263d37" stroke-width="9"/>
+<text x="1328.00" y="894.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#263d37">Wall. Exterior 0.25 m, partition 0.12 m.</text>
+<line x1="1260.00" y1="920.00" x2="1308.00" y2="920.00" stroke="#397e92" stroke-width="3"/>
+<text x="1328.00" y="926.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#263d37">Window. Width and height in schedule.</text>
+<text x="1260.00" y="965.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#65706a">Room dimensions are clear wall-to-wall values.</text>
+<text x="1260.00" y="995.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#65706a">Door swings and fixed bathroom fixtures shown.</text>
+<text x="1260.00" y="1025.00" font-family="Arial, sans-serif" font-size="18" font-weight="normal" text-anchor="start" fill="#65706a">No movable furniture. No assumed site orientation.</text>
+<line x1="70.00" y1="1150.00" x2="1930.00" y2="1150.00" stroke="#b08c47" stroke-width="2"/>
+<text x="70.00" y="1189.00" font-family="Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="start" fill="#263d37">CONCEPT FLOOR PLAN. All dimensions and openings are proposed. Confirm against the final house design.</text>
+<text x="70.00" y="1220.00" font-family="Arial, sans-serif" font-size="19" font-weight="normal" text-anchor="start" fill="#65706a">One floor. Gross footprint includes exterior walls. Internal room sizes are clear dimensions. Porch and terrace areas are excluded.</text>
+</svg>

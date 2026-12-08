@@ -14,6 +14,14 @@
     "alt": "Roof-off view of a one-bedroom cottage with a curved bay seat, open kitchen and dining area, and a separate bathroom"
   },
   {
+    "src": "timber-stone-floor-plan-v001.svg",
+    "thumbnail": "timber-stone-floor-plan-v001-preview.webp",
+    "fit": "contain",
+    "size": "wide",
+    "caption": "01 Timber & Stone. Proposed floor plan",
+    "alt": "01 Timber & Stone. Proposed floor plan without movable furniture, showing proposed room dimensions, doors, windows and a window size schedule. 65 square metre gross footprint target."
+  },
+  {
     "src": "country-design-sheet-v002.webp",
     "fit": "contain",
     "caption": "02 Country, 65 m² on one floor. Design sketch",
@@ -28,6 +36,14 @@
     "alt": "Proposed Country interior with a wider rectangular footprint, open kitchen living and dining space on the left, and a separate bedroom and shower room on the right"
   },
   {
+    "src": "country-floor-plan-v001.svg",
+    "thumbnail": "country-floor-plan-v001-preview.webp",
+    "fit": "contain",
+    "size": "wide",
+    "caption": "02 Country. Proposed floor plan",
+    "alt": "02 Country. Proposed floor plan without movable furniture, showing proposed room dimensions, doors, windows and a window size schedule. 65 square metre gross footprint target."
+  },
+  {
     "src": "plan3-336-design-sheet-v002.webp",
     "fit": "contain",
     "caption": "04 Plan3-336, 65 m² on one floor. Design sketch",
@@ -40,6 +56,14 @@
     "fit": "contain",
     "caption": "04 Plan3-336. Proposed interior layout",
     "alt": "Proposed Plan3-336 interior with a wider rectangular footprint, straight left wall, sitting area, central kitchen and dining table, separate bedroom and shower room, and front terrace"
+  },
+  {
+    "src": "plan3-336-floor-plan-v001.svg",
+    "thumbnail": "plan3-336-floor-plan-v001-preview.webp",
+    "fit": "contain",
+    "size": "wide",
+    "caption": "04 Plan3-336. Proposed floor plan",
+    "alt": "04 Plan3-336. Proposed floor plan without movable furniture, showing proposed room dimensions, doors, windows and a window size schedule. 65 square metre gross footprint target."
   },
   {
     "src": "../sketches/pool_sheet.webp",
@@ -64,6 +88,22 @@
     "thumbnail": "restaurant-front-preview.webp",
     "caption": "Section 02 restaurant. Earlier design concept",
     "alt": "Two-storey restaurant with two roof dormers and umbrella-shaded outdoor tables facing the street"
+  },
+  {
+    "src": "restaurant-ground-floor-plan-v001.svg",
+    "thumbnail": "restaurant-ground-floor-plan-v001-preview.webp",
+    "fit": "contain",
+    "size": "wide",
+    "caption": "Restaurant. Ground floor plan",
+    "alt": "Proposed restaurant ground floor with an equipped kitchen, separate delivery entrance, service pass, dining, guest WC, stairs and front terrace."
+  },
+  {
+    "src": "restaurant-first-floor-plan-v001.svg",
+    "thumbnail": "restaurant-first-floor-plan-v001-preview.webp",
+    "fit": "contain",
+    "size": "wide",
+    "caption": "Restaurant. First floor plan",
+    "alt": "Proposed restaurant first floor with additional dining, guest WC and the connecting stair."
   },
   {
     "src": "play-garden-sketch.webp",
