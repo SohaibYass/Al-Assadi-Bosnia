@@ -74,8 +74,9 @@ section.block { padding-block: clamp(var(--s-7), 12vw, var(--s-9)); }
 .page-head p { color: var(--ink-2); margin-top: var(--s-3); }
 .gal { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--s-3); padding-bottom: var(--s-8); }
 .gal figure { margin: 0; border-radius: var(--r-card); overflow: hidden; background: var(--plaster); grid-column: span 6; aspect-ratio: 3 / 2; position: relative; }
-.gal figure.wide { grid-column: span 12; aspect-ratio: 21 / 9; }
+.gal figure.wide { grid-column: span 12; aspect-ratio: 16 / 9; }
 .gal figure.third { grid-column: span 4; aspect-ratio: 4 / 5; }
+.gal figure.third.contain { aspect-ratio: 3 / 2; }
 .gal img { width: 100%; height: 100%; object-fit: cover; }
 .gal figure.contain img { object-fit: contain; background: white; }
 .gal figcaption { pointer-events: none; position: absolute; left: var(--s-3); bottom: var(--s-3); padding: 6px 12px; border-radius: var(--r-control); background: rgba(241, 237, 228, 0.92); font-size: var(--t-xs); }

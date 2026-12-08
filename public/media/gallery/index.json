@@ -1,25 +1,81 @@
 [
- {
-  "src": "terrace.webp",
-  "alt": "The view from the terrace of a Cedar and glass house, over the gardens next door",
-  "size": ""
- },
- {
-  "src": "street.webp",
-  "alt": "At the garden gate of a Stone and clay house in Section 2",
-  "size": ""
- },
- {
-  "src": "../sketches/house65_plan336.webp",
-  "fit": "contain",
-  "caption": "04 Plan3-336, 65 m² on one floor. Design sketch",
-  "alt": "Single-storey house with a glazed gable, stone chimney and timber terrace"
- },
- {
-  "src": "plan3-336-interior.webp",
-  "thumbnail": "plan3-336-interior-preview.webp",
-  "fit": "contain",
-  "caption": "04 Plan3-336. Proposed interior layout",
-  "alt": "Roof-off view of Plan3-336 with living room seating behind the glazed gable, a timber terrace, central dining area and bedroom in the right wing"
- }
+  {
+    "src": "timber-stone-design-sheet-v002.webp",
+    "fit": "contain",
+    "caption": "01 Timber & Stone, 65 m² on one floor. Design sketch",
+    "alt": "Timber and Stone concept sheet with perspective, elevations, 65 square metre target, one floor and materials",
+    "thumbnail": "timber-stone-design-sheet-v002-preview.webp"
+  },
+  {
+    "src": "timber-stone-interior.webp",
+    "thumbnail": "timber-stone-interior-preview.webp",
+    "fit": "contain",
+    "caption": "01 Timber & Stone. Proposed interior layout",
+    "alt": "Roof-off view of a one-bedroom cottage with a curved bay seat, open kitchen and dining area, and a separate bathroom"
+  },
+  {
+    "src": "country-design-sheet-v002.webp",
+    "fit": "contain",
+    "caption": "02 Country, 65 m² on one floor. Design sketch",
+    "alt": "02 Country concept sheet with perspective and elevations, 65 square metre target house area, one floor, rectangular footprint and material information",
+    "thumbnail": "country-design-sheet-v002-preview.webp"
+  },
+  {
+    "src": "country-interior-rectangular-v002.webp",
+    "thumbnail": "country-interior-rectangular-v002-preview.webp",
+    "fit": "contain",
+    "caption": "02 Country. Proposed interior layout",
+    "alt": "Proposed Country interior with a wider rectangular footprint, open kitchen living and dining space on the left, and a separate bedroom and shower room on the right"
+  },
+  {
+    "src": "plan3-336-design-sheet-v002.webp",
+    "fit": "contain",
+    "caption": "04 Plan3-336, 65 m² on one floor. Design sketch",
+    "alt": "Plan3-336 concept sheet with perspective, glazed and entrance elevations, 65 square metre target, one floor and materials",
+    "thumbnail": "plan3-336-design-sheet-v002-preview.webp"
+  },
+  {
+    "src": "plan3-336-interior-rectangular-v005.webp",
+    "thumbnail": "plan3-336-interior-rectangular-v005-preview.webp",
+    "fit": "contain",
+    "caption": "04 Plan3-336. Proposed interior layout",
+    "alt": "Proposed Plan3-336 interior with a wider rectangular footprint, straight left wall, sitting area, central kitchen and dining table, separate bedroom and shower room, and front terrace"
+  },
+  {
+    "src": "../sketches/pool_sheet.webp",
+    "fit": "contain",
+    "caption": "Section 02 pool. Design sketch",
+    "alt": "Pool design sheet showing summer opening, winter enclosure and a top view"
+  },
+  {
+    "src": "pool-terrace.webp",
+    "thumbnail": "pool-terrace-preview.webp",
+    "caption": "Section 02 pool terrace. Earlier design concept",
+    "alt": "Poolside loungers and umbrellas with the mountain valley beyond"
+  },
+  {
+    "src": "../sketches/restaurant.webp",
+    "fit": "contain",
+    "caption": "Section 02 restaurant. Design sketch",
+    "alt": "Restaurant concept sheet with perspective, side and entrance elevations"
+  },
+  {
+    "src": "restaurant-front.webp",
+    "thumbnail": "restaurant-front-preview.webp",
+    "caption": "Section 02 restaurant. Earlier design concept",
+    "alt": "Two-storey restaurant with two roof dormers and umbrella-shaded outdoor tables facing the street"
+  },
+  {
+    "src": "play-garden-sketch.webp",
+    "thumbnail": "play-garden-sketch-preview.webp",
+    "fit": "contain",
+    "caption": "Section 01 play garden. Design sketch",
+    "alt": "Animal-themed playground sketch with a fox slide, rabbit tunnel, sensory garden, family pavilion, toddler area and perimeter timber fence"
+  },
+  {
+    "src": "play-garden.webp",
+    "thumbnail": "play-garden-preview.webp",
+    "caption": "Section 01 play garden. Design concept",
+    "alt": "Timber fox slide and climbing nets between the sensory garden and the family pavilion"
+  }
 ]
