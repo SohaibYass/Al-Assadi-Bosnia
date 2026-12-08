@@ -1,6 +1,7 @@
 import { playGardenShrubs, playGardenTrees } from './playGarden';
 import { createFlowerBeds } from './flowerBeds';
 import { section1Trees } from './section1Trees';
+import { section2Trees } from './section2Trees';
 import { section3Trees } from './section3Trees';
 import * as THREE from 'three';
 import type { Estate, Plot, V2 } from './estate';
@@ -186,7 +187,7 @@ const plot35Trees: ExtraPlant[] = [
   { kind: 'tree', v: 1, x: -8, z: 24, h: 4.1, rot: 2.1 },
 ];
 
-const gardenTrees = [...plot35Trees, ...section1Trees, ...section3Trees, ...playGardenTrees];
+const gardenTrees = [...plot35Trees, ...section1Trees, ...section2Trees, ...section3Trees, ...playGardenTrees];
 
 const trunkRadius = (height: number) => Math.min(0.8, Math.max(0.35, height * 0.06));
 
