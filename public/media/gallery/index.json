@@ -10,6 +10,12 @@
   "size": ""
  },
  {
+  "src": "../sketches/house65_plan336.webp",
+  "fit": "contain",
+  "caption": "04 Plan3-336, 65 m² on one floor. Design sketch",
+  "alt": "Single-storey house with a glazed gable, stone chimney and timber terrace"
+ },
+ {
   "src": "plan3-336-interior.webp",
   "thumbnail": "plan3-336-interior-preview.webp",
   "fit": "contain",
