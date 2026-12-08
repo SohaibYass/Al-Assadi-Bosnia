@@ -58,3 +58,91 @@
 @media (max-width: 359px) {
   .estate-home .top nav a { padding-inline: 3px; font-size: 0.875rem; }
 }
+
+/* The shadow moves with the wind across a stationary aerial photograph. */
+.estate-home .hero-clouds { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .estate-home .hero-clouds {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .estate-home .hero-clouds::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: max(200%, 160svh);
+    background: url('./cloud-shadow.webp') left center / 50% 100% repeat-x;
+    opacity: 0.4;
+    animation: estate-cloud-drift 60s linear -12s infinite;
+  }
+
+  /* A shared track keeps the two clouds and their projected shadows in step. */
+  .estate-home .hero-cloud-pass {
+    --cloud-width: clamp(5.5rem, 17vw, 18rem);
+    position: absolute;
+    top: 11%;
+    left: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(0.5rem, 1.1vw, 1.5rem);
+    width: max-content;
+    animation: estate-cloud-pass 60s linear -4s infinite;
+  }
+
+  .estate-home .hero-cloud {
+    --vapor: url('./passing-cloud.webp');
+    position: relative;
+    width: var(--cloud-width);
+    aspect-ratio: 2 / 1;
+    margin-top: clamp(0.75rem, 2.4vh, 1.5rem);
+  }
+
+  .estate-home .hero-cloud-large {
+    --vapor: url('./passing-cloud-large.webp');
+    width: calc(1.5 * var(--cloud-width));
+    margin-top: 0;
+  }
+
+  .estate-home .hero-cloud::before,
+  .estate-home .hero-cloud::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--vapor) center / contain no-repeat;
+  }
+
+  .estate-home .hero-cloud::before {
+    opacity: 0.53;
+    filter: brightness(0) blur(clamp(3px, 0.45vw, 8px));
+    transform: translate(7%, 82%) scale(0.95, 0.71);
+  }
+
+  .estate-home .hero-cloud::after { z-index: 1; opacity: 0.83; }
+}
+
+/* The portrait photograph includes sky above the ridgeline. */
+@media (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 4/5) {
+  .estate-home .hero-clouds {
+    mask: url('/media/site/hero_tall_land.png') center / cover no-repeat;
+    mask-mode: luminance;
+  }
+
+  .estate-home .hero-cloud-pass { top: 26%; }
+}
+
+@keyframes estate-cloud-drift {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+/* A 30-second crossing followed by 30 seconds outside the frame. */
+@keyframes estate-cloud-pass {
+  from { transform: translate(-120%, 0); }
+  50%, to { transform: translate(calc(100vw + 1rem), -2vh); }
+}
