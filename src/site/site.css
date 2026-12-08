@@ -40,7 +40,7 @@ section.block { padding-block: clamp(var(--s-7), 12vw, var(--s-9)); }
 .sec { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(var(--s-4), 4vw, var(--s-7)); align-items: center; }
 .sec:nth-child(even) { grid-template-columns: 1fr 1.35fr; }
 .sec:nth-child(even) .sec-pic { order: 2; }
-.sec-pic { border-radius: var(--r-panel); overflow: hidden; aspect-ratio: 4 / 3; background: var(--plaster); }
+.sec-pic { position: relative; border-radius: var(--r-panel); overflow: hidden; aspect-ratio: 4 / 3; background: var(--plaster); }
 .sec-pic img { width: 100%; height: 100%; object-fit: cover; }
 .sec h3 { font-size: var(--t-2xl); margin-bottom: var(--s-3); }
 .sec p { color: var(--ink-2); }
@@ -120,12 +120,17 @@ dialog.lightbox .lb-bar { height: 72px; display: flex; align-items: center; just
 /* reveals (site.ts marks them): a short rise and fade on the site's curve, neighbours a beat apart */
 .rv { opacity: 0; translate: 0 22px; transition: opacity var(--d-slow) var(--ease), translate var(--d-slow) var(--ease); transition-delay: calc(var(--rv-i, 0) * 90ms); }
 .rv.in { opacity: 1; translate: 0 0; }
-.rv .sec-pic img, .rv .type-pic img, .rv.loc-map img, .gal figure.rv img { scale: 1.035; transition: scale 1.4s var(--ease); }
-.rv.in .sec-pic img, .rv.in .type-pic img, .rv.in.loc-map img, .gal figure.rv.in img { scale: 1; }
+.rv .sec-pic img, .rv .sec-pic .section-card-boundary, .rv .type-pic img, .rv.loc-map img, .gal figure.rv img { scale: 1.035; transition: scale 1.4s var(--ease); }
+.rv.in .sec-pic img, .rv.in .sec-pic .section-card-boundary, .rv.in .type-pic img, .rv.in.loc-map img, .gal figure.rv.in img { scale: 1; }
 /* pictures answer the pointer: a slow, slight push in */
 .sec-pic, .type-pic, .gal figure button { overflow: hidden; }
-.sec-pic img, .gal figure img { transition: scale 900ms var(--ease); }
-@media (hover: hover) { .sec-pic:hover img, .gal figure button:hover img { scale: 1.025; } }
-@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; translate: none; transition: none; } .rv img, .sec-pic img, .gal figure img { scale: none !important; transition: none !important; } }
+.sec-pic img, .sec-pic .section-card-boundary, .gal figure img { transition: scale 900ms var(--ease); }
+@media (hover: hover) { .sec-pic:hover img, .sec-pic:hover .section-card-boundary, .gal figure button:hover img { scale: 1.025; } }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; translate: none; transition: none; } .rv img, .sec-pic img, .sec-pic .section-card-boundary, .gal figure img { scale: none !important; transition: none !important; } }
 
 /* hero hover: src/styles/herohover.css (shared with the explore overview) */
+
+
+/* section-card boundaries: loader geometry with the homepage crop */
+.sec-pic .section-card-boundary { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke: #ffe198; }
+.section-card-boundary polygon { fill: none; stroke-width: 2.25px; vector-effect: non-scaling-stroke; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #463110) drop-shadow(0 0 3px #ffc34f); }
