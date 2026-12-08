@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import type { V2 } from './estate';
 import { groundShadow, oakGeometry, type Board } from './gardenWoodwork';
 import { loadPhoto } from './textures';
+import { makeAssadiTablePlaque } from './assadiTablePlaque';
 
 // Local +Z points from this garden to the nearest point of the river bend.
 const site = { x: 12, z: 15.5, yaw: 0.5248, width: 4.5, depth: 3.4 };
@@ -73,6 +74,7 @@ export async function plot35Terrace(base: string, groundY: (x: number, z: number
   garden.position.set(site.x, surface, site.z);
   garden.rotation.y = site.yaw;
 
+  const plaqueReady = makeAssadiTablePlaque(base);
   const paving = new THREE.MeshStandardMaterial({ color: 0xbbafa0, roughness: .97 });
   try {
     const map = await loadPhoto(base + 'pbr/pavement_02_d512.webp', 4);
@@ -108,10 +110,16 @@ export async function plot35Terrace(base: string, groundY: (x: number, z: number
   sideTable.name = 'Low round oak table';
   sideTable.position.set(table.x, 0, table.z);
   sideTable.castShadow = sideTable.receiveShadow = true;
-  const top = new THREE.CylinderGeometry(table.radius, table.radius - .008, .041, 40);
-  top.translate(0, .429, 0);
+  const topY = .429, topThickness = .041;
+  const top = new THREE.CylinderGeometry(table.radius, table.radius - .008, topThickness, 40);
+  top.translate(0, topY, 0);
   const topMesh = new THREE.Mesh(top, oak);
   topMesh.castShadow = topMesh.receiveShadow = true;
+  const plaque = await plaqueReady;
+  if (plaque) {
+    plaque.position.y = topY + topThickness / 2 + .0006;
+    topMesh.add(plaque);
+  }
   sideTable.add(topMesh, groundShadow(top, sun, site.yaw));
   garden.add(sideTable);
   return garden;
