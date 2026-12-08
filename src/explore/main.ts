@@ -295,7 +295,7 @@ async function main() {
     }
     waterU.uRiverOn.value = riverView && riverGroup ? 1 : 0;
     if (riverGroup) riverGroup.visible = waterU.uRiverOn.value === 1;
-    if (hover.update(dt, mode === 'overview' && isFocusedSection(ov.place) ? ov.place : 0)) world.requestRender();
+    if (hover.update(dt)) world.requestRender();
     plants?.update(world.camera.position, now);
     if (ground.setFlightDetail(mode === 'overview' && ov.flying && world.camera.position.y > estate.lawnY + 35)) world.requestRender();
     if (mode === 'walk') {

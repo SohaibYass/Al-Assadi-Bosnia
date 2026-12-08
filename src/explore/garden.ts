@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Estate } from './estate';
 import { layerOf } from './pbr';
+import { buildSection1Lawns } from './plot02A';
 
 // Lawn and garden edges on the photographed ground (2026-12-06 round 2: "the lawn and plots read as flat solid green,
 // like a board game"). A small top-down plot map is drawn once in the browser from estate.json, after the first frame:
@@ -17,7 +18,7 @@ export const LAWN_K = 1.0;   // 1.53 (= 1.04 / 0.68) only got a third of the way
 export const LAWN_TINT = new THREE.Vector3(1.0, 0.96, 0.66);
 export const gardenU = { uGarden: { value: null as THREE.Texture | null }, uGardenOn: { value: 0 }, uGBox: { value: new THREE.Vector4() }, uLawnK: { value: LAWN_K },
   uLawnTint: { value: LAWN_TINT.clone() },
-  uGN: { value: 2048 }, uGoldFocus: { value: 0 }, uPerimeterTile: { value: new THREE.Vector2() },
+  uGN: { value: 2048 },
   // hover craft (hover.ts): section masks (R, G, B = sections 1-3, blurred by their mips for the raised edge), the
   // hovered section's strength per section, the hovered plot's code and strength, and its box (stray edge texels stay out)
   uSec: { value: null as THREE.Texture | null }, uSecHover: { value: new THREE.Vector3() },
@@ -107,6 +108,7 @@ export function buildGarden(estate: Estate, box: [number, number, number, number
     const v = 90 + i++; plotCode.set(p.id, v);
     R.g.fillStyle = `rgb(${v},${v},${v})`; P(R.g, p.outline); R.g.closePath(); R.g.fill();
   }
+  buildSection1Lawns(estate, plotCode);
   // section masks, 1.2 m a pixel, mipmapped (the blurred levels give the soft raised edge)
   { const M = 512, c = document.createElement('canvas'); c.width = c.height = M; const g = c.getContext('2d')!;
     g.fillStyle = '#000'; g.fillRect(0, 0, M, M); g.globalCompositeOperation = 'lighter'; const k = M / (x1 - x0);
@@ -139,20 +141,7 @@ export function buildGarden(estate: Estate, box: [number, number, number, number
   }
   const out = R.g.getImageData(0, 0, N, N); const o = out.data;
   const gd = G.g.getImageData(0, 0, N, N).data, bd = B.g.getImageData(0, 0, N, N).data;
-  // The spare alpha channel holds three half-size tiles, one perimeter per section.
-  R.g.fillStyle = '#000'; R.g.fillRect(0, 0, N, N);
-  sectionPerimeters.forEach((ring, index) => {
-    R.g.save();
-    R.g.translate((index % 2) * N / 2, Math.floor(index / 2) * N / 2);
-    R.g.scale(0.5, 0.5);
-    P(R.g, ring); R.g.closePath(); R.g.lineJoin = 'round';
-    for (const [width, grey] of [[6, 20], [4, 56], [2.4, 120], [1.2, 220]]) {
-      R.g.lineWidth = width * sx; R.g.strokeStyle = `rgb(${grey},${grey},${grey})`; R.g.stroke();
-    }
-    R.g.restore();
-  });
-  const perimeter = R.g.getImageData(0, 0, N, N).data;
-  for (let i = 0; i < o.length; i += 4) { o[i + 1] = gd[i]; o[i + 2] = bd[i]; o[i + 3] = perimeter[i]; }
+  for (let i = 0; i < o.length; i += 4) { o[i + 1] = gd[i]; o[i + 2] = bd[i]; }
   const t = new THREE.DataTexture(o, N, N, THREE.RGBAFormat);
   t.flipY = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true;
@@ -195,7 +184,7 @@ export const GARDEN_GLSL = `
         float sunlit = smoothstep(0.025, 0.10, lum);
         float meadow = residentialLawn * sunlit * (1.0 - gm.b);
         col *= vec3(1.0) + meadow * vec3(0.52, 0.27, -0.035) * (1.0 + 0.40 * n4);
-        col = plot02ALawn(col, p, gm.b, gm.g);
+        if (sm.r > 0.0) col = section1Meadow(col, p, gu, gm.b, gm.g, vec3(n4, n3 * o3, n2 * o2));
       }
     }
     float shade = clamp(lum / 0.092, 0.3, 1.2);
@@ -250,10 +239,6 @@ export const GARDEN_GLSL = `
         float ph = (1.0 - step(0.5, abs(pid - uPlotHover.x))) * step(bx.x, vWp.x) * step(vWp.x, bx.z) * step(bx.y, vWp.z) * step(vWp.z, bx.w);
         col *= mix(vec3(1.0), vec3(1.13, 1.08, 0.94), ph * uPlotHover.y);
       }
-    }
-    if (uGoldFocus > 0.0) {
-      vec2 perimeterUV = (clamp(gu, 0.0, 1.0) + uPerimeterTile) * 0.5;
-      col += vec3(0.72, 0.39, 0.075) * texture2D(uGarden, perimeterUV).a * uGoldFocus;
     }
     diffuseColor.rgb = col;
   }`;

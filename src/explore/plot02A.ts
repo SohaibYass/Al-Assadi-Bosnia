@@ -5,29 +5,51 @@ import { loadPhoto } from './textures';
 
 export const pilotId = 's1-02a';
 const frame = (x: number, z: number, yaw: number) => new THREE.Vector4(x, z, Math.cos(yaw), Math.sin(yaw));
+// Each row uses the same parcel code as the existing garden mask. Five header
+// texels hold the edge count and local frames, followed by one texel per edge.
+const edgeStart = 5;
 export const pilotU = {
   uHomeFrame: { value: new THREE.Vector4(1e6, 1e6, 1, 0) },
-  uSeatFrame: { value: new THREE.Vector4() },
-  uPilotBounds: { value: new THREE.Vector4() },
-  uPilotRing: { value: Array.from({ length: 6 }, () => new THREE.Vector2()) },
-  uPilotPath: { value: new THREE.Vector4() },
+  uLawnRows: { value: null as THREE.DataTexture | null },
 };
 const reflection = { value: null as THREE.Texture | null };
 const reflectionReady = { value: 0 };
 
 export function configurePlot02A(estate: Estate) {
-  const plot = estate.plots.find(p => p.id === pilotId);
-  const bench = section1Benches.find(b => b.plot === pilotId);
-  if (!plot?.house || plot.outline.length !== 6 || plot.path?.length !== 4 || !bench) return;
-  const { pos, rotY } = plot.house;
-  pilotU.uHomeFrame.value.copy(frame(pos[0], pos[2], rotY));
-  pilotU.uSeatFrame.value.copy(frame(bench.x, bench.z, bench.yaw));
-  const ring = pilotU.uPilotRing.value;
-  plot.outline.forEach(([x, z], i) => ring[i].set(x, z));
-  const box = new THREE.Box2().setFromPoints(ring);
-  pilotU.uPilotBounds.value.set(box.min.x, box.min.y, box.max.x, box.max.y);
-  const [a, b, c, d] = plot.path;
-  pilotU.uPilotPath.value.set((a[0]+b[0])/2, (a[1]+b[1])/2, (c[0]+d[0])/2, (c[1]+d[1])/2);
+  const house = estate.plots.find(p => p.id === pilotId)?.house;
+  if (house) pilotU.uHomeFrame.value.copy(frame(house.pos[0], house.pos[2], house.rotY));
+}
+
+export function buildSection1Lawns(estate: Estate, codes: ReadonlyMap<string, number>) {
+  const lawns = estate.plots.filter(p => p.section === 1 && p.kind === 'house' && p.house && p.outline.length >= 3);
+  const width = edgeStart + Math.max(0, ...lawns.map(p => p.outline.length));
+  const height = 1 + Math.max(0, ...lawns.map(p => codes.get(p.id) ?? 0));
+  const rows = new Float32Array(width * height * 4);
+  for (const plot of lawns) {
+    const code = codes.get(plot.id);
+    if (code === undefined) continue;
+    const start = code * width * 4;
+    const house = plot.house!;
+    const bench = section1Benches.find(b => b.plot === plot.id);
+    const path = plot.path;
+    rows.set([plot.outline.length, bench ? 1 : 0, path?.length === 4 ? 1 : 0, plot.type === 'v003' ? 1 : 0], start);
+    frame(house.pos[0], house.pos[2], house.rotY).toArray(rows, start + 4);
+    if (bench) frame(bench.x, bench.z, bench.yaw).toArray(rows, start + 8);
+    if (path?.length === 4) {
+      const [a,b,c,d] = path;
+      rows.set([(a[0]+b[0])/2, (a[1]+b[1])/2, (c[0]+d[0])/2, (c[1]+d[1])/2], start + 12);
+    }
+    const footprint = plot.type && estate.types[plot.type]?.footprint;
+    if (footprint) rows.set(footprint, start + 16);
+    plot.outline.forEach(([x,z], i, ring) => {
+      const [px,pz] = ring[(i + ring.length - 1) % ring.length];
+      rows.set([px,pz,x,z], start + (edgeStart + i) * 4);
+    });
+  }
+  const texture = new THREE.DataTexture(rows, width, height, THREE.RGBAFormat, THREE.FloatType);
+  texture.needsUpdate = true;
+  pilotU.uLawnRows.value?.dispose();
+  pilotU.uLawnRows.value = texture;
 }
 
 export async function loadPlotReflection(url: string) {
@@ -38,10 +60,9 @@ export async function loadPlotReflection(url: string) {
   reflectionReady.value = 1;
 }
 
-// All distances are metres. This is evaluated only on lawn pixels inside the small pilot bounds.
+// World-space metres keep the grass pattern continuous across parcel boundaries.
 export const pilotLawnGLSL = `
-uniform vec4 uPilotBounds, uHomeFrame, uSeatFrame, uPilotPath;
-uniform vec2 uPilotRing[6];
+uniform highp sampler2D uLawnRows;
 float segmentDistance(vec2 p, vec2 a, vec2 b) {
   vec2 e = b-a;
   return length(p-a-e*clamp(dot(p-a,e)/max(dot(e,e),0.00001),0.0,1.0));
@@ -51,38 +72,53 @@ vec2 gardenLocal(vec2 p, vec4 frame) {
   return vec2(dot(d,vec2(frame.z,-frame.w)),dot(d,frame.wz));
 }
 float boxDistance(vec2 p, vec2 halfSize) { return length(max(abs(p)-halfSize,vec2(0.0))); }
-vec3 plot02ALawn(vec3 c, vec2 p, float pathMask, float hedgeMask) {
-  if (any(lessThan(p,uPilotBounds.xy)) || any(greaterThan(p,uPilotBounds.zw))) return c;
+vec3 section1Meadow(vec3 c, vec2 p, vec2 gardenUV, float pathMask, float hedgeMask, vec3 lawnNoise) {
+  ivec2 pixel = ivec2(clamp(gardenUV, 0.0, 0.99999) * uGN);
+  int plot = int(texelFetch(uGarden, pixel, 0).r * 255.0 + 0.5);
+  if (plot >= textureSize(uLawnRows, 0).y) return c;
+  vec4 info = texelFetch(uLawnRows, ivec2(0, plot), 0);
+  int edges = int(info.x);
+  if (edges < 3) return c;
   bool inside = false;
   float fence = 100.0;
-  vec2 a = uPilotRing[5];
-  for (int i=0; i<6; i++) {
-    vec2 b = uPilotRing[i];
+  for (int i = 0; i < edges; i++) {
+    vec4 edge = texelFetch(uLawnRows, ivec2(${edgeStart} + i, plot), 0);
+    vec2 a = edge.xy, b = edge.zw;
     if ((a.y > p.y) != (b.y > p.y)) {
       if (p.x < (b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x) inside = !inside;
     }
-    fence=min(fence,segmentDistance(p,a,b));
-    a=b;
+    fence = min(fence,segmentDistance(p,a,b));
   }
+  // An antialiased boundary texel can encode a different parcel.
   if (!inside) return c;
-  // Broad moisture variations are anchored in the terrain. The existing grass photo supplies the blades.
-  float moist = 0.64*wn(p*0.187 + vec2(5.3,-1.7)) + 0.36*wn(p*0.49 + vec2(1.0,9.0));
-  float dry = 1.0-smoothstep(0.29,0.65,moist);
-  vec3 vegetation = mix(vec3(0.75,0.93,1.06),vec3(1.25,1.06,0.86),dry);
-  vec2 local = gardenLocal(p,uHomeFrame);
-  // The limestone plinth is 8.1 x 8 m. The smaller rectangle follows the entrance steps.
-  float foundation = min(boxDistance(local-vec2(0.0,-4.0),vec2(4.06,4.0)),
-                         boxDistance(local-vec2(0.85,1.08),vec2(1.22,1.18)));
-  float walkEdge = max(0.0, segmentDistance(p,uPilotPath.xy,uPilotPath.zw)-0.58);
-  float breakup = wn(p*3.1+4.0);
-  float worn = 1.0-smoothstep(0.03,0.19+0.20*breakup,min(walkEdge,foundation));
-  vegetation = mix(vegetation,vec3(1.28,1.015,0.80),0.65*worn);
-  vec2 seat = gardenLocal(p,uSeatFrame);
-  float underSeat = exp(-2.2*dot(seat/vec2(1.08,0.48),seat/vec2(1.08,0.48)));
+  // The garden material already samples variation at 7 m, 1.5 m and tuft scales.
+  float moisture = smoothstep(-0.25, 0.25, 0.64 * lawnNoise.x + 0.36 * lawnNoise.y);
+  vec3 meadow = mix(vec3(0.244, 0.272, 0.078), vec3(0.135, 0.200, 0.060), moisture);
+  // Soften the stripes baked into the sunny lawn while retaining the original shadows.
+  float light = dot(c, vec3(0.2126, 0.7152, 0.0722)) / 0.165;
+  light = mix(light, 1.0, 0.48 * smoothstep(0.38, 0.95, light));
+  vec2 local = gardenLocal(p,texelFetch(uLawnRows,ivec2(1,plot),0));
+  float foundation;
+  if (info.w > 0.5) {
+    // Approved clay-house plinth and entrance steps from the 02A sample.
+    foundation = min(boxDistance(local-vec2(0.0,-4.0),vec2(4.06,4.0)),
+                     boxDistance(local-vec2(0.85,1.08),vec2(1.22,1.18)));
+  } else {
+    vec4 fp = texelFetch(uLawnRows,ivec2(4,plot),0);
+    foundation = boxDistance(local-(fp.xy+fp.zw)*0.5,(fp.zw-fp.xy)*0.5);
+  }
+  vec4 path = texelFetch(uLawnRows,ivec2(3,plot),0);
+  float walkEdge = info.z > 0.5 ? max(0.0,segmentDistance(p,path.xy,path.zw)-0.58) : 100.0;
+  float wildness = smoothstep(0.15, 2.2, min(walkEdge, foundation));
+  meadow *= 1.0 + lawnNoise.y * 0.26 + lawnNoise.z * mix(0.14, 0.40, wildness);
+  float worn = 1.0 - smoothstep(0.03, 0.27, min(walkEdge, foundation));
+  meadow *= mix(vec3(1.0), vec3(1.12, 1.01, 0.91), worn);
+  vec2 seat = gardenLocal(p,texelFetch(uLawnRows,ivec2(2,plot),0));
+  float underSeat = info.y * exp(-2.2*dot(seat/vec2(1.08,0.48),seat/vec2(1.08,0.48)));
   float shelter = 0.36*exp(-foundation*3.4) + 0.26*underSeat
                 + 0.25*hedgeMask*exp(-fence*1.6);
   float weight = smoothstep(0.0,0.32,fence)*(1.0-pathMask);
-  return c*mix(vec3(1.0),vegetation*(1.0-min(0.48,shelter)),weight);
+  return mix(c, meadow * light * (1.0 - min(0.48, shelter)), weight);
 }
 `;
 

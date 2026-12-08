@@ -68,7 +68,7 @@ ${FACILITY_GLSL}
 ${HIDDEN_ZONE_GLSL}
 ${BACKDROP_PARS}
 uniform float uValOn; uniform vec3 uValU, uValV; uniform sampler2D uGarden; uniform float uGardenOn; uniform vec4 uGBox; uniform float uGN; uniform float uLawnK; uniform vec3 uLawnTint;
-uniform float uGoldFocus; uniform vec2 uPerimeterTile; uniform sampler2D uSec; uniform vec3 uSecHover; uniform vec2 uPlotHover; uniform vec4 uPlotBox;
+uniform sampler2D uSec; uniform vec3 uSecHover; uniform vec2 uPlotHover; uniform vec4 uPlotBox;
 ${NOISE_GLSL}
 ${pilotLawnGLSL}
 ${PBR_GLSL}
