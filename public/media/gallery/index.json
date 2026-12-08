@@ -8,5 +8,12 @@
   "src": "street.webp",
   "alt": "At the garden gate of a Stone and clay house in Section 2",
   "size": ""
+ },
+ {
+  "src": "plan3-336-interior.webp",
+  "thumbnail": "plan3-336-interior-preview.webp",
+  "fit": "contain",
+  "caption": "04 Plan3-336. Proposed interior layout",
+  "alt": "Roof-off view of Plan3-336 with living room seating behind the glazed gable, a timber terrace, central dining area and bedroom in the right wing"
  }
 ]

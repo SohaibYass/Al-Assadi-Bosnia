@@ -77,7 +77,8 @@ section.block { padding-block: clamp(var(--s-7), 12vw, var(--s-9)); }
 .gal figure.wide { grid-column: span 12; aspect-ratio: 21 / 9; }
 .gal figure.third { grid-column: span 4; aspect-ratio: 4 / 5; }
 .gal img { width: 100%; height: 100%; object-fit: cover; }
-.gal figcaption { position: absolute; left: var(--s-3); bottom: var(--s-3); padding: 6px 12px; border-radius: var(--r-control); background: rgba(241, 237, 228, 0.92); font-size: var(--t-xs); }
+.gal figure.contain img { object-fit: contain; background: white; }
+.gal figcaption { pointer-events: none; position: absolute; left: var(--s-3); bottom: var(--s-3); padding: 6px 12px; border-radius: var(--r-control); background: rgba(241, 237, 228, 0.92); font-size: var(--t-xs); }
 .gal button { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
 .gal button:focus-visible { outline: 2px solid var(--oak); outline-offset: -4px; }
 dialog.lightbox { padding: 0; border: 0; background: rgba(23, 45, 40, 0.94); max-width: 100vw; max-height: 100dvh; width: 100vw; height: 100dvh; color: var(--on-pine); }
