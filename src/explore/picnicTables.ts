@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { V2 } from './estate';
 import { section1Benches } from './section1Benches';
+import { privateDining, privateDiningFootprints } from './privateDining';
 import { loadPhoto } from './textures';
 
 // Lawn pockets beside the entrance and the river-facing path of s1-12_13.
@@ -18,6 +19,7 @@ function footprint({ x, z, yaw }: Placement, halfLength: number, halfDepth: numb
 }
 
 export const gardenFurnitureFootprints = [
+  ...privateDiningFootprints,
   ...tables.map(table => footprint(table, 1, 0.84)),
   ...section1Benches.map(bench => footprint(bench, 0.85, 0.35)),
 ];
@@ -157,6 +159,6 @@ export async function gardenFurniture(base: string, groundY: (x: number, z: numb
   }
   benches.userData.plotIds = plotIds;
   benches.count = shadows.count = plotIds.length;
-  group.add(benches, shadows);
+  group.add(benches, shadows, privateDining(groundY, oakGeometry(picnicBoards, false), material));
   return group;
 }

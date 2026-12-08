@@ -42,7 +42,7 @@ export function createWalk(world: World, estate: Estate, ground: Ground, fences:
   segs.push(...playGardenRails);
   const housePolys: V2[][] = estate.plots.filter((p) => p.kind === 'house').map((p) => houses.footprint(p));
   const solidFootprints = [...housePolys, ...gardenFurnitureFootprints, ...playGardenFootprints];
-  for (const hp of solidFootprints) for (let i = 0; i < 4; i++) { const a = hp[i], b = hp[(i + 1) % 4]; segs.push([a[0], a[1], b[0], b[1]]); }
+  for (const hp of solidFootprints) for (let i = 0; i < hp.length; i++) { const a = hp[i], b = hp[(i + 1) % hp.length]; segs.push([a[0], a[1], b[0], b[1]]); }
   const river = estate.river ?? [];
   const bridge = estate.amenities?.['bridge_box'];
   const box = (() => {
