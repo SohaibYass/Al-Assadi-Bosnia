@@ -68,8 +68,8 @@ export function heroHover(hero: HTMLElement, opts: { go?: (s: number) => void; c
   // hit test: each mask read once into a small canvas (cover-fitted like the picture)
   const masks: { w: number; h: number; d: Uint8ClampedArray; cx: number; cy: number }[] = [];
   let gen = 0;
-  const load = async () => {   // a newer load (resize to another mask set) wins; masks are swapped in whole
-    const my = ++gen; const got: typeof masks = [];
+  const load = async (my: number) => {   // discard an older set if the view or screen orientation changed
+    const got: typeof masks = [];
     for (let s = 1; s <= N; s++) {
       const m = new Image(); m.decoding = 'async'; m.src = url(maskT()!, s);
       try { await m.decode(); } catch { return false; }
@@ -115,7 +115,7 @@ export function heroHover(hero: HTMLElement, opts: { go?: (s: number) => void; c
   const placePills = () => {
     const r = hero.getBoundingClientRect();
     const head = document.querySelector('header, .xbar')?.getBoundingClientRect().bottom ?? 0;
-    const copy = hero.querySelector('.hero-copy h1')?.getBoundingClientRect().top ?? r.bottom;
+    const copy = (hero.dataset.view === 'top' ? null : hero.querySelector('.hero-copy h1'))?.getBoundingClientRect().top ?? r.bottom;
     const top = Math.max(0, head - r.top) + (calm() ? 16 : 56), bottom = Math.min(r.height, copy - r.top) - 24, side = calm() ? 12 : 40;
     hero.classList.toggle('hh-calm', calm());
     const taken: [number, number, number, number][] = [];   // calm: all three show at once, so none may touch another
@@ -203,15 +203,22 @@ export function heroHover(hero: HTMLElement, opts: { go?: (s: number) => void; c
     if (opts.go) { e.preventDefault(); go(i + 1); return; } remember(i + 1); }));
 
   const ready = async () => {   // also after a resize to another mask set; only the newest load finishes
+    const my = ++gen;
+    set(0);
+    masks.length = 0;
+    hero.classList.remove('hh-ready');
     stage.dataset.mask = maskT() ?? '';
-    if (!(await load())) return;
+    try { await img.decode(); } catch { return; }
+    if (my !== gen || !(await load(my))) return;
     build(); placePills(); hero.classList.add('hh-ready');
   };
-  if (img.complete && img.naturalWidth) void ready(); else img.addEventListener('load', () => void ready(), { once: true });
+  img.addEventListener('load', ready);
+  if (img.complete && img.naturalWidth) void ready();
   let rt = 0;
   addEventListener('resize', () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(async () => {
     if (maskT() !== stage.dataset.mask) await ready(); else placePills();
   }); });
   reduce.addEventListener?.('change', () => hero.classList.toggle('hh-still', reduce.matches));
   hero.classList.toggle('hh-still', reduce.matches);
+  return ready;
 }

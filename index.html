@@ -28,11 +28,18 @@
         <a href="gallery.html">Gallery</a>
         <a href="contact.html">Contact</a>
       </nav>
+      <div class="home-views" hidden>
+        <div class="overview-switch" role="group" aria-label="Estate views">
+          <button type="button" data-view="c" aria-pressed="true" aria-controls="estate-overview">Drone view</button>
+          <button type="button" data-view="top" aria-pressed="false" aria-controls="estate-overview">Top view</button>
+        </div>
+        <span class="view-status" role="status"></span>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="hero" data-hover-mask="media/site/hero_sec{n}.png" data-hover-tall-mask="media/site/hero_tall_sec{n}.png" data-hover-land="media/site/hero_land.png" data-hover-tall-land="media/site/hero_tall_land.png">
+    <section id="estate-overview" class="hero" data-view="c" data-hover-mask="media/site/hero_sec{n}.png" data-hover-tall-mask="media/site/hero_tall_sec{n}.png" data-hover-land="media/site/hero_land.png" data-hover-tall-land="media/site/hero_tall_land.png">
       <picture>
         <source media="(max-aspect-ratio: 4/5)" srcset="media/site/hero_c_tall.webp">
         <img class="hero-img" src="media/site/hero_c_wide.webp" alt="Valora from above: single-storey homes on green plots on both banks of the river, the forested valley around them" fetchpriority="high">

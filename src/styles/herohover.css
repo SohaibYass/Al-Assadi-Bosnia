@@ -46,3 +46,18 @@
 .hero.hh-calm .hh-pill b { font-size: 1rem; }
 .hero.hh-calm .hh-pill span { font-size: 0.6875rem; }
 .hero.hh-calm .hh-lead { opacity: 1; }
+
+.overview-switch {
+  display: flex; padding: 4px; gap: 2px;
+  background: rgba(241, 237, 228, 0.9); border-radius: var(--r-control); box-shadow: var(--shadow-float);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.overview-switch button {
+  min-height: 36px; padding: 0 var(--s-3); border: 0; background: transparent; border-radius: var(--r-control);
+  font-size: var(--t-sm); font-weight: 520; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  transition: background var(--d-mid) var(--ease), color var(--d-fast) var(--ease), scale var(--d-fast) var(--ease);
+}
+.overview-switch button:hover { color: var(--ink); }
+.overview-switch button[aria-pressed='true'] { background: var(--pine); color: var(--on-pine); }
+.overview-switch button:active { scale: 0.96; transition-duration: 90ms; }
+@media (max-width: 759px) { .overview-switch button { min-height: 34px; padding: 0 10px; font-size: var(--t-xs); } }

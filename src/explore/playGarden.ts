@@ -1,3 +1,4 @@
+import dining from './playGardenDining.json';
 import fenceRuns from './playGardenFence.json';
 import type { ExtraPlant } from './plants';
 import type { V2 } from './estate';
@@ -50,9 +51,11 @@ const rectangles = [
   [23.62, 9.55, 25.48, 13.65], [29.93, 9.95, 31.38, 10.75],
   [9.58, 13.50, 11.46, 14.10],
   [13.68, 14.10, 15.56, 14.70],
-  [6.38, 7.07, 8.82, 8.93],
-  [10.18, 7.07, 12.62, 8.93],
-  [13.98, 7.07, 16.42, 8.93],
+  dining.hearthBounds,
+  ...[...dining.shadedTables, dining.terraceTable].map(([u, v]) => [
+    u - dining.tableWidth / 2, v - dining.tableLength / 2,
+    u + dining.tableWidth / 2, v + dining.tableLength / 2,
+  ]),
   [71.2, 3.88, 74.8, 4.42],
   [28.1, 10.35, 29.65, 16.2],
   [25.8, 7.45, 32.0, 9.95],

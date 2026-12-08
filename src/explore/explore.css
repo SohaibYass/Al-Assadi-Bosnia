@@ -357,21 +357,10 @@ body:has(#find:not([hidden])) #hint, body:has(#card:not([hidden])) #hint { opaci
 @media (prefers-reduced-motion: reduce) { .xhome, .xhome.off { transition: none; } }
 /* Drone view / Top view (stillnav.ts): the two locked overview stills; only at home, just under the bar on the right */
 .xview {
-  position: fixed; z-index: 7; right: max(var(--s-3), env(safe-area-inset-right)); display: flex; padding: 4px; gap: 2px;
-  background: rgba(241, 237, 228, 0.9); border-radius: var(--r-control); box-shadow: var(--shadow-float);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  position: fixed; z-index: 7; right: max(var(--s-3), env(safe-area-inset-right));
   transition: opacity 360ms var(--ease), translate 360ms var(--ease);
 }
-.xview button {
-  min-height: 36px; padding: 0 var(--s-3); border: 0; background: transparent; border-radius: var(--r-control);
-  font-size: var(--t-sm); font-weight: 520; color: var(--ink-2); cursor: pointer; white-space: nowrap;
-  transition: background var(--d-mid) var(--ease), color var(--d-fast) var(--ease), scale var(--d-fast) var(--ease);
-}
-.xview button:hover { color: var(--ink); }
-.xview button[aria-pressed='true'] { background: var(--pine); color: var(--on-pine); }
-.xview button:active { scale: 0.96; transition-duration: 90ms; }
 .xview.off { opacity: 0; translate: 0 -6px; pointer-events: none; visibility: hidden; transition: opacity 240ms var(--ease), translate 240ms var(--ease), visibility 0s 240ms; }
-@media (max-width: 759px) { .xview button { min-height: 34px; padding: 0 10px; font-size: var(--t-xs); } }
 .xhome[data-view] { will-change: transform; }
 
 /* row 63 (Kaiser 2026-12-07, phones): one family of marks. Every house is the same plaster dot with a pine ring; the

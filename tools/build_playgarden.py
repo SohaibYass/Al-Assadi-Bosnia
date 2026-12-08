@@ -83,13 +83,23 @@ def panel(profile,y,depth,col,mat='wood'):
  part(vtx,faces,col,mat)
 oak=['b8793e','c48e53','cf9859','b17b42','d39b5d','ba854a']
 def timber():return R.choice(oak)
-def picnic(x,y):
- for k in range(5):block(x,y+(k-2)*.16,.77,2.4,.15,.07,timber())
- for side in (-1,1):
-  block(x,y+side*.78,.45,2.44,.32,.075,'b28c5e')
-  for dx in [-.82,.82]:
-   beam((x+dx,y+side*.75,.04),(x+dx,y+side*.20,.72),.10,.13,'805b3c')
- for dx in [-.82,.82]:block(x+dx,y,.39,.14,1.78,.10,'936d45')
+# The long edges of these tables face the play garden. All dimensions include the seats.
+dining = json.loads(Path('src/explore/playGardenDining.json').read_text())
+def picnic(x, y):
+    half_length = dining['tableLength'] / 2
+    half_width = dining['tableWidth'] / 2
+    for k in range(5):
+        block(x+(k-2)*.154, y, .757, .145, 2*half_length, .055, timber())
+    for side in (-1, 1):
+        for offset in (.069, .215):
+            block(x+side*(half_width-offset), y, .451, .136, 2*half_length, .052, 'b18a57')
+        for dy in (-.72, .72):
+            beam((x+side*(half_width-.11), y+dy, .035), (x+side*.21, y+dy, .727), .10, .108, '886442')
+            rod((x+side*.55,y+dy-.065,.396),(x+side*.55,y+dy+.065,.396),.025,'53544c','metal',8)
+    for dy in (-.72, .72):
+        block(x, y+dy, .392, 2*half_width-.14, .108, .078, '956e48')
+        block(x, y+dy, .688, .77, .12, .077, '926b45')
+    block(x,y,.345,.098,1.58,.12,'906a47')
 def bench(x,y,l=2.2):
  for k in range(3):block(x,y+(k-1)*.146,.46,l,.135,.075,timber())
  for dx in [-l*.34,l*.34]:
@@ -114,7 +124,7 @@ def pavilion(x,y,l,w,h):
    beam((x+dx,y,h+1.20),(x+dx,y+side*(w/2+.4),h+.13),.028,.045,'686c65','metal')
  for dx in [-l*.5,l*.5]:beam((x+dx,y-w*.5,h+.13),(x+dx,y+w*.5,h+.13),.16,.22,'ab8556')
 pavilion(11.4,8.0,12.4,4.6,2.65)
-for x in [7.6,11.4,15.2]:picnic(x,8.0)
+for x,y in dining['shadedTables'][::2]:picnic(x,y)
 pavilion(73,5.1,6.1,3.8,2.42);bench(73,4.2,3.6)
 # Elevated timber fox. Two sculpted, slatted sides frame a walkable deck; the slide exits on its front.
 foxY=8.7
@@ -461,6 +471,79 @@ walk=unary_union([walk,softbox(4.8,5.25,17.95,10.81,.49),softbox(69.7,2.7,76.4,7
 paint(walk,'gravel_floor',[185,175,149],87,17)
 soil=unary_union([__import__('shapely').affinity.scale(Point(x,y).buffer(1),rx,ry) for x,y,rx,ry in islands])
 paint(soil,'wood_chips',[106,91,60],77,15)
+# The terrace joins the existing pavilion path. The firebox opens onto the stone paving.
+for x,y in [*dining['shadedTables'][1::2], dining['terraceTable']]:
+    picnic(x,y)
+masonry = random.Random(1208)
+flags = ['b9b19e','c6bdab','bdb39e','b1aa99','c9bfac','b6ae9b']
+stone = ['9b9587','aca497','b6ac9c','99988b','b4ad9e','a8a296','a99e8d']
+def stone_row(x0,x1,y0,y1,z0,z1,count,colors):
+    # Stagger the joints without tiny slivers at either end.
+    widths = [masonry.uniform(.78,1.22) for _ in range(count)]
+    scale = (x1-x0)/sum(widths)
+    left = x0
+    for weight in widths:
+        width = weight*scale
+        block(left+width/2,(y0+y1)/2,(z0+z1)/2,width-.012,y1-y0,z1-z0,
+              masonry.choice(colors),'limestone')
+        left += width
+
+# The existing specimen tree is rooted at (2.54, 11.93). Open the last paving
+# course to the lawn so the trunk and root collar sit in a soil pocket.
+for row in range(14):
+    y = 3.98+row*(8.08/14)
+    spans = [(1.13,1.93),(3.18,4.81)] if row==13 else [(1.13,4.81)]
+    for left,right in spans:
+        block((left+right)/2,y+8.08/28,.010,right-left,8.08/14,.02,'928a76','limestone')
+        count = (4+row%2) if row<13 else max(1,round((right-left)/.8))
+        stone_row(left,right,y+.007,y+8.08/14-.007,.020,.034,count,flags)
+
+x0,y0,x1,y1 = dining['hearthBounds']
+x=(x0+x1)/2
+block(x,(y0+y1)/2,.115,x1-x0,y1-y0,.16,'8f897e','limestone')
+stone_row(x0,x1,y0,y1,.195,.275,4,flags)
+for row in range(2):
+    z=.275+row*.16
+    stone_row(x-.94,x+.94,y0+.11,y1-.31,z,z+.153,3+row%2,stone)
+block(x,y1-.70,.61,2.01,1.22,.11,'bcb4a4','limestone')
+# The dark recessed firebox, with exposed firebrick and a working-depth grate.
+back, front = y0+.19, y1-.35
+block(x,back+.12,1.035,1.48,.24,.81,'302d28','limestone')
+firebrick=['625044','584a40','695446','56483e']
+for row in range(5):
+    z=.667+row*.148
+    stone_row(x-.59,x+.59,back+.243,back+.273,z,z+.139,3+row%2,firebrick)
+    for side in (-1,1):
+        mid=x+side*.766
+        block(mid, (front+back)/2, z+.071, .37, front-back-.018,.142,
+              masonry.choice(stone),'limestone')
+block(x,front-.43,.675,1.14,.79,.055,'474138','limestone')
+for sx in (-.39,.39):
+    rod((x+sx,front-.64,.71),(x+sx,front-.19,.71),.031,'353a35','metal',7)
+for dy in (.20,.30,.40,.50,.60):
+    rod((x-.46,front-dy,.75),(x+.46,front-dy,.75),.017,'383b36','metal',7)
+for offset,dy,h in [(-.06,.40,.83),(.07,.55,.83),(.01,.43,.99)]:
+    a=(x+offset-.35,front-dy-.04,h)
+    b=(x+offset+.35,front-dy+.04,h+.015)
+    rod(a,b,.095,'524335',sides=9)
+    rod((b[0]+.001,b[1],b[2]),(b[0]+.009,b[1]+.001,b[2]),.089,'b69061',sides=9)
+# Lintel and a corbelled stone chimney, topped by an open-sided rain cap.
+block(x,(front+back)/2,1.48,2.07,front-back+.10,.17,'b7ae9a','limestone')
+for row in range(4):
+    half=.94-row*.13
+    z=1.565+row*.153
+    stone_row(x-half,x+half,back+.012+row*.05,front-.04-row*.095,z,z+.147,4-row//2,stone)
+shaft_y=(back+front)/2-.09
+for row in range(5):
+    z=2.177+row*.15
+    stone_row(x-.35,x+.35,shaft_y-.30,shaft_y+.30,z,z+.145,2+row%2,stone)
+block(x,shaft_y,2.956,.86,.75,.084,'bdb4a3','limestone')
+block(x,shaft_y,3.004,.49,.39,.02,'383831','metal')
+for sx in (-.31,.31):
+    for sy in (-.24,.24):
+        block(x+sx,shaft_y+sy,3.068,.060,.060,.14,'5c6058','metal')
+block(x,shaft_y,3.175,.89,.76,.085,'9e9d8e','limestone')
+
 # Bake soft contact and cast shadows into the top surface for the estate overview and the walking camera.
 mask=Image.new('L',(W,H));dr=ImageDraw.Draw(mask)
 for hull,h in shadows:
@@ -505,16 +588,23 @@ photo=Image.open(pbr/'teak_veneer_d512.webp').convert('L'); grain=np.asarray(pho
 turfphoto=Image.open(pbr/'leafy_grass_d512.webp').convert('L'); ar=np.array(turfphoto,dtype=float);ar=np.uint8(np.clip(212+1.4*(ar-ar.mean()),85,255))
 turf_tex=img(Image.fromarray(ar).convert('RGB'),77,'Burrow turf')
 wood_tex=img(Image.fromarray(grain).convert('RGB'),85,'Oiled timber grain')
+# Sample one sandstone face. The mesh supplies the masonry joints at full scale.
+sandstone = Image.open(pbr/'large_sandstone_blocks_01_d512.webp').convert('L').crop((226,303,395,406))
+grit = np.asarray(sandstone,dtype=float)
+grit = (grit-grit.mean())/max(grit.std(),1)
+tone = np.clip(196+27*grit,104,252)
+sandstone_tex = img(Image.fromarray(np.uint8(tone[:,:,None]*[1,.965,.91])),86,'Weathered sandstone face')
+material_textures = {'terrain':ground_tex, 'wood':wood_tex, 'turf':turf_tex, 'limestone':sandstone_tex}
 prims=[]
 for name,items in C.items():
  xyz=np.concatenate([a[0] for a in items]).reshape(-1,3);nn=np.concatenate([a[1] for a in items]).reshape(-1,3);uv=np.concatenate([a[2] for a in items]).reshape(-1,2);col=np.concatenate([a[3] for a in items]).reshape(-1,3)
  data=np.column_stack((world(xyz),world(nn)-world(np.array([0.,0.,0.])),uv,col)).round(5)
  unique,indices=np.unique(data,axis=0,return_inverse=True)
  prop={'metallicFactor':{'steel':.53,'metal':.16}.get(name,0),'roughnessFactor':{'steel':.32,'metal':.60}.get(name,.88)}
- if name in ['terrain','wood','turf']:prop['baseColorTexture']={'index':{'terrain':ground_tex,'wood':wood_tex,'turf':turf_tex}[name]}
+ if name in material_textures:prop['baseColorTexture']={'index':material_textures[name]}
  mats.append({'name':'Play garden '+name,'pbrMetallicRoughness':prop,'doubleSided':True})
  attrs={'POSITION':acc(unique[:,:3].astype('<f4'),5126,'VEC3',position=True),'NORMAL':acc(unique[:,3:6].astype('<f4'),5126,'VEC3'),'COLOR_0':acc(np.column_stack((unique[:,8:].astype('u1'),np.full(len(unique),255,dtype='u1'))),5121,'VEC4',normal=True)}
- if name in ['terrain','wood','turf']:attrs['TEXCOORD_0']=acc(unique[:,6:8].astype('<f4'),5126,'VEC2')
+ if name in material_textures:attrs['TEXCOORD_0']=acc(unique[:,6:8].astype('<f4'),5126,'VEC2')
  prims.append({'attributes':attrs,'indices':acc(indices.astype('<u2' if len(unique)<65536 else '<u4'),5123 if len(unique)<65536 else 5125,'SCALAR'),'material':len(mats)-1})
 while len(buffer)%4:buffer.append(0)
 model={'asset':{'version':'2.0','generator':'Valora Section 1 play garden'},'scene':0,'scenes':[{'nodes':[0]}],'nodes':[{'name':'Section 1 animal-themed playground','mesh':0}],'meshes':[{'name':'Courtyard playground','primitives':prims}],'materials':mats,'textures':textures,'images':images,'samplers':[{'magFilter':9729,'minFilter':9987,'wrapS':10497,'wrapT':10497}],'buffers':[{'byteLength':len(buffer)}],'bufferViews':views,'accessors':access}

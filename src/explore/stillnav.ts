@@ -1,6 +1,7 @@
 import { isFocusedSection } from './estate';
 import * as THREE from 'three';
 import type { Overview } from './camera';
+import { VIEWS, type HomeView } from '../site/overviewViews';
 import { heroHover } from '../site/herohover';
 import { stillSrc, stillView, heroView, loadPicture, overlay, fadeOut } from './herocam';
 
@@ -15,7 +16,6 @@ import { stillSrc, stillView, heroView, loadPicture, overlay, fadeOut } from './
 // the section's own still dissolves in (0.5 s), then a 0.5 s cross-fade to the 3D at exactly that still's camera. Back:
 // the section still over the 3D (0.4 s), then the overview still under it easing back from 6 % (row 64, 2026-12-07:
 // Kaiser "go lightly on those transitioning animations"; it was a 1.2 s 1.75x push-in).
-export type HomeView = 'c' | 'top';
 export interface StillNav {
   atHome(): boolean;
   view(): HomeView;
@@ -32,14 +32,6 @@ export interface StillNav {
   arrived(s?: number): Promise<void>;
 }
 
-const VIEWS: Record<HomeView, { label: string; wide: string; tall?: string; mask: string; tallMask?: string; land?: string; tallLand?: string; alt: string }> = {
-  c: { label: 'Drone view', wide: 'media/site/hero_c_wide.webp', tall: 'media/site/hero_c_tall.webp',
-    mask: 'media/site/hero_sec{n}.png', tallMask: 'media/site/hero_tall_sec{n}.png', land: 'media/site/hero_land.png', tallLand: 'media/site/hero_tall_land.png',
-    alt: 'Valora from above: single-storey homes on green plots on both banks of the river, the forested valley around them' },
-  top: { label: 'Top view', wide: 'media/site/top_wide.webp', tall: 'media/site/top_tall.webp',
-    mask: 'media/site/top_sec{n}.png', tallMask: 'media/site/top_tall_sec{n}.png',
-    alt: 'Valora seen straight from above: the three sections, their plots and roads, the river between them' },
-};
 // row 64 (Kaiser 2026-12-07: "go lightly on those transitioning animations, so that none of the ugly things are of any
 // concern"): a short dissolve with a slight push (6 %), never a long zoom; every step 0.4-0.65 s (was a 1.2 s 1.75x push)
 const PUSH = 650, FADE = 500, ZOOM = 1.06, DISSOLVE = 500;
@@ -84,7 +76,7 @@ export function createStillNav(o: {
     layers[k] = el;
   }
   // the switch between the two overview stills (only at home)
-  const sw = document.createElement('div'); sw.className = 'xview off'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Overview');
+  const sw = document.createElement('div'); sw.className = 'overview-switch xview off'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Overview');
   sw.innerHTML = (['c', 'top'] as HomeView[]).map((k) => `<button type="button" data-v="${k}" aria-pressed="${k === 'c'}">${VIEWS[k].label}</button>`).join('');
   document.body.appendChild(sw);
   const placeSwitch = () => { const b = document.querySelector('.xbar')?.getBoundingClientRect().bottom ?? 64; sw.style.top = `${Math.round(b + 12)}px`; };

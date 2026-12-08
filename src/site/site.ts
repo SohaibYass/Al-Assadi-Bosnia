@@ -2,6 +2,7 @@ import '../styles/tokens.css';
 import './site.css';
 import '../styles/herohover.css';
 import { CONTACT } from '../config';
+import { VIEWS, type HomeView } from './overviewViews';
 import { heroHover } from './herohover';
 
 const base = (p: string) => new URL(p, document.baseURI).href;
@@ -17,7 +18,45 @@ document.querySelectorAll<HTMLImageElement>('main img, .hero img').forEach((img)
 });
 
 // the hero answers the pointer section by section (herohover.ts; active once the section masks are declared)
-const heroEl = document.querySelector<HTMLElement>('section.hero'); if (heroEl) heroHover(heroEl);
+const heroEl = document.querySelector<HTMLElement>('section.hero');
+if (heroEl) {
+  const refresh = heroHover(heroEl);
+  const control = document.querySelector<HTMLElement>('.home-views');
+  const picture = heroEl.querySelector<HTMLImageElement>('.hero-img');
+  const source = heroEl.querySelector<HTMLSourceElement>('picture source');
+  if (control && picture && source && refresh) {
+    let request = 0;
+    const status = control.querySelector<HTMLElement>('.view-status')!;
+    const buttons = control.querySelectorAll<HTMLButtonElement>('button[data-view]');
+    for (const button of buttons) {
+      button.addEventListener('click', async () => {
+        const current = ++request;
+        const view = button.dataset.view as HomeView;
+        status.textContent = '';
+        if (heroEl.dataset.view === view) return;
+        const next = VIEWS[view];
+        const preview = new Image();
+        preview.src = matchMedia(source.media).matches ? next.tall : next.wide;
+        try { await preview.decode(); } catch {
+          if (current === request) status.textContent = 'This view could not load. Try again.';
+          return;
+        }
+        if (current !== request) return;
+        heroEl.dataset.view = view;
+        heroEl.dataset.hoverMask = next.mask;
+        heroEl.dataset.hoverTallMask = next.tallMask;
+        if (next.land) heroEl.dataset.hoverLand = next.land; else delete heroEl.dataset.hoverLand;
+        if (next.tallLand) heroEl.dataset.hoverTallLand = next.tallLand; else delete heroEl.dataset.hoverTallLand;
+        source.srcset = next.tall;
+        picture.src = next.wide;
+        picture.alt = next.alt;
+        buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+        void refresh();
+      });
+    }
+    control.hidden = false;
+  }
+}
 
 // gentle reveals on scroll: each block's heading, the section and house pictures and the gallery ease up into place
 // once, as they come into view (marked from here, so without script everything simply shows; reduced motion: instant)
