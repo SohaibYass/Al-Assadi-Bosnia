@@ -7,7 +7,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Valora">
   <meta property="og:title" content="Gallery: Valora">
-  <meta property="og:description" content="Explore the house designs, proposed interiors and shared spaces. Pool and restaurant sketches are paired with their rendered views.">
+  <meta property="og:description" content="Explore each house as a collection of sketches, proposed interiors and floor plans. Discover the pool, restaurant and play garden below.">
   <!-- W21: make this an absolute URL once the new link is known -->
   <meta property="og:image" content="media/site/share.jpg">
   <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script type="module" src="/src/site/site.ts"></script>
   <title>Gallery: Valora</title>
-  <meta name="description" content="Explore the house designs, proposed interiors and shared spaces. Pool and restaurant sketches are paired with their rendered views.">
+  <meta name="description" content="Explore each house as a collection of sketches, proposed interiors and floor plans. Discover the pool, restaurant and play garden below.">
 </head>
 <body>
   <header class="top on-light">
@@ -29,13 +29,13 @@
   <main class="wrap">
     <div class="page-head">
       <h1 class="serif">Gallery</h1>
-      <p>Explore the house designs, proposed interiors and shared spaces. Pool and restaurant sketches are paired with their rendered views.</p>
+      <p>Explore each house as a collection of sketches, proposed interiors and floor plans. Discover the pool, restaurant and play garden below.</p>
     </div>
-    <div class="gal" id="gal"></div>
+    <div id="gal"><p role="status">Loading gallery...</p></div>
   </main>
   <dialog class="lightbox" id="lb" aria-label="Picture">
     <img id="lb-img" alt="">
-    <div class="lb-bar"><span id="lb-cap"></span><span><button class="btn btn-on-pine" id="lb-prev" type="button">Previous</button> <button class="btn btn-on-pine" id="lb-next" type="button">Next</button> <button class="btn btn-on-pine" id="lb-close" type="button">Close</button></span></div>
+    <div class="lb-bar"><span id="lb-cap"></span><span class="lb-controls"><button class="btn btn-on-pine" id="lb-prev" type="button">Previous</button> <button class="btn btn-on-pine" id="lb-next" type="button">Next</button> <button class="btn btn-on-pine" id="lb-close" type="button">Close</button></span></div>
   </dialog>
   <footer class="foot"><div class="wrap"><span>Valora</span><span><a href="./">Home</a> &nbsp; <a href="explore.html">Explore in 3D</a> &nbsp; <a href="contact.html">Contact</a></span></div></footer>
 </body>

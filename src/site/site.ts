@@ -3,9 +3,9 @@ import './site.css';
 import '../styles/herohover.css';
 import { VIEWS, type HomeView } from './overviewViews';
 import { heroHover } from './herohover';
+import { renderGallery } from './gallery';
 
 const base = (p: string) => new URL(p, document.baseURI).href;
-const esc = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // images that are not made yet hide their frame instead of showing a broken picture
 document.querySelectorAll<HTMLImageElement>('main img, .hero img').forEach((img) => {
@@ -98,28 +98,7 @@ document.querySelectorAll<HTMLButtonElement>('.finish-trigger').forEach((trigger
 
 // gallery
 const gal = document.getElementById('gal');
-if (gal) {
-  type Pic = { src: string; alt: string; caption?: string; thumbnail?: string; fit?: 'contain'; size?: 'wide' | 'third' | '' };
-  fetch(base('media/gallery/index.json')).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((pics: Pic[]) => {
-    if (!pics.length) { gal.innerHTML = '<p style="grid-column:1/-1;color:var(--ink-2)">Gallery images could not be loaded. Please reload this page.</p>'; return; }
-    pics.forEach((p, i) => {
-      const f = document.createElement('figure'); if (p.size) f.className = p.size;
-      if (p.fit === 'contain') f.classList.add('contain');
-      const alt = esc(p.alt);
-      const caption = esc(p.caption ?? p.alt);
-      f.innerHTML = `<button type="button" aria-label="Open: ${caption}"><img src="${base(`media/gallery/${encodeURI(p.thumbnail ?? p.src)}`)}" alt="${alt}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></button><figcaption>${caption}</figcaption>`;
-      f.querySelector('button')!.addEventListener('click', () => open(i));
-      gal.appendChild(f); reveal(f, i);
-    });
-    const lb = document.getElementById('lb') as HTMLDialogElement; let at = 0;
-    const show = () => { const p = pics[at]; (document.getElementById('lb-img') as HTMLImageElement).src = base(`media/gallery/${p.src}`); (document.getElementById('lb-img') as HTMLImageElement).alt = p.alt; document.getElementById('lb-cap')!.textContent = p.caption ?? p.alt; };
-    function open(i: number) { at = i; show(); lb.showModal(); }
-    document.getElementById('lb-prev')!.onclick = () => { at = (at - 1 + pics.length) % pics.length; show(); };
-    document.getElementById('lb-next')!.onclick = () => { at = (at + 1) % pics.length; show(); };
-    document.getElementById('lb-close')!.onclick = () => lb.close();
-    lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') document.getElementById('lb-prev')!.click(); if (e.key === 'ArrowRight') document.getElementById('lb-next')!.click(); });
-  });
-}
+if (gal) void renderGallery(gal, reveal);
 
 // Keep contact links available even when estate data is unavailable.
 const plotRef = document.getElementById('plot-ref');

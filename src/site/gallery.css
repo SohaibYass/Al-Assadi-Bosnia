@@ -1,0 +1,57 @@
+/* House collections keep their sketch, interior and plan in a single card. */
+.gallery-section { padding-bottom: var(--s-7); }
+.gallery-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); }
+.gallery-section-heading h2 { font-size: var(--t-xl); }
+.gallery-section-heading p { font-size: var(--t-sm); color: var(--ink-2); }
+.gallery-collections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+.gallery-collection { min-width: 0; border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; background: var(--plaster); }
+.collection-heading { padding: 22px 22px 19px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.collection-heading h3 { font-size: 30px; margin-bottom: 5px; }
+.collection-heading p { color: var(--ink-2); font-size: var(--t-xs); }
+.collection-number { color: var(--ink-2); font-size: 12px; padding-top: 7px; }
+.collection-picture { display: block; position: relative; width: 100%; aspect-ratio: 3 / 2; border: 0; border-block: 1px solid var(--line); padding: 0; background: white; cursor: zoom-in; }
+.collection-picture > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.collection-zoom { position: absolute; bottom: 10px; right: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--plaster); box-shadow: 0 1px 5px #0002; }
+.collection-zoom svg { width: 16px; height: 16px; }
+.collection-current { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 20px 10px; font-size: var(--t-xs); }
+.collection-counter { color: var(--ink-2); font-size: 12px; }
+.collection-thumbnails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 16px 18px; }
+.collection-thumbnail { min-width: 0; border: 1px solid transparent; background: transparent; padding: 4px; border-radius: 9px; text-align: left; cursor: pointer; }
+.collection-thumbnail img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: white; border-radius: 5px; }
+.collection-thumbnail span { display: block; padding: 7px 0 2px; font-size: 11px; text-align: center; }
+.collection-thumbnail[aria-pressed="true"] { border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); background: #e4e6dc; }
+.collection-thumbnail:hover:not([aria-pressed="true"]) { border-color: var(--line-strong); }
+.collection-picture:focus-visible { outline-offset: -4px; }
+.gallery-error { color: var(--ink-2); padding-bottom: var(--s-7); }
+
+/* Shared-space collections keep their related concepts and views together. */
+.gallery-collection--featured { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; margin-bottom: var(--s-4); }
+.gallery-collection--featured .collection-heading { grid-column: 2; grid-row: 1; }
+.gallery-collection--featured .collection-picture { grid-column: 1; grid-row: 1 / 4; height: 100%; min-height: 340px; border-block: 0; border-right: 1px solid var(--line); }
+.gallery-collection--featured .collection-current { grid-column: 2; grid-row: 2; }
+.gallery-collection--featured .collection-thumbnails { grid-column: 2; grid-row: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gallery-collection--featured.gallery-collection--three .collection-thumbnails { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gallery-collection--featured.gallery-collection--many .collection-thumbnails { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* A flexible footer leaves room for complete captions and controls on phones. */
+dialog.lightbox:modal { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+dialog.lightbox #lb-img { height: 100%; min-height: 0; }
+dialog.lightbox .lb-bar { height: auto; min-height: 72px; padding-block: var(--s-3); flex-wrap: wrap; }
+#lb-cap { max-width: 70ch; font-size: var(--t-sm); }
+.lb-controls { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+@media (max-width: 950px) {
+  .gallery-collections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-collection--featured.gallery-collection--many .collection-thumbnails { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .gallery-collections { grid-template-columns: 1fr; }
+  .gallery-section-heading { display: block; }
+  .gallery-section-heading p { margin-top: var(--s-2); }
+  .collection-heading { padding: 20px; }
+  .collection-thumbnail span { font-size: 12px; }
+  .gallery-collection--featured { display: block; }
+  .gallery-collection--featured .collection-picture { height: auto; min-height: 0; border-right: 0; border-block: 1px solid var(--line); }
+  .lb-controls { width: 100%; }
+  .lb-controls .btn { flex: 1; padding-inline: var(--s-3); }
+  #lb-cap { font-size: var(--t-xs); }
+}

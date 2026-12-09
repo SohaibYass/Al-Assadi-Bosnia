@@ -46,42 +46,85 @@
   {
     "src": "plan3-336-design-sheet-v002.webp",
     "fit": "contain",
-    "caption": "04 Plan3-336, 65 m² on one floor. Design sketch",
-    "alt": "Plan3-336 concept sheet with perspective, glazed and entrance elevations, 65 square metre target, one floor and materials",
+    "caption": "04 Cedar & Glass, 65 m² on one floor. Design sketch",
+    "alt": "Cedar & Glass concept sheet with perspective, glazed and entrance elevations, 65 square metre target, one floor and materials",
     "thumbnail": "plan3-336-design-sheet-v002-preview.webp"
   },
   {
     "src": "plan3-336-interior-rectangular-v005.webp",
     "thumbnail": "plan3-336-interior-rectangular-v005-preview.webp",
     "fit": "contain",
-    "caption": "04 Plan3-336. Proposed interior layout",
-    "alt": "Proposed Plan3-336 interior with a wider rectangular footprint, straight left wall, sitting area, central kitchen and dining table, separate bedroom and shower room, and front terrace"
+    "caption": "04 Cedar & Glass. Proposed interior layout",
+    "alt": "Proposed Cedar & Glass interior with a wider rectangular footprint, straight left wall, sitting area, central kitchen and dining table, separate bedroom and shower room, and front terrace"
   },
   {
     "src": "plan3-336-floor-plan-v001.svg",
     "thumbnail": "plan3-336-floor-plan-v001-preview.webp",
     "fit": "contain",
     "size": "wide",
-    "caption": "04 Plan3-336. Proposed floor plan",
-    "alt": "04 Plan3-336. Proposed floor plan without movable furniture, showing proposed room dimensions, doors, windows and a window size schedule. 65 square metre gross footprint target."
+    "caption": "04 Cedar & Glass. Proposed floor plan",
+    "alt": "04 Cedar & Glass. Proposed floor plan without movable furniture, showing proposed room dimensions, doors, windows and a window size schedule. 65 square metre gross footprint target."
   },
   {
     "src": "../sketches/pool_sheet.webp",
     "fit": "contain",
     "caption": "Section 02 pool. Design sketch",
-    "alt": "Pool design sheet showing summer opening, winter enclosure and a top view"
+    "alt": "Pool design sheet showing summer opening, winter enclosure and a top view",
+    "view": "Design sketch"
   },
   {
     "src": "pool-terrace.webp",
     "thumbnail": "pool-terrace-preview.webp",
     "caption": "Section 02 pool terrace. Earlier design concept",
-    "alt": "Poolside loungers and umbrellas with the mountain valley beyond"
+    "alt": "Poolside loungers and umbrellas with the mountain valley beyond",
+    "view": "Summer view"
+  },
+  {
+    "src": "pool-winter-enclosure-photoreal-v001.webp",
+    "thumbnail": "pool-winter-enclosure-photoreal-v001-preview.webp",
+    "fit": "contain",
+    "size": "wide",
+    "caption": "Section 02 pool. Winter enclosure, AI concept",
+    "alt": "AI concept of the Valora pool under a closed charcoal-framed pitched-roof glazed enclosure, with warm lighting and a snowy wooded valley outside",
+    "view": "Winter enclosure"
   },
   {
     "src": "../sketches/restaurant.webp",
     "fit": "contain",
     "caption": "Section 02 restaurant. Design sketch",
     "alt": "Restaurant concept sheet with perspective, side and entrance elevations"
+  },
+  {
+    "src": "restaurant-exterior-photoreal-v001.webp",
+    "thumbnail": "restaurant-exterior-photoreal-v001-preview.webp",
+    "view": "Exterior render",
+    "fit": "contain",
+    "caption": "Restaurant. Exterior, AI concept",
+    "alt": "AI concept of the Valora restaurant exterior, with pale limestone, lime plaster, terracotta hipped roof, two dormers and front dining terrace"
+  },
+  {
+    "src": "restaurant-ground-dining-photoreal-v001.webp",
+    "thumbnail": "restaurant-ground-dining-photoreal-v001-preview.webp",
+    "view": "Ground-floor dining",
+    "fit": "contain",
+    "caption": "Restaurant. Ground-floor dining, AI concept",
+    "alt": "AI concept of the restaurant ground-floor dining room, with oak tables, neutral upholstery, terrace glazing and the right-side stair"
+  },
+  {
+    "src": "restaurant-upper-dining-photoreal-v001.webp",
+    "thumbnail": "restaurant-upper-dining-photoreal-v001-preview.webp",
+    "view": "Upper-floor dining",
+    "fit": "contain",
+    "caption": "Restaurant. Upper-floor dining, AI concept",
+    "alt": "AI concept of the restaurant upper dining room, with tall framed windows, valley views, oak dining furniture and a stair balustrade"
+  },
+  {
+    "src": "restaurant-kitchen-photoreal-v001.webp",
+    "thumbnail": "restaurant-kitchen-photoreal-v001-preview.webp",
+    "view": "Kitchen",
+    "fit": "contain",
+    "caption": "Restaurant. Kitchen, AI concept",
+    "alt": "AI concept of the compact restaurant kitchen, with stainless-steel preparation counters, cooking line, extraction, sink and service pass"
   },
   {
     "src": "restaurant-front.webp",
@@ -109,13 +152,27 @@
     "src": "play-garden-sketch.webp",
     "thumbnail": "play-garden-sketch-preview.webp",
     "fit": "contain",
-    "caption": "Section 01 play garden. Design sketch",
+    "caption": "Section 01 play yard. Design sketch",
     "alt": "Animal-themed playground sketch with a fox slide, rabbit tunnel, sensory garden, family pavilion, toddler area and perimeter timber fence"
+  },
+  {
+    "src": "play-yard-entrance-photoreal-v001.webp",
+    "thumbnail": "play-yard-entrance-photoreal-v001-preview.webp",
+    "fit": "contain",
+    "caption": "Section 01 play yard. Entrance view, AI concept",
+    "alt": "AI concept of the Section 1 play yard entrance with a timber gate, picnic pavilion, fox slide and stone barbecue in the forested valley"
+  },
+  {
+    "src": "play-yard-pavilion-photoreal-v001.webp",
+    "thumbnail": "play-yard-pavilion-photoreal-v001-preview.webp",
+    "fit": "contain",
+    "caption": "Section 01 play yard. Picnic pavilion, AI concept",
+    "alt": "AI concept of the timber picnic pavilion, rabbit spring riders, fox climbing structure and stone drinking fountain in the Section 1 play yard"
   },
   {
     "src": "play-garden.webp",
     "thumbnail": "play-garden-preview.webp",
-    "caption": "Section 01 play garden. Design concept",
+    "caption": "Section 01 play yard. Design concept",
     "alt": "Timber fox slide and climbing nets between the sensory garden and the family pavilion"
   }
 ]
