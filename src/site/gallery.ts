@@ -112,12 +112,14 @@ export async function renderGallery(root: HTMLElement, reveal: (element: Element
     playYard.forEach(pic => grouped.add(pic));
     const pool = pics.filter(pic => pic.src === '../sketches/pool_sheet.webp' || pic.src.startsWith('pool-'));
     pool.forEach(pic => grouped.add(pic));
+    const pavilion = pics.filter(pic => pic.src.startsWith('community-pavilion-'));
+    pavilion.forEach(pic => grouped.add(pic));
     const shared = pics.filter(pic => !grouped.has(pic));
-    if (!pool.length && !restaurant.length && !playYard.length && !shared.length) return;
+    if (!pool.length && !restaurant.length && !playYard.length && !pavilion.length && !shared.length) return;
     const sharedSection = document.createElement('section');
     sharedSection.className = 'gallery-section';
     sharedSection.setAttribute('aria-labelledby', 'shared-gallery-title');
-    sharedSection.innerHTML = '<div class="gallery-section-heading"><h2 id="shared-gallery-title">Shared spaces</h2><p>The pool, restaurant and play yard</p></div><div class="gal"></div>';
+    sharedSection.innerHTML = '<div class="gallery-section-heading"><h2 id="shared-gallery-title">Shared spaces</h2><p>The pool, restaurant, play yard and community pavilion</p></div><div class="gal"></div>';
     const sharedGrid = sharedSection.querySelector('.gal')!;
     if (pool.length) {
       sharedGrid.before(createCollection({ name: 'Pool', number: 'S02', id: 'pool' }, pool, 'Section 02', true));
@@ -127,6 +129,9 @@ export async function renderGallery(root: HTMLElement, reveal: (element: Element
     }
     if (playYard.length) {
       sharedGrid.before(createCollection({ name: 'Play Yard', number: 'S01' }, playYard, 'Section 01', true));
+    }
+    if (pavilion.length) {
+      sharedGrid.before(createCollection({ name: 'Valora Community Pavilion', number: '14/15', id: 'community-pavilion' }, pavilion, 'Plots 14 and 15 · Three levels', true));
     }
     shared.forEach((pic, index) => {
       const figure = document.createElement('figure');

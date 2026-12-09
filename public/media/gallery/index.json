@@ -174,5 +174,93 @@
     "thumbnail": "play-garden-preview.webp",
     "caption": "Section 01 play yard. Design concept",
     "alt": "Timber fox slide and climbing nets between the sensory garden and the family pavilion"
+  },
+  {
+    "src": "community-pavilion-sketch.webp",
+    "thumbnail": "community-pavilion-sketch-preview.webp",
+    "view": "Design sketch",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion, plots 14 and 15. Design sketch",
+    "alt": "Exterior sketch of the proposed three-level Valora Community Pavilion, with a 27 by 18 metre footprint, prayer rooms and wudu facilities, indoor games, and a glass butterfly garden with shallow flower beds."
+  },
+  {
+    "src": "community-pavilion-parking.webp",
+    "thumbnail": "community-pavilion-parking-preview.webp",
+    "view": "Aerial render",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion. Aerial arrival and parking, AI concept",
+    "alt": "Aerial concept of the Valora Community Pavilion with a parking court and accessible bay on the left, a pedestrian entrance in front, landscaped seating on the right, and flowers and butterflies in the glazed top floor."
+  },
+  {
+    "src": "community-pavilion-level-1-floor-plan.webp",
+    "thumbnail": "community-pavilion-level-1-floor-plan-preview.webp",
+    "view": "Level 1 · Floor plan",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion. Ground floor, proposed floor plan",
+    "alt": "Proposed ground floor plan with two prayer rooms, paired wudu areas and toilets, a main lobby, an accessible WC, two stairs and a lift."
+  },
+  {
+    "src": "community-pavilion-prayer-room.webp",
+    "thumbnail": "community-pavilion-prayer-room-preview.webp",
+    "view": "Level 1 · Prayer room",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion. Level 1, prayer room, AI concept",
+    "alt": "Concept of a quiet prayer room with striped carpet rows, a recessed prayer niche, and high side windows."
+  },
+  {
+    "src": "community-pavilion-wudu-area.webp",
+    "thumbnail": "community-pavilion-wudu-area-preview.webp",
+    "view": "Level 1 · Wudu area",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion. Level 1, wudu area, AI concept",
+    "alt": "Concept of a wudu washroom with low stone seats, individual taps, floor drainage, and a screened transition to the toilets."
+  },
+  {
+    "src": "community-pavilion-level-2-floor-plan.webp",
+    "thumbnail": "community-pavilion-level-2-floor-plan-preview.webp",
+    "view": "Level 2 · Floor plan",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion. First floor, proposed floor plan",
+    "alt": "Proposed first floor plan with two mini bowling lanes, separate billiards and indoor games rooms, shared circulation, toilets, two stairs and a lift."
+  },
+  {
+    "src": "community-pavilion-mini-bowling.webp",
+    "thumbnail": "community-pavilion-mini-bowling-preview.webp",
+    "view": "Level 2 · Mini bowling",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion. Level 2, mini bowling, AI concept",
+    "alt": "Concept of two compact maple bowling lanes with a ball return, timber seating, and acoustic wall panels."
+  },
+  {
+    "src": "community-pavilion-billiards-room.webp",
+    "thumbnail": "community-pavilion-billiards-room-preview.webp",
+    "view": "Level 2 · Snooker and billiards",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion. Level 2, snooker and billiards, AI concept",
+    "alt": "Concept of two green tables for snooker and billiards under individual pendants beside estate-facing glazing."
+  },
+  {
+    "src": "community-pavilion-level-3-floor-plan.webp",
+    "thumbnail": "community-pavilion-level-3-floor-plan-preview.webp",
+    "view": "Level 3 · Floor plan",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion. Top floor, proposed floor plan",
+    "alt": "Proposed top floor plan with the main conservatory garden, a separate butterfly habitat, a double-door vestibule, visitor paths, two stairs and a lift."
+  },
+  {
+    "src": "community-pavilion-flower-garden.webp",
+    "thumbnail": "community-pavilion-flower-garden-preview.webp",
+    "view": "Level 3 · Flower garden",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion. Level 3, flower garden, AI concept",
+    "alt": "Concept of the glazed conservatory’s visitor path between shallow flower planters, with the surrounding hills visible through the glazing."
+  },
+  {
+    "src": "community-pavilion-butterfly-habitat.webp",
+    "thumbnail": "community-pavilion-butterfly-habitat-preview.webp",
+    "view": "Level 3 · Butterfly habitat",
+    "fit": "contain",
+    "caption": "Valora Community Pavilion. Level 3, butterfly habitat, AI concept",
+    "alt": "Concept of butterflies hovering above shallow flower beds beside a glazed entry vestibule in the top-floor conservatory."
   }
 ]
