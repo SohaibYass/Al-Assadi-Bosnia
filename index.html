@@ -119,19 +119,28 @@
         <p class="note">Each design has 65 m² on one floor. They share the same materials: natural stone, lime plaster, cedar and oak.</p>
         <div class="types">
           <article>
-            <div class="type-pic"><img src="media/types/stone-and-clay-photoreal-v001.webp" width="1122" height="1402" style="object-position: 50% 38%" alt="The Stone and clay house" loading="lazy"></div>
+            <button type="button" class="type-pic finish-trigger" id="country-finishes-trigger" aria-haspopup="dialog" aria-controls="country-finishes" aria-label="View Stone and clay house finishes">
+              <img src="media/types/stone-and-clay-photoreal-v001.webp" width="1122" height="1402" style="object-position: 50% 38%" alt="The Stone and clay house" loading="lazy">
+              <span class="finish-trigger-label">View finishes <span aria-hidden="true">→</span></span>
+            </button>
             <h3 class="serif">Stone and clay</h3>
             <p>Limestone and lime plaster under a terracotta roof, oak windows and a stone chimney.</p>
             <p class="count">61 homes</p>
           </article>
           <article>
-            <div class="type-pic"><img src="media/types/stone-and-slate-photoreal-v001.webp" width="1122" height="1402" style="object-position: 50% 38%" alt="The Stone and slate house" loading="lazy"></div>
+            <button type="button" class="type-pic finish-trigger" aria-haspopup="dialog" aria-controls="stone-and-slate-finishes" aria-label="View Stone and slate house finishes">
+              <img src="media/types/stone-and-slate-photoreal-v001.webp" width="1122" height="1402" style="object-position: 50% 38%" alt="The Stone and slate house" loading="lazy">
+              <span class="finish-trigger-label">View finishes <span aria-hidden="true">→</span></span>
+            </button>
             <h3 class="serif">Stone and slate</h3>
             <p>Natural stone and vertical cedar under a dark slate roof, with a sheltered porch.</p>
             <p class="count">48 homes</p>
           </article>
           <article>
-            <div class="type-pic"><img src="media/types/cedar-and-glass-photoreal-v001.webp" width="1122" height="1402" style="object-position: 50% 38%" alt="The Cedar and glass house" loading="lazy"></div>
+            <button type="button" class="type-pic finish-trigger" aria-haspopup="dialog" aria-controls="cedar-and-glass-finishes" aria-label="View Cedar and glass house finishes">
+              <img src="media/types/cedar-and-glass-photoreal-v001.webp" width="1122" height="1402" style="object-position: 50% 38%" alt="The Cedar and glass house" loading="lazy">
+              <span class="finish-trigger-label">View finishes <span aria-hidden="true">→</span></span>
+            </button>
             <h3 class="serif">Cedar and glass</h3>
             <p>Cedar siding and warm ashlar with a tall glazed gable and a timber terrace.</p>
             <p class="count">15 homes</p>
@@ -157,6 +166,78 @@
       </div>
     </section>
   </main>
+
+  <dialog class="finish-dialog" id="country-finishes" aria-labelledby="country-finishes-title">
+    <div class="finish-layout">
+      <img class="finish-preview" id="country-finish-preview" width="1122" height="1402" alt="Stone and clay house in the original finish">
+      <div class="finish-panel">
+        <form method="dialog" class="finish-dismiss"><button class="btn btn-quiet" autofocus>Close</button></form>
+        <h2 class="serif" id="country-finishes-title">Stone and clay finishes</h2>
+        <div class="finish-options" role="group" aria-label="Exterior finishes">
+          <button type="button" class="finish-option" aria-pressed="true" data-image="media/types/stone-and-clay-photoreal-v001.webp">
+            <span class="finish-swatch" style="--finish-wall:#c6b59b; --finish-roof:#aa6342" aria-hidden="true"></span>
+            <span><b>Original finish</b><small>Warm plaster, oak and clay tiles</small></span>
+          </button>
+          <button type="button" class="finish-option" aria-pressed="false" data-image="media/types/country-sage-aged-clay-v001.webp">
+            <span class="finish-swatch" style="--finish-wall:#9ba189; --finish-roof:#76543d" aria-hidden="true"></span>
+            <span><b>Sage and Aged Clay</b><small>Sage plaster, dark oak and weathered clay</small></span>
+          </button>
+          <button type="button" class="finish-option" aria-pressed="false" data-image="media/types/country-ivory-terracotta-v001.webp">
+            <span class="finish-swatch" style="--finish-wall:#eadcc6; --finish-roof:#ad5948" aria-hidden="true"></span>
+            <span><b>Ivory and Terracotta</b><small>Ivory plaster, light oak and red clay tiles</small></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="finish-dialog" id="stone-and-slate-finishes" aria-labelledby="stone-and-slate-finishes-title">
+    <div class="finish-layout">
+      <img class="finish-preview" width="1122" height="1402" alt="The Stone and slate house in the original finish">
+      <div class="finish-panel">
+        <form method="dialog" class="finish-dismiss"><button class="btn btn-quiet" autofocus>Close</button></form>
+        <h2 class="serif" id="stone-and-slate-finishes-title">Stone and slate finishes</h2>
+        <div class="finish-options" role="group" aria-label="Exterior finishes">
+          <button type="button" class="finish-option" aria-pressed="true" data-image="media/types/stone-and-slate-photoreal-v001.webp">
+            <span class="finish-swatch" style="--finish-wall:#a16e42; --finish-roof:#444c54" aria-hidden="true"></span>
+            <span><b>Original finish</b><small>Natural cedar, stone and dark slate</small></span>
+          </button>
+          <button type="button" class="finish-option" aria-pressed="false" data-image="media/types/stone-slate-smoked-cedar-v001.webp">
+            <span class="finish-swatch" style="--finish-wall:#654934; --finish-roof:#3d4248" aria-hidden="true"></span>
+            <span><b>Smoked Cedar and Gray Stone</b><small>Smoked cedar, gray stone and charcoal slate</small></span>
+          </button>
+          <button type="button" class="finish-option" aria-pressed="false" data-image="media/types/stone-slate-weathered-cedar-v001.webp">
+            <span class="finish-swatch" style="--finish-wall:#a59c93; --finish-roof:#536575" aria-hidden="true"></span>
+            <span><b>Weathered Cedar and Warm Stone</b><small>Silver cedar, warm stone and blue-gray slate</small></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="finish-dialog" id="cedar-and-glass-finishes" aria-labelledby="cedar-and-glass-finishes-title">
+    <div class="finish-layout">
+      <img class="finish-preview" width="1122" height="1402" alt="The Cedar and glass house in the original finish">
+      <div class="finish-panel">
+        <form method="dialog" class="finish-dismiss"><button class="btn btn-quiet" autofocus>Close</button></form>
+        <h2 class="serif" id="cedar-and-glass-finishes-title">Cedar and glass finishes</h2>
+        <div class="finish-options" role="group" aria-label="Exterior finishes">
+          <button type="button" class="finish-option" aria-pressed="true" data-image="media/types/cedar-and-glass-photoreal-v001.webp">
+            <span class="finish-swatch" style="--finish-wall:#b58a54; --finish-roof:#8d877d" aria-hidden="true"></span>
+            <span><b>Original finish</b><small>Warm cedar, stone and glazed gable</small></span>
+          </button>
+          <button type="button" class="finish-option" aria-pressed="false" data-image="media/types/cedar-glass-light-cedar-v001.webp">
+            <span class="finish-swatch" style="--finish-wall:#d7ac75; --finish-roof:#e9dcc3" aria-hidden="true"></span>
+            <span><b>Light Cedar and Cream Limestone</b><small>Pale cedar, cream limestone and natural oak</small></span>
+          </button>
+          <button type="button" class="finish-option" aria-pressed="false" data-image="media/types/cedar-glass-dark-cedar-v001.webp">
+            <span class="finish-swatch" style="--finish-wall:#674635; --finish-roof:#9d978c" aria-hidden="true"></span>
+            <span><b>Dark Cedar and Warm Gray Stone</b><small>Dark cedar, gray stone and bronze frames</small></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="foot">
     <div class="wrap">

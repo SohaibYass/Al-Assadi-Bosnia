@@ -58,6 +58,32 @@ section.block { padding-block: clamp(var(--s-7), 12vw, var(--s-9)); }
 .types p { color: var(--on-pine-2); font-size: var(--t-sm); }
 .types .count { margin-top: var(--s-3); font-size: var(--t-sm); color: var(--oak-soft); }
 
+/* Country house finish picker */
+.finish-trigger { display: block; position: relative; width: 100%; padding: 0; border: 0; cursor: pointer; }
+.finish-trigger img { display: block; }
+.finish-trigger-label { position: absolute; bottom: 12px; left: 12px; display: flex; gap: 12px; align-items: center; padding: 9px 14px; border-radius: var(--r-control); background: var(--plaster); color: var(--ink); font-size: var(--t-sm); }
+.finish-trigger:focus-visible { outline: 2px solid var(--oak-soft); outline-offset: 4px; }
+.finish-trigger:hover .finish-trigger-label { background: white; }
+.finish-dialog { margin: auto; padding: 0; width: min(940px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); border: 0; border-radius: var(--r-panel); background: var(--plaster); color: var(--ink); }
+.finish-dialog::backdrop { background: rgba(15, 28, 24, .81); }
+.finish-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; }
+.finish-preview { display: block; width: 100%; height: auto; max-height: calc(100dvh - 32px); object-fit: contain; background: var(--pine-deep); }
+.finish-panel { min-width: 0; padding: clamp(16px, 3vw, 36px); }
+.finish-dismiss { display: flex; justify-content: flex-end; margin-bottom: var(--s-3); }
+.finish-panel h2 { font-size: clamp(26px, 4vw, 40px); line-height: 1.08; margin-bottom: var(--s-4); }
+.finish-options { display: grid; gap: var(--s-2); }
+.finish-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-control); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.finish-option[aria-pressed="true"] { border-color: var(--ink); background: white; box-shadow: inset 0 0 0 1px var(--ink); }
+.finish-option:hover:not([aria-pressed="true"]) { background: rgba(255,255,255,.55); }
+.finish-option:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.finish-option small { display: block; color: var(--ink-2); }
+.finish-swatch { display: block; flex: 0 0 27px; height: 27px; border: 1px solid var(--line-strong); border-radius: 50%; background: linear-gradient(90deg, var(--finish-wall) 50%, var(--finish-roof) 50%); }
+@media (max-width: 650px) {
+  .finish-layout { grid-template-columns: 1fr; }
+  .finish-panel { order: -1; }
+  .finish-preview { max-height: 48dvh; }
+}
+
 /* location */
 .loc { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(var(--s-5), 5vw, var(--s-7)); align-items: center; }
 .loc-map { border-radius: var(--r-panel); overflow: hidden; aspect-ratio: 1; background: var(--plaster); }

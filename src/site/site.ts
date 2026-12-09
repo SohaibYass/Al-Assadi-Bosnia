@@ -69,6 +69,33 @@ const reveal = (el: Element, i = 0) => {
 };
 document.querySelectorAll('main .block h2, main .sec, main .types article, main .loc-map, main .block p.lead').forEach((el, i) => reveal(el, i));
 
+// Each house opens its own finish options. Load previews on demand.
+document.querySelectorAll<HTMLButtonElement>('.finish-trigger').forEach((trigger) => {
+  const dialogId = trigger.getAttribute('aria-controls');
+  const dialog = dialogId ? document.getElementById(dialogId) : null;
+  if (!(dialog instanceof HTMLDialogElement)) return;
+  const preview = dialog.querySelector<HTMLImageElement>('.finish-preview');
+  if (!preview) return;
+  const house = trigger.querySelector('img')?.alt ?? 'House';
+  const options = dialog.querySelectorAll<HTMLButtonElement>('button[data-image]');
+
+  const showFinish = (button: HTMLButtonElement) => {
+    const source = button.dataset.image;
+    if (!source) return;
+    preview.src = base(source);
+    preview.alt = `${house} in ${button.querySelector('b')?.textContent ?? 'the selected finish'}`;
+    options.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
+  };
+
+  trigger.addEventListener('click', () => {
+    const selected = dialog.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+    if (selected) showFinish(selected);
+    dialog.showModal();
+  });
+  options.forEach((button) => button.addEventListener('click', () => showFinish(button)));
+  dialog.addEventListener('close', () => trigger.focus({ preventScroll: true }));
+});
+
 // gallery
 const gal = document.getElementById('gal');
 if (gal) {
