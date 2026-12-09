@@ -19,6 +19,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script type="module" src="/src/site/site.ts"></script>
   <link rel="stylesheet" href="/src/site/home-brand.css">
+  <link rel="stylesheet" href="/src/site/timber-decor.css">
   <link rel="stylesheet" href="/src/site/estate-gallery.css">
   <script type="module" src="/src/site/estate-gallery.ts"></script>
 </head>
@@ -67,7 +68,37 @@
       </div>
     </section>
 
-    <section class="block">
+    <section class="block estate-intro" id="estate-story">
+      <div class="timber-decor" aria-hidden="true">
+        <div class="timber-cluster timber-cluster--opening">
+          <span class="timber-block" style="--x:8.182; --y:0.000; --w:38.636"></span>
+          <span class="timber-block" style="--x:50.000; --y:0.000; --w:20.909"></span>
+          <span class="timber-block" style="--x:25.909; --y:20.909; --w:55.000"></span>
+          <span class="timber-block" style="--x:10.455; --y:41.818; --w:20.000"></span>
+          <span class="timber-block" style="--x:50.455; --y:41.818; --w:41.818"></span>
+          <span class="timber-block" style="--x:0.000; --y:62.727; --w:51.818"></span>
+          <span class="timber-block" style="--x:58.182; --y:62.727; --w:23.182"></span>
+          <span class="timber-block" style="--x:40.909; --y:83.636; --w:25.909"></span>
+        </div>
+        <div class="timber-cluster timber-cluster--rising">
+          <span class="timber-block" style="--x:71.818; --y:0.000; --w:20.000"></span>
+          <span class="timber-block" style="--x:52.273; --y:20.909; --w:26.364"></span>
+          <span class="timber-block" style="--x:37.273; --y:41.818; --w:49.091"></span>
+          <span class="timber-block" style="--x:16.364; --y:62.727; --w:20.909"></span>
+          <span class="timber-block" style="--x:0.000; --y:83.636; --w:30.909"></span>
+          <span class="timber-block" style="--x:45.455; --y:83.636; --w:21.364"></span>
+        </div>
+        <div class="timber-cluster timber-cluster--falling">
+          <span class="timber-block" style="--x:0.000; --y:0.000; --w:40.000"></span>
+          <span class="timber-block" style="--x:19.091; --y:17.293; --w:27.273"></span>
+          <span class="timber-block" style="--x:5.909; --y:34.586; --w:36.818"></span>
+          <span class="timber-block" style="--x:54.545; --y:34.586; --w:18.182"></span>
+          <span class="timber-block" style="--x:28.182; --y:51.880; --w:32.273"></span>
+          <span class="timber-block" style="--x:41.818; --y:69.173; --w:30.455"></span>
+          <span class="timber-block" style="--x:75.000; --y:69.173; --w:18.636"></span>
+          <span class="timber-block" style="--x:79.091; --y:86.466; --w:20.455"></span>
+        </div>
+      </div>
       <div class="wrap">
         <p class="lede">Every home at Valora stands on its own fenced plot, faces its street, and keeps everything on one floor.</p>
         <p>The estate is laid out in three sections. The valley road runs between two of them, and a bridge carries the third across the river. Lawns, stone paths and timber fences tie the whole estate together.</p>
@@ -211,14 +242,8 @@
         <footer class="estate-gallery-foot"><p>Concept visualisations of Valora Mountain Estate and Resort.</p><a href="explore.html">Explore the estate in 3D <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></footer>
       </div>
     </section>
-
-    <section class="block" style="padding-top:0">
-      <div class="wrap closing">
-        <p class="lede">Open any plot to see its land and its house, then walk it at eye height.</p>
-        <a class="btn btn-primary" href="explore.html">Explore the estate in 3D</a>
-      </div>
-    </section>
   </main>
+
 
   <dialog class="estate-viewer" id="estate-viewer" aria-label="Estate image viewer">
     <div class="estate-viewer-top"><span>Valora <span class="estate-viewer-category">/ The estate in view</span></span><button type="button" class="estate-viewer-close" data-estate-close autofocus>Close <span aria-hidden="true">&times;</span></button></div>

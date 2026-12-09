@@ -21,3 +21,19 @@
 .valley-mark::after {
   clip-path: polygon(8% 1%, 26% 13%, 39% 29%, 47% 32%, 53% 47%, 44% 38%, 34% 34%, 23% 19%);
 }
+
+.top .brand.brand-with-mark {
+  --valley-gold: #916818;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font: 400 clamp(2rem, 3vw, 2.75rem)/1 'Instrument Serif', Georgia, serif;
+  letter-spacing: -0.035em;
+}
+
+@media (max-width: 380px) {
+  .top.on-light .wrap:has(> .brand-with-mark) { gap: 6px; }
+  .top .brand-with-mark + nav { gap: 0; }
+  .top .brand-with-mark + nav a { padding-inline: 3px; }
+}

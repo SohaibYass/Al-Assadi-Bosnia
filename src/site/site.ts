@@ -1,5 +1,6 @@
 import '../styles/tokens.css';
 import './site.css';
+import '../styles/valora-mark.css';
 import '../styles/herohover.css';
 import { VIEWS, type HomeView } from './overviewViews';
 import { heroHover } from './herohover';

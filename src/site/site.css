@@ -91,7 +91,6 @@ section.block { padding-block: clamp(var(--s-7), 12vw, var(--s-9)); }
 .loc-map.river-view { aspect-ratio: auto; }
 .river-view img { display: block; height: auto; }
 
-.closing { text-align: left; display: grid; gap: var(--s-4); justify-items: start; }
 .foot { border-top: 1px solid var(--line); padding: var(--s-5) 0 max(var(--s-5), env(safe-area-inset-bottom)); font-size: var(--t-sm); color: var(--ink-2); }
 .foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); }
 .foot a { text-decoration: none; } .foot a:hover { text-decoration: underline; }

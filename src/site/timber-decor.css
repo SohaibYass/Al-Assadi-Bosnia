@@ -1,0 +1,89 @@
+/* Homepage material accents. Decorative only, with no script or animation. */
+.estate-home .estate-intro {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Use the wide-screen gutter; reserve space inside the wrap on laptops. */
+.estate-home .estate-intro > .wrap {
+  padding-inline-start: clamp(0px, calc(260px - (100vw - 1240px) / 2), 240px);
+}
+
+.timber-decor {
+  position: absolute;
+  inset-block: 32px 32px;
+  inset-inline-start: clamp(20px, 1.6vw, 40px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: clamp(220px, calc((100vw - 1240px) / 2 - 64px), 280px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.timber-cluster {
+  position: relative;
+  flex: 0 0 auto;
+  width: 76%;
+  aspect-ratio: 220 / 110;
+}
+
+.timber-cluster--rising {
+  align-self: flex-end;
+  width: 72%;
+}
+
+.timber-cluster--falling {
+  width: 78%;
+  margin-inline-start: 7%;
+  aspect-ratio: 220 / 133;
+}
+
+.timber-block {
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--w) * 1%);
+  height: 14.545%;
+  border: 1px solid rgb(112 75 37 / 32%);
+  border-radius: 1px;
+  background-color: #b78a54;
+  background-image:
+    linear-gradient(110deg, rgb(255 221 163 / 24%), transparent 58%, rgb(91 55 27 / 9%)),
+    url('/media/pbr/oak_wood_planks_d512.webp');
+  background-size: 100% 100%, 260px 260px;
+  background-position: center, calc(var(--x) * -1.6px) calc(var(--y) * -2.1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 244 211 / 55%),
+    inset 0 -1px 0 rgb(92 54 22 / 28%),
+    0 2px 2px rgb(70 45 22 / 19%),
+    0 6px 9px -5px rgb(70 45 22 / 23%);
+}
+
+.timber-cluster--falling .timber-block { height: 12.03%; }
+
+/* Small screens retain all three motifs in a compact, offset row above the copy. */
+@media (max-width: 860px) {
+  .estate-home .estate-intro { padding-top: var(--s-5); }
+  .estate-home .estate-intro > .wrap { padding-inline-start: 0; }
+  .timber-decor {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 4vw, 32px);
+    align-items: start;
+    width: min(100% - 2 * var(--gutter), 620px);
+    margin: 0 auto var(--s-5);
+  }
+  .timber-cluster,
+  .timber-cluster--rising,
+  .timber-cluster--falling { width: 100%; margin-inline-start: 0; }
+  .timber-cluster--rising { margin-top: 20px; align-self: start; }
+  .timber-cluster--falling { margin-top: 8px; }
+}
+
+@media (forced-colors: active) {
+  .timber-decor { display: none; }
+  .estate-home .estate-intro > .wrap { padding-inline-start: 0; }
+}
