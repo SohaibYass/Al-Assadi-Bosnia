@@ -1,0 +1,52 @@
+[
+  {
+    "name": "riverside-neighbourhood",
+    "source": "exec-e8257017-e81e-420e-a0c0-7c54c1ff7ab3.png",
+    "source_sha256": "da1df8d5e866d44bd1799163152c4ebfa0636ffe680f70b8acb8ba48b8c9c66f",
+    "original_size": [
+      1792,
+      878
+    ],
+    "webp_bytes": 799882
+  },
+  {
+    "name": "estate-neighbourhood",
+    "source": "exec-601ed6eb-421b-4f77-a425-436fb0e077ef.png",
+    "source_sha256": "92129441ac2d9eaeec977e2771e484c74faf852c73ea239da77b31af7a625dc6",
+    "original_size": [
+      1828,
+      860
+    ],
+    "webp_bytes": 837772
+  },
+  {
+    "name": "riverside-chalets",
+    "source": "exec-c2390e7f-7c1b-4492-97fa-29fd7db32ed3.png",
+    "source_sha256": "8a524eda555d06d719da79b2889be72d2db5027e831158ce9a231467385182f5",
+    "original_size": [
+      1828,
+      860
+    ],
+    "webp_bytes": 749482
+  },
+  {
+    "name": "river-and-play-yard",
+    "source": "exec-03a6f2f5-b0e4-49d5-9afc-7602eba6fa16.png",
+    "source_sha256": "482dc5fd797213bc1dc1a8b8b87000ae2d1766818bb4cb4888b0c56aa5c99773",
+    "original_size": [
+      1850,
+      850
+    ],
+    "webp_bytes": 769804
+  },
+  {
+    "name": "restaurant-and-pool",
+    "source": "exec-ea97da79-22ad-45b1-ab17-cc536daf4924.png",
+    "source_sha256": "1685e63eb5bcf21e836e08f9e45f2450c1b2b5ca8cb22667c10e34f9423d23ae",
+    "original_size": [
+      1852,
+      849
+    ],
+    "webp_bytes": 832184
+  }
+]
