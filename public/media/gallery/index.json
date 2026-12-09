@@ -1,54 +1,54 @@
 [
   {
-    "src": "timber-stone-design-sheet-v002.webp",
+    "src": "timber-stone-design-sheet-model-v003.webp",
     "fit": "contain",
-    "caption": "01 Timber & Stone, 65 m² on one floor. Design sketch",
-    "alt": "Timber and Stone concept sheet with perspective, elevations, 65 square metre target, one floor and materials",
-    "thumbnail": "timber-stone-design-sheet-v002-preview.webp"
+    "caption": "01 Timber & Stone, 65 m² nominal envelope. Model-based design sketch",
+    "alt": "Timber and Stone design sketch with an angled three-window bay, a tall timber entrance porch, slate roof, vertical cedar and a grey limestone block base. Side and rear window positions follow the model",
+    "thumbnail": "timber-stone-design-sheet-model-v003-preview.webp"
   },
   {
-    "src": "timber-stone-interior.webp",
-    "thumbnail": "timber-stone-interior-preview.webp",
+    "src": "timber-stone-interior-model-v003.webp",
+    "thumbnail": "timber-stone-interior-model-v003-preview.webp",
     "fit": "contain",
-    "caption": "01 Timber & Stone. Proposed interior layout",
-    "alt": "Roof-off view of a one-bedroom cottage with a curved bay seat, open kitchen and dining area, and a separate bathroom"
+    "caption": "01 Timber & Stone. Proposed interior with model-based exterior openings",
+    "alt": "Proposed Timber and Stone interior with ten exterior windows, a faceted front-left bay, square main-body corners, an entrance zone, open living kitchen and dining area, bedroom and rear shower room. Partitions and furniture are proposed"
   },
   {
-    "src": "timber-stone-floor-plan-v001.svg",
-    "thumbnail": "timber-stone-floor-plan-v001-preview.webp",
+    "src": "timber-stone-floor-plan-model-v002.svg",
+    "thumbnail": "timber-stone-floor-plan-model-v002-preview.webp",
     "fit": "contain",
     "size": "wide",
-    "caption": "01 Timber & Stone. Proposed floor plan",
-    "alt": "01 Timber & Stone. Proposed floor plan without movable furniture, showing proposed room dimensions, doors, windows and a window size schedule. 65 square metre gross footprint target."
+    "caption": "01 Timber & Stone. Model-based floor and window schedule. Interior layout proposed",
+    "alt": "Timber and Stone plan with an 8.00 by 7.85 metre main body plus a 2.20 square metre faceted bay, 65 square metres total excluding the porch. Ten measured exterior window openings and entrance, with proposed internal partitions"
   },
   {
-    "src": "country-design-sheet-v002.webp",
+    "src": "country-design-sheet-model-v003.webp",
     "fit": "contain",
-    "caption": "02 Country, 65 m² on one floor. Design sketch",
-    "alt": "02 Country concept sheet with perspective and elevations, 65 square metre target house area, one floor, rectangular footprint and material information",
-    "thumbnail": "country-design-sheet-v002-preview.webp"
+    "caption": "02 Country, 65 m² nominal floor. Model-based design sketch",
+    "alt": "Country house design sketch with terracotta roof, pale lime plaster, limestone base and chimney, timber porch, two front windows and two right-side windows with a central mullion and upper transom",
+    "thumbnail": "country-design-sheet-model-v003-preview.webp"
   },
   {
-    "src": "country-interior-rectangular-v002.webp",
-    "thumbnail": "country-interior-rectangular-v002-preview.webp",
+    "src": "country-interior-model-v003.webp",
+    "thumbnail": "country-interior-model-v003-preview.webp",
     "fit": "contain",
-    "caption": "02 Country. Proposed interior layout",
-    "alt": "Proposed Country interior with a wider rectangular footprint, open kitchen living and dining space on the left, and a separate bedroom and shower room on the right"
+    "caption": "02 Country. Proposed interior with model-based exterior openings",
+    "alt": "Proposed Country interior in the model footprint of 8.125 by 8.00 metres, with seven exterior windows, open living kitchen and dining space, a bedroom and a shower room. Furniture and partitions are proposed"
   },
   {
-    "src": "country-floor-plan-v001.svg",
-    "thumbnail": "country-floor-plan-v001-preview.webp",
+    "src": "country-floor-plan-model-v002.svg",
+    "thumbnail": "country-floor-plan-model-v002-preview.webp",
     "fit": "contain",
     "size": "wide",
-    "caption": "02 Country. Proposed floor plan",
-    "alt": "02 Country. Proposed floor plan without movable furniture, showing proposed room dimensions, doors, windows and a window size schedule. 65 square metre gross footprint target."
+    "caption": "02 Country. Model-based floor and window schedule. Interior layout proposed",
+    "alt": "Country floor plan showing the 8.125 by 8.00 metre nominal model floor, 65 square metres excluding porch, seven measured exterior window openings and entrance. Interior partitions and room layout are proposed"
   },
   {
-    "src": "plan3-336-design-sheet-v002.webp",
+    "src": "plan3-336-design-sheet-model-v003.webp",
     "fit": "contain",
-    "caption": "04 Cedar & Glass, 65 m² on one floor. Design sketch",
-    "alt": "Cedar & Glass concept sheet with perspective, glazed and entrance elevations, 65 square metre target, one floor and materials",
-    "thumbnail": "plan3-336-design-sheet-v002-preview.webp"
+    "caption": "04 Cedar & Glass, 65 m² nominal floor. Model-based design sketch",
+    "alt": "Cedar and Glass design sketch with two gable glazing columns and four glass sections, four entrance-side single-pane windows, a glazed door, crossed timber entry truss, grey ashlar chimney with flat metal cap and an L-shaped timber terrace",
+    "thumbnail": "plan3-336-design-sheet-model-v003-preview.webp"
   },
   {
     "src": "plan3-336-interior-rectangular-v005.webp",
